@@ -102,6 +102,7 @@ public class ErpRouteGuard implements HandlerInterceptor {
             perm("goods-receipts", "goods_receipt"),
             perm("toll", "toll_service"),
             perm("taxation", "tax"),
+            perm("bonded", "bonded_zone"),
             perm("purchase-orders", "purchase_order"),
             perm("cogs-backfill", "journal"),
             perm("approvals", "approvals"),

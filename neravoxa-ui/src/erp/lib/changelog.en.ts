@@ -8,6 +8,19 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.4.0': {
+    title: 'Bonded Zone (IT Inventory)',
+    changes: [
+      'New module Inventory & Production → Bonded zone with Customs documents, IT Inventory reports, Checks and Master tabs; new access module (existing roles inherit their Stock & Warehouse permissions)',
+      'Customs documents (BC 2.3, BC 4.0, BC 2.7, BC 2.6.1/2.6.2, BC 3.0, BC 2.5, BC 4.1, destruction record) with registration number & date, submission number, partner, country, currency, exchange rate and customs value; each covers receipts, delivery notes or manual stock movements',
+      'Customs document goods lines come straight from the stock movements of the linked documents, and the customs value is split across lines by inventory value',
+      'Receipts, delivery notes and stock movements recorded on an active customs document cannot be cancelled until that customs document is cancelled',
+      'IT Inventory reports (Excel download): goods in & out by customs document, movement accountability for raw & auxiliary materials, finished goods, waste & scrap, and machinery & equipment (opening, in, out, adjustment, closing, stock count, difference), and production conversion',
+      'Completeness checks: receipts, delivery notes and manual movements of bonded-zone goods without a customs document, and items without a goods group; documents can be recorded straight from the list',
+      'Master data: operator profile (licence, customs office, start date), bonded warehouses, bonded-zone goods groups & HS codes per item (in bulk too), and customs document types',
+      'The AI assistant suggests bonded-zone receipts/delivery notes not yet recorded on a customs document',
+    ],
+  },
   '4.3.0': {
     title: 'Indonesian Tax: Tax Invoices, Withholding Slips & VAT Periods',
     changes: [

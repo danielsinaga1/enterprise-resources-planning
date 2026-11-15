@@ -43,6 +43,7 @@ Uji: `./gradlew :erp:test` (PostgreSQL embedded, tanpa Docker).
 | `production` | `inventory/machines`, `inventory/production-processes`, `inventory/production-cost-standards`, `inventory/production-runs` (+ draf) |
 | `toll` | `toll/orders`, `toll/stock`, `toll/returns`, `toll/reports`, `toll/rates` — jasa maklon & buku stok titipan pelanggan (tabel `06_toll_service.sql`, SQL native tanpa entity) |
 | `taxation` | `taxation/company`, `taxation/parties`, `taxation/withholding-codes`, `taxation/unit-codes`, `taxation/items`, `taxation/invoices-out` (+ ekspor XML Coretax), `taxation/invoices-in`, `taxation/withholdings` (+ ekspor XML BPPU), `taxation/vat-settlements`, `taxation/recap` — Pajak Indonesia (tabel `07_taxation.sql`, SQL native tanpa entity) |
+| `bonded` | `bonded/settings`, `bonded/document-types`, `bonded/items`, `bonded/documents` (+ kandidat), `bonded/reports/{inbound,outbound,mutation,production,check}` — Kawasan Berikat / IT Inventory (tabel `08_bonded_zone.sql`, SQL native tanpa entity) |
 | `cashbank` | `payments`, `reconciliation`, `project-guarantees` |
 | `deposit` | `customer-deposits`, `vendor-deposits` |
 | `cashbook` | `cash-book-drafts`, `import` |

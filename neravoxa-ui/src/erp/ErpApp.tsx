@@ -61,6 +61,7 @@ const GaMasterPage = lazyPage(() => import('./pages/ga/GaMasterPage').then((m) =
 const CustomerDeposits = lazyPage(() => import('./pages/CustomerDeposits').then((m) => ({ default: m.CustomerDeposits })));
 const FixedAssetsPage = lazyPage(() => import('./pages/FixedAssetsPage'));
 const TaxPage = lazyPage(() => import('./pages/Tax'));
+const BondedZonePage = lazyPage(() => import('./pages/BondedZone'));
 const ApprovalsPage = lazyPage(() => import('./pages/ApprovalsPage'));
 const DailyReport = lazyPage(() => import('./pages/reports/DailyReport'));
 const OeeReport = lazyPage(() => import('./pages/reports/OeeReport'));
@@ -131,6 +132,7 @@ export default function ErpApp() {
           <Route path="warehouses" element={<Perm module="warehouse"><Warehouses /></Perm>} />
           <Route path="warehouse-stock" element={<Perm module="inventory"><WarehouseStockDashboard /></Perm>} />
           <Route path="toll-service" element={<Perm module="toll_service"><TollService /></Perm>} />
+          <Route path="bonded-zone" element={<Perm module="bonded_zone"><BondedZonePage /></Perm>} />
           <Route path="stock-transfers" element={<Perm module="stock_transfer"><StockTransfers /></Perm>} />
           <Route path="delivery-orders" element={<Perm module="delivery_order"><DeliveryOrders /></Perm>} />
           <Route path="goods-receipts" element={<Perm module="goods_receipt"><GoodsReceipts /></Perm>} />

@@ -166,6 +166,21 @@ public class NextStepAdvisor {
                     "%d invoice pembelian jatuh tempo dalam 7 hari atau sudah lewat (sisa %s); jadwalkan pembayaran.",
                     "/purchase", List.of("/", "/purchase", "/payments"), weekAhead));
         }
+        if (access.can("bonded_zone", "view")) {
+            // Kawasan Berikat aktif: STT / surat jalan berisi barang KB di gudang berikat yang belum punya dokumen pabean.
+            String kbSource = "SELECT %1$s.id FROM %2$s %1$s JOIN stock_movements m ON m.reference_type = '%3$s' AND m.reference_id = %1$s.id "
+                    + "AND m.is_cancelled = FALSE JOIN kb_item_profiles k ON k.item_id = m.item_id CROSS JOIN kb_settings s "
+                    + "WHERE s.id = 'default' AND s.is_enabled = TRUE AND %1$s.status <> 'Cancelled' "
+                    + "AND %1$s.date >= COALESCE(s.start_date, CURRENT_DATE - 120) "
+                    + "AND (s.all_warehouses_bonded OR m.warehouse_id IN (SELECT warehouse_id FROM kb_warehouses)) "
+                    + "AND NOT EXISTS (SELECT 1 FROM kb_document_links l JOIN kb_documents d ON d.id = l.kb_document_id "
+                    + "WHERE l.source_type = '%3$s' AND l.source_id = %1$s.id AND d.status = 'Active') GROUP BY %1$s.id";
+            add(out, () -> simple("bondedWithoutCustomsDoc",
+                    "SELECT COUNT(*) FROM (" + String.format(kbSource, "g", "goods_receipts", "GoodsReceipt") + " UNION ALL "
+                            + String.format(kbSource, "o", "delivery_orders", "DeliveryOrder") + ") x",
+                    "%d penerimaan/surat jalan barang Kawasan Berikat belum dicatat di dokumen pabean.",
+                    "/bonded-zone?tab=check", List.of("/", "/bonded-zone", "/goods-receipts", "/delivery-orders")));
+        }
         if (access.can("tax", "view")) {
             // Hanya untuk PKP: invoice penjualan ber-PPN (sejak awal bulan lalu) yang belum dibuatkan faktur pajak.
             add(out, () -> simple("salesInvoicesWithoutFaktur",

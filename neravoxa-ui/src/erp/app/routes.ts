@@ -55,6 +55,7 @@ import {
   HandCoins,
   NotebookPen,
   Percent,
+  ShieldHalf,
 } from 'lucide-react';
 import i18n from '@/i18n';
 import { LOCALE } from '@/lib/format';
@@ -199,6 +200,7 @@ export const ROUTES: readonly RouteEntry[] = [
 
   // Persediaan & Produksi
   r({ path: '/inventory', labelKey: 'nav.inventory', section: 'inventory', icon: Warehouse, module: 'inventory', keywords: ['stok', 'inventory', 'persediaan', 'produksi', 'barang', 'gudang'] }),
+  r({ path: '/bonded-zone', labelKey: 'nav.bondedZone', section: 'inventory', icon: ShieldHalf, module: 'bonded_zone', keywords: ['kawasan berikat', 'it inventory', 'bea cukai', 'kepabeanan', 'dokumen pabean', 'bc 2.3', 'bc 2.5', 'bc 2.7', 'bc 3.0', 'bc 4.0', 'bc 4.1', 'tpb', 'bonded zone', 'customs'] }),
   r({ path: '/toll-service', labelKey: 'nav.tollService', section: 'inventory', icon: Factory, module: 'toll_service', keywords: ['maklon', 'jasa maklon', 'titipan', 'stok titipan', 'repros', 'jasa giling', 'toll', 'toll processing', 'consignment'] }),
   r({ path: '/warehouse-stock', labelKey: 'nav.warehouseStock', section: 'inventory', icon: LayoutDashboard, module: 'inventory', keywords: ['dashboard gudang', 'stok gudang', 'warehouse stock'] }),
   r({ path: '/stock-opname', labelKey: 'nav.stockOpname', section: 'inventory', icon: ClipboardCheck, module: 'stock_opname', keywords: ['opname', 'hitung fisik', 'stock opname'] }),

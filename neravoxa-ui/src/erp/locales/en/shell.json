@@ -39,6 +39,7 @@
     "inventory": "Stock & production",
     "warehouseStock": "Stock by warehouse",
     "tollService": "Toll processing & consignment",
+    "bondedZone": "Bonded zone",
     "stockOpname": "Stock count",
     "stockTransfers": "Stock transfers",
     "warehouses": "Warehouses",

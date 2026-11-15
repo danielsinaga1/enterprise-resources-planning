@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.3.0';
+export const APP_VERSION = '4.4.0';
 export const APP_BUILD_DATE = '2026-11-15';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,21 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.4.0',
+    date: '2026-11-15',
+    title: 'Kawasan Berikat (IT Inventory)',
+    changes: [
+      'Modul baru Persediaan & Produksi → Kawasan Berikat dengan tab Dokumen Pabean, Laporan IT Inventory, Pemeriksaan, dan Master; hak akses modul baru (role yang sudah ada mewarisi hak modul Stok & Gudang)',
+      'Dokumen pabean (BC 2.3, BC 4.0, BC 2.7, BC 2.6.1/2.6.2, BC 3.0, BC 2.5, BC 4.1, BA Pemusnahan) dengan nomor & tanggal pendaftaran, nomor aju, mitra, negara, valuta, kurs, dan nilai pabean; menaungi STT, surat jalan, atau gerakan stok manual',
+      'Baris barang dokumen pabean diambil langsung dari gerakan stok dokumen tertaut, dan nilai pabean dibagi ke baris sesuai nilai persediaan',
+      'STT, surat jalan, dan gerakan stok yang sudah tercatat di dokumen pabean aktif tidak bisa dibatalkan sebelum dokumen pabeannya dibatalkan',
+      'Laporan IT Inventory (unduh Excel): pemasukan & pengeluaran per dokumen pabean, mutasi bahan baku & penolong, barang jadi, barang sisa & scrap, serta mesin & peralatan (saldo awal, pemasukan, pengeluaran, penyesuaian, saldo akhir, stock opname, selisih), dan konversi produksi',
+      'Pemeriksaan kelengkapan: penerimaan, surat jalan, dan gerakan manual barang KB tanpa dokumen pabean, serta item tanpa kelompok barang; dokumen bisa langsung dicatat dari daftar',
+      'Master: profil penyelenggara (izin, kantor pabean, tanggal mulai), gudang berikat, kelompok barang KB & pos tarif HS per item (bisa massal), dan jenis dokumen pabean',
+      'Asisten AI memberi saran penerimaan/surat jalan barang Kawasan Berikat yang belum dicatat di dokumen pabean',
+    ],
+  },
   {
     version: '4.3.0',
     date: '2026-11-15',

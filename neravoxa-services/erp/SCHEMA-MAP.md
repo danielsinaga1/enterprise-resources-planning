@@ -2648,3 +2648,11 @@ Tabel `tax_company_profile` (satu baris `id = 'default'`), `party_tax_profiles`,
 (tanggal dokumen pajak bertipe `DATE`, masa pajak teks `YYYY-MM`). Indeks unik parsial: satu faktur keluaran aktif per
 invoice penjualan, nomor faktur masukan aktif unik, satu penyelesaian `Posted` per masa. NPWP mitra tetap di
 `parties.tax_id`. Akun 2.2.7 PPN Kurang/(Lebih) Bayar; peran akun sistem `WHT_PAYABLE` (2.2.2) dan `VAT_SETTLEMENT` (2.2.7).
+
+## Kawasan Berikat (tanpa entity JPA, `08_bonded_zone.sql`)
+
+Tabel `kb_settings` (satu baris `id = 'default'`), `kb_warehouses`, `kb_document_types`, `kb_item_profiles`,
+`kb_documents`, `kb_document_links` diakses lewat SQL native di paket `erp.bonded`. Baris barang dokumen pabean tidak
+disalin: dihitung dari `stock_movements` dokumen tertaut (gerakan manual per id; STT/surat jalan lewat
+`reference_type` + `reference_id`). Indeks unik parsial: satu dokumen aktif per (jenis, nomor, tanggal pendaftaran).
+Indeks baru `stock_movements (reference_type, reference_id)`.

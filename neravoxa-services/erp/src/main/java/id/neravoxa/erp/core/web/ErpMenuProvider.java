@@ -59,6 +59,7 @@ public class ErpMenuProvider {
                     i("Stok & Produksi", "/inventory", "inventory"),
                     i("Stok per Gudang", "/warehouse-stock", "inventory"),
                     i("Jasa Maklon & Titipan", "/toll-service", "toll_service"),
+                    i("Kawasan Berikat", "/bonded-zone", "bonded_zone"),
                     i("Stok Opname", "/stock-opname", "stock_opname"),
                     i("Transfer Stok", "/stock-transfers", "stock_transfer"),
                     i("Daftar Gudang", "/warehouses", "warehouse"))),

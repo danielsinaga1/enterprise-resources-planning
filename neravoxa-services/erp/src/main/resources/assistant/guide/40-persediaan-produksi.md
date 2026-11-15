@@ -55,3 +55,24 @@
   Biaya Simpan Titipan per periode. Cetak: tanda terima titipan, berita acara hasil proses, surat jalan pengembalian.
 - Pembatalan berurutan: dokumen yang memakai stok titipan (pengembalian, produksi) dibatalkan lebih dulu sebelum
   STT titipannya. Order hanya bisa dibatalkan bila tidak ada dokumen aktif maupun invoice.
+
+## Kawasan Berikat (IT Inventory)
+- Menu: Persediaan & Produksi → Kawasan Berikat. Tab: Dokumen Pabean, Laporan IT Inventory, Pemeriksaan, Master.
+- Master → Profil & gudang: aktifkan pencatatan, isi nama penyelenggara, nomor/tanggal izin (SKEP), kantor pabean
+  pengawas, tanggal mulai pencatatan, dan gudang berikat (bawaan: semua gudang). Master → Kelompok barang: beri setiap
+  item kelompok KB (bahan baku, bahan penolong, barang jadi, barang sisa & scrap, mesin, peralatan) dan pos tarif HS;
+  item tanpa kelompok tidak masuk laporan. Master → Jenis dokumen: BC 2.3, BC 4.0, BC 2.7, BC 2.6.2 (pemasukan),
+  BC 3.0, BC 2.5, BC 2.7, BC 2.6.1, BC 4.1, BA Pemusnahan (pengeluaran); bisa ditambah/dinonaktifkan.
+- Dokumen Pabean: Dokumen pemasukan/pengeluaran → pilih jenis, nomor & tanggal pendaftaran, nomor aju (opsional),
+  mitra, negara, valuta, kurs (NDPBM), nilai pabean, lalu centang STT (pemasukan) / surat jalan (pengeluaran) /
+  gerakan stok manual In/Out yang dinaungi. Baris barang diambil langsung dari gerakan stok dokumen tersebut; nilai
+  pabean dibagi ke baris sesuai nilai persediaan. Satu STT/surat jalan hanya boleh di satu dokumen pabean aktif, dan
+  dokumen barang yang sudah tertaut tidak bisa dibatalkan sebelum dokumen pabeannya dibatalkan.
+- Pemusnahan scrap: catat gerakan stok manual Out untuk barang sisa, lalu tautkan ke dokumen "BA Pemusnahan".
+- Laporan IT Inventory (bisa diunduh Excel): pemasukan & pengeluaran per dokumen pabean; mutasi per kelompok (saldo
+  awal, pemasukan, pengeluaran, penyesuaian, saldo akhir, hasil stock opname terakhir di periode, selisih); konversi
+  produksi (bahan dipakai → hasil & produk samping). Pindah gudang antar-gudang berikat tidak dihitung; penyesuaian =
+  hasil opname & penyesuaian manual.
+- Pemeriksaan: STT, surat jalan, dan gerakan manual berisi barang KB di gudang berikat yang belum punya dokumen pabean
+  (tombol Catat dokumen), serta item yang bergerak di gudang berikat tanpa kelompok.
+- Akses petugas Bea Cukai: buat role di Manajemen User dengan hak Lihat modul Kawasan Berikat saja.

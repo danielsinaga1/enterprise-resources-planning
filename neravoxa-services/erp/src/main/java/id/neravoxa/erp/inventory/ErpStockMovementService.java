@@ -1,5 +1,6 @@
 package id.neravoxa.erp.inventory;
 
+import id.neravoxa.erp.bonded.ErpKbGuard;
 import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.core.ErpException;
 import id.neravoxa.erp.core.ErpQuery;
@@ -59,6 +60,7 @@ public class ErpStockMovementService {
     private final ErpSystemAccountService systemAccounts;
     private final ErpDocumentNumberService numbers;
     private final ErpFiscalYearService fiscalYears;
+    private final ErpKbGuard kbGuard;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -359,6 +361,7 @@ public class ErpStockMovementService {
         if (lock != null) {
             throw ErpException.business(lock);
         }
+        kbGuard.assertNotLinked(ErpKbGuard.STOCK_MOVEMENT, id, "Gerakan stok " + m.getMovementNumber());
         InventoryItem item = em.find(InventoryItem.class, m.getItemId());
         boolean isIn = m.getMovementType() == StockMovementType.In || m.getMovementType() == StockMovementType.AdjustmentIn;
         boolean isOut = m.getMovementType() == StockMovementType.Out || m.getMovementType() == StockMovementType.AdjustmentOut;
