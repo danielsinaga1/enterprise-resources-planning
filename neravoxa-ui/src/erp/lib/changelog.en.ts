@@ -8,6 +8,19 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.6.0': {
+    title: 'Lots/Batches, Expiry & Warehouse Bin Locations',
+    changes: [
+      'New menu Inventory & Production → Lots & bins with Balances, To allocate, Expiry, Bin moves and Master tabs; uses the Stock & Warehouse access permissions',
+      'Bins per warehouse (code, zone, order): warehouses with active bins record every incoming and outgoing movement per bin; warehouses without bins keep working as before',
+      'Lot/batch tracking per item, optionally with a required expiry date and shelf life (expiry calculated automatically from the manufacturing date)',
+      'Put-away of incoming goods: every receipt, transfer, production output and adjustment in is allocated to a bin and lot, and new lots are created straight from the form; warehouse transfers suggest the lots shipped from the source warehouse',
+      'Picking of outgoing goods: choose the source bin/lot or pick automatically with FEFO (earliest expiry first), per movement or for all unallocated movements at once',
+      'Bin/lot balances cannot go negative: allocations of cancelled movements stop counting automatically, and incoming documents (receipts, returns, production, transfers, manual) whose bin/lot contents were already picked cannot be cancelled until those picking allocations are changed; moves between bins within a warehouse can be recorded and cancelled',
+      'Opening balances: stock from before the recording start date is allocated to bins/lots, capped at the stock as of the start date, and unallocated stock is shown per item × warehouse',
+      'Balance report per bin & lot (Excel download), a list of expired or expiring lots, and lot tracing from supplier receipt through production consumption & output to customer delivery',
+    ],
+  },
   '4.5.0': {
     title: 'Purchase Requisitions, Multi-level Authorisation & RFQ',
     changes: [

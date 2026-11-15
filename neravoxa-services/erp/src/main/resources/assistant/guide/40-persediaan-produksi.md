@@ -76,3 +76,29 @@
 - Pemeriksaan: STT, surat jalan, dan gerakan manual berisi barang KB di gudang berikat yang belum punya dokumen pabean
   (tombol Catat dokumen), serta item yang bergerak di gudang berikat tanpa kelompok.
 - Akses petugas Bea Cukai: buat role di Manajemen User dengan hak Lihat modul Kawasan Berikat saja.
+
+## Lot & Rak (lot/batch, kedaluwarsa, lokasi rak)
+- Menu: Persediaan & Produksi → Lot & Rak. Tab: Saldo, Perlu Alokasi, Kedaluwarsa, Pindah Rak, Master. Hak akses
+  mengikuti modul Stok & Gudang.
+- Master → Pengaturan: aktifkan pencatatan, isi tanggal mulai (tidak bisa diubah setelah ada alokasi), dan batas
+  peringatan kedaluwarsa (hari). Master → Rak: buat rak per gudang (kode unik per gudang, mis. A-01-02, zona, urutan);
+  gudang yang punya rak aktif wajib mencatat setiap gerakan per rak, gudang tanpa rak tetap seperti biasa. Master →
+  Item ber-lot: aktifkan pelacakan lot per item, opsional wajib tanggal kedaluwarsa dan umur simpan (kedaluwarsa lot
+  baru = tanggal produksi + umur simpan bila tidak diisi). Master → Daftar lot: lot bisa dibuat lebih dulu.
+- Saldo awal: stok yang sudah ada sebelum tanggal mulai dicatat lewat tab Saldo → Saldo awal (pilih item & gudang,
+  isi rak/lot dan kuantitas; maksimal stok per tanggal mulai). Bagian "Belum dialokasikan" di tab Saldo menunjukkan
+  selisih stok gudang dengan saldo rak/lot per item × gudang.
+- Perlu Alokasi → Penyimpanan: setiap barang masuk (STT, transfer masuk, hasil produksi, penyesuaian masuk) sejak
+  tanggal mulai untuk item ber-lot atau di gudang ber-rak harus ditentukan rak dan lotnya; lot baru (nomor, tanggal
+  produksi, kedaluwarsa) dibuat langsung dari form. Transfer antar gudang menyarankan lot yang dikirim dari gudang asal.
+- Perlu Alokasi → Pengambilan: barang keluar (surat jalan, pemakaian produksi, transfer keluar, penyesuaian keluar)
+  diambil dari saldo rak/lot; tombol "Ambil otomatis (FEFO)" mengambil dari lot dengan kedaluwarsa terdekat lebih
+  dulu, per gerakan atau sekaligus untuk semua gerakan. Total alokasi tidak boleh melebihi kuantitas gerakan dan saldo
+  rak/lot tidak boleh negatif. Gerakan yang dibatalkan otomatis tidak dihitung lagi. Dokumen barang masuk yang isi
+  rak/lot-nya sudah diambil atau dipindah tidak bisa dibatalkan; buka pelacakan lot tersebut, klik "Ubah alokasi"
+  pada gerakan pengambilannya untuk mengambil dari lot/rak lain, lalu batalkan dokumennya.
+- Pindah Rak: memindahkan saldo item/lot antar-rak di gudang yang sama (nomor PRK-…) tanpa mengubah stok gudang;
+  bisa dibatalkan selama isi rak tujuan belum terpakai (perlu hak pembatalan dokumen).
+- Kedaluwarsa: daftar lot bersaldo yang sudah lewat atau akan kedaluwarsa dalam N hari beserta lokasinya; bisa diunduh
+  Excel. Pelacakan lot (klik lot): saldo per lokasi dan riwayat dari penerimaan pemasok, pindah rak, pemakaian & hasil
+  produksi (lot bahan ↔ lot hasil), hingga pengiriman ke pelanggan — berguna untuk penarikan produk (recall).

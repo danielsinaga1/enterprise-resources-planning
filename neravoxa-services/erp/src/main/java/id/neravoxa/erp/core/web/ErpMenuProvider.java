@@ -59,6 +59,7 @@ public class ErpMenuProvider {
             new Group("Persediaan & Produksi", "pi pi-box", List.of(
                     i("Stok & Produksi", "/inventory", "inventory"),
                     i("Stok per Gudang", "/warehouse-stock", "inventory"),
+                    i("Lot & Rak", "/lot-bin", "inventory"),
                     i("Jasa Maklon & Titipan", "/toll-service", "toll_service"),
                     i("Kawasan Berikat", "/bonded-zone", "bonded_zone"),
                     i("Stok Opname", "/stock-opname", "stock_opname"),

@@ -114,6 +114,7 @@ public class ErpRouteGuard implements HandlerInterceptor {
             // Inventori: sub-router ber-gate sendiri (routes/inventory/index.ts).
             write("inventory/items", "inventory"),
             perm("inventory/movements", "inventory"),
+            perm("lot-bin", "inventory"),
             perm("inventory/dashboard", "inventory"),
             perm("inventory/production-runs", "production"),
             write("inventory/production-cost-standards", "production"),

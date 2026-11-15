@@ -1,0 +1,378 @@
+{
+  "page": {
+    "title": "Lots & bins",
+    "description": {
+      "stock": "Balances per bin and lot, with expiry dates, plus stock not yet allocated to a bin/lot.",
+      "pending": "Stock movements not yet allocated: choose the bin & lot for goods in, and the bin/lot to pick from for goods out (FEFO).",
+      "expiry": "Lots with stock that have expired or are about to expire, with their locations.",
+      "transfers": "Moving goods between bins within one warehouse.",
+      "master": "Settings, bins per warehouse, lot-tracked items and the lot list."
+    },
+    "tabsLabel": "Lots & bins sections",
+    "tabs": {
+      "stock": "Balances",
+      "pending": "To allocate",
+      "expiry": "Expiry",
+      "transfers": "Bin moves",
+      "master": "Master"
+    },
+    "notEnabled": "Lot & bin recording is not active yet. Set a start date and enable it in Master → Settings.",
+    "openSettings": "Open settings"
+  },
+  "common": {
+    "actions": "Actions",
+    "cancel": "Cancel",
+    "close": "Close",
+    "exportExcel": "Download Excel",
+    "failed": "Something went wrong. Please try again.",
+    "loading": "Loading…",
+    "notes": "Notes",
+    "save": "Save",
+    "saving": "Saving…",
+    "search": "Search",
+    "status": "Status"
+  },
+  "direction": {
+    "In": "In",
+    "Out": "Out"
+  },
+  "movementTypes": {
+    "In": "Goods in",
+    "Out": "Goods out",
+    "AdjustmentIn": "Adjustment in",
+    "AdjustmentOut": "Adjustment out",
+    "TransferIn": "Transfer in",
+    "TransferOut": "Transfer out"
+  },
+  "referenceTypes": {
+    "GoodsReceipt": "Goods receipt",
+    "DeliveryOrder": "Delivery note",
+    "SalesReturn": "Sales return",
+    "StockTransfer": "Warehouse transfer",
+    "ProductionRun": "Production",
+    "StockOpname": "Stock count",
+    "JournalEntry": "Journal",
+    "OpeningBalance": "Opening stock",
+    "Manual": "Manual"
+  },
+  "lines": {
+    "none": "No allocation lines yet.",
+    "line": "Line {{n}}",
+    "remove": "Remove line {{n}}",
+    "add": "Add line",
+    "total": "Total",
+    "source": "Take from",
+    "sourcePlaceholder": "Choose bin / lot…",
+    "quantity": "Quantity ({{unit}})",
+    "bin": "Bin",
+    "binPlaceholder": "Choose bin…",
+    "noBin": "No bin",
+    "lot": "Lot",
+    "lotPlaceholder": "Choose a lot or create one…",
+    "newLot": "＋ New lot",
+    "lotNumber": "New lot number",
+    "lotNumberPlaceholder": "e.g. LOT-2611-01",
+    "mfgDate": "Manufacturing date",
+    "expiryDate": "Expiry date",
+    "expiryHint": "Leave empty to use manufacturing date + the item's shelf life.",
+    "expShort": "exp {{date}}",
+    "problems": {
+      "quantity": "Enter a quantity above 0 on every line.",
+      "source": "Choose the source bin/lot on every line.",
+      "sourceMax": "The quantity exceeds the source bin/lot balance.",
+      "bin": "Choose a bin on every line.",
+      "lot": "Choose a lot or enter a new lot number on every line.",
+      "expiry": "Enter an expiry date (or manufacturing date) for new lots.",
+      "total": "The allocated total exceeds the available quantity."
+    }
+  },
+  "alloc": {
+    "title": {
+      "In": "Put-away {{number}}",
+      "Out": "Picking {{number}}"
+    },
+    "description": {
+      "In": "Choose the storage bin and lot for the incoming goods. New lots are created when you save.",
+      "Out": "Choose the bin/lot the goods leave from, or pick automatically with FEFO (earliest expiry first)."
+    },
+    "item": "Item",
+    "warehouse": "Warehouse",
+    "movement": "Movement",
+    "reference": "Document",
+    "quantity": "Movement quantity",
+    "tracking": "Tracking",
+    "usesBins": "bins",
+    "lots": "lots",
+    "lotsExpiry": "lots + expiry",
+    "cancelled": "This stock movement was cancelled; its allocations no longer count.",
+    "beforeStart": "This movement is before the recording start date. Its stock is allocated through Opening balance on the Balances tab.",
+    "suggested": "Lots shipped from the source warehouse: {{lots}}.",
+    "useSuggested": "Use these lots",
+    "fefo": "Pick automatically (FEFO)",
+    "fefoHint": "FEFO fills the remaining quantity from the lots with the earliest expiry.",
+    "fefoDone": "{{qty}} {{unit}} allocated.",
+    "noStock": "There is no bin/lot balance for this item in this warehouse yet.",
+    "save": "Save allocation",
+    "saved": "Allocation for {{number}} saved."
+  },
+  "stock": {
+    "warehouse": "Warehouse",
+    "allWarehouses": "All warehouses",
+    "bin": "Bin",
+    "allBins": "All bins",
+    "searchPlaceholder": "Item / code / lot / bin…",
+    "expiringOnly": "Expiring ≤ {{days}} days",
+    "opening": "Opening balance",
+    "move": "Move bin",
+    "trace": "Trace lot",
+    "tableLabel": "Balances per bin and lot",
+    "cols": {
+      "item": "Item",
+      "itemCode": "Item code",
+      "location": "Location",
+      "warehouse": "Warehouse",
+      "bin": "Bin",
+      "zone": "Zone",
+      "lot": "Lot",
+      "mfgDate": "Mfg date",
+      "expiryDate": "Expiry date",
+      "daysLeft": "Days left",
+      "quantity": "Quantity",
+      "unit": "Unit"
+    },
+    "empty": {
+      "title": "No bin/lot balances yet",
+      "description": "Balances come from put-away allocations of incoming goods and opening balances."
+    },
+    "unallocated": {
+      "title": "Not yet allocated",
+      "hint": "The difference between warehouse stock and bin/lot balances for lot-tracked items or warehouses with bins. Allocate the movements on the To allocate tab, or record an opening balance for stock before the start date.",
+      "stock": "Warehouse stock",
+      "allocated": "Allocated",
+      "difference": "Difference",
+      "movements": "Movements"
+    }
+  },
+  "pending": {
+    "directionLabel": "Movement direction",
+    "direction": {
+      "In": "Put-away (in)",
+      "Out": "Picking (out)"
+    },
+    "hint": {
+      "In": "Goods received into warehouses with bins, or lot-tracked items, whose bin/lot has not been set.",
+      "Out": "Goods issued whose source bin/lot has not been set. Automatic FEFO picks from the lots with the earliest expiry."
+    },
+    "searchPlaceholder": "Movement no. / document / item…",
+    "tableLabel": "Stock movements to allocate",
+    "cols": {
+      "movement": "Movement",
+      "date": "Date",
+      "item": "Item / warehouse",
+      "reference": "Document",
+      "quantity": "Quantity",
+      "remaining": "Not allocated"
+    },
+    "autoAll": "Auto FEFO for all",
+    "autoConfirm": {
+      "title": "Pick everything automatically (FEFO)?",
+      "description": "{{count}} outgoing movements will be allocated from the lots with the earliest expiry, as far as bin/lot balances allow."
+    },
+    "autoDone": "FEFO: {{full}} movements fully allocated, {{partial}} partly, out of {{total}}.",
+    "disabled": "Lot & bin recording is not active",
+    "empty": {
+      "title": "All movements are allocated",
+      "description": "New movements for lot-tracked items or warehouses with bins will appear here."
+    }
+  },
+  "expiry": {
+    "within": "Expiring within (days)",
+    "withinHint": "Empty = warning threshold ({{days}} days).",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "today": "today",
+    "expiredAgo_one": "expired {{count}} day ago",
+    "expiredAgo_other": "expired {{count}} days ago",
+    "cards": {
+      "expired": "Expired",
+      "expiring": "Expiring ≤ {{days}} days"
+    },
+    "tableLabel": "Lots expired or about to expire",
+    "cols": {
+      "lot": "Lot",
+      "expiryDate": "Expiry",
+      "locations": "Locations",
+      "quantity": "Balance"
+    },
+    "empty": "No lots with stock expire within {{days}} days."
+  },
+  "transfers": {
+    "create": "Move bin",
+    "dialogDescription": "Move an item/lot balance from one bin to another in the same warehouse. Warehouse stock does not change.",
+    "hint": "Cancelling is refused once the goods in the target bin have been used.",
+    "date": "Date",
+    "warehouse": "Warehouse",
+    "source": "Take from (item · bin · lot)",
+    "sourcePlaceholder": "Choose the balance to move…",
+    "noSource": "No bin balances in this warehouse yet",
+    "from": "From",
+    "to": "Target bin",
+    "max": "At most {{qty}} {{unit}}",
+    "save": "Move",
+    "saved": "Bin move {{number}} saved.",
+    "cancel": "Cancel move",
+    "cancelled": "{{number}} cancelled.",
+    "cancelConfirm": {
+      "title": "Cancel {{number}}?",
+      "description": "The balance goes back to the source bin. Refused if the goods in the target bin were already picked or moved again."
+    },
+    "tableLabel": "Bin move history",
+    "empty": "No bin moves yet.",
+    "cols": {
+      "number": "Number",
+      "item": "Item",
+      "route": "Bins",
+      "quantity": "Quantity"
+    },
+    "status": {
+      "active": "Active",
+      "cancelled": "Cancelled"
+    }
+  },
+  "opening": {
+    "title": "Bin & lot opening balance",
+    "description": "Allocate stock that existed before the recording start date to bins and lots.",
+    "item": "Item",
+    "itemPlaceholder": "Choose item…",
+    "warehouse": "Warehouse",
+    "warehousePlaceholder": "Choose warehouse…",
+    "stockAtStart": "Stock as of {{date}}",
+    "allocated": "Already recorded",
+    "available": "Can be allocated",
+    "cancelRow": "Cancel opening balance line",
+    "addLines": "Allocate opening balance",
+    "notTracked": "This item is not lot-tracked and its warehouse has no bins, so no opening balance is needed.",
+    "nothingLeft": "All stock as of the start date has been allocated.",
+    "save": "Save opening balance",
+    "saved": "Opening balance saved.",
+    "cancelled": "Opening balance line cancelled."
+  },
+  "trace": {
+    "title": "Lot trace {{lot}}",
+    "mfgDate": "Manufacturing date",
+    "expiryDate": "Expiry",
+    "balance": "Balance",
+    "notes": "Notes",
+    "locations": "Current locations",
+    "noLocations": "This lot has no stock left.",
+    "history": "History",
+    "noHistory": "No history yet.",
+    "opening": "Opening balance",
+    "binTransfer": "Bin move",
+    "producedLots": "Became output lots:",
+    "consumedLots": "From input lots:",
+    "cols": {
+      "date": "Date",
+      "source": "Source / destination",
+      "location": "Location",
+      "quantity": "Quantity"
+    },
+    "editAllocation": "Edit allocation"
+  },
+  "master": {
+    "sectionsLabel": "Master sections",
+    "sections": {
+      "settings": "Settings",
+      "bins": "Bins",
+      "items": "Lot-tracked items",
+      "lots": "Lots"
+    },
+    "settings": {
+      "title": "Settings",
+      "enabled": "Enable lot & bin recording",
+      "startDate": "Recording start date",
+      "startDateHint": "Movements from this date are allocated to bins/lots; earlier stock is recorded through opening balances. Cannot be changed once allocations exist.",
+      "warningDays": "Expiry warning (days)",
+      "warningDaysHint": "Lots expiring within this range are flagged yellow.",
+      "summary": "{{items}} items tracked by lot · {{warehouses}} warehouses use bins.",
+      "saved": "Settings saved.",
+      "howTitle": "How it works",
+      "how": {
+        "bins": "Create bins in warehouses you want to record by location (Master → Bins). Warehouses without bins keep working as before.",
+        "items": "Mark items that need lot tracking, optionally with expiry dates and shelf life (Master → Lot-tracked items).",
+        "opening": "Record opening balances for stock that existed before the start date (Balances tab → Opening balance).",
+        "putaway": "Every incoming movement (receipt, transfer, production, adjustment) appears under To allocate → Put-away: choose its bin and lot.",
+        "picking": "Every outgoing movement (delivery, production consumption, transfer) appears under Picking: choose the bin/lot or use automatic FEFO.",
+        "move": "Move goods between bins on the Bin moves tab without changing warehouse stock.",
+        "reports": "Monitor balances per bin/lot, lots about to expire, and trace lots from supplier to customer."
+      }
+    },
+    "bins": {
+      "description": "Storage locations inside a warehouse. Warehouses with active bins must allocate every movement to a bin.",
+      "create": "Add bin",
+      "editTitle": "Edit bin {{code}}",
+      "dialogDescription": "Bin codes are unique per warehouse, e.g. A-01-02 (aisle-rack-level).",
+      "warehouse": "Warehouse",
+      "code": "Bin code",
+      "codeHint": "Letters, digits, dots, slashes, hyphens.",
+      "name": "Name / description",
+      "zone": "Zone",
+      "zoneHint": "e.g. Cold, Quarantine, Raw materials.",
+      "sortOrder": "Order",
+      "quantity": "Contents",
+      "active": "Active",
+      "inactive": "Inactive",
+      "createAnother": "Add another after saving",
+      "edit": "Edit",
+      "saved": "Bin {{code}} saved.",
+      "tableLabel": "Bins",
+      "empty": "No bins yet."
+    },
+    "items": {
+      "description": "Lot-tracked items need a lot number on every movement. Expiry is required when enabled; shelf life fills the expiry date automatically from the manufacturing date.",
+      "searchPlaceholder": "Item code / name…",
+      "item": "Item",
+      "tracking": "Tracking",
+      "allItems": "All items",
+      "trackedOnly": "Lot-tracked only",
+      "notTracked": "Not tracked",
+      "lots": "Lots",
+      "expiry": "Expiry",
+      "shelfLifeShort": "shelf life {{days}} days",
+      "lotCount": "Lots",
+      "stock": "Stock",
+      "edit": "Set tracking",
+      "trackLots": "Track by lot / batch",
+      "trackExpiry": "Expiry date required",
+      "shelfLife": "Shelf life (days)",
+      "shelfLifeHint": "Optional. When empty, a new lot's expiry = manufacturing date + shelf life.",
+      "turnOnHint": "This item already has stock. After enabling, record lot opening balances for stock before the start date and allocate later movements.",
+      "turnOffHint": "New movements no longer need a lot. Recorded lot balances are kept.",
+      "saved": "Item tracking saved.",
+      "tableLabel": "Lot tracking per item",
+      "itemLabel": "items",
+      "empty": "No items."
+    },
+    "lots": {
+      "searchPlaceholder": "Lot number / item…",
+      "withStock": "With stock only",
+      "create": "Add lot",
+      "editTitle": "Edit lot {{lot}}",
+      "dialogDescription": "Lots can be created in advance, or directly while allocating incoming goods.",
+      "item": "Item (lot-tracked)",
+      "noTrackedItems": "No lot-tracked items yet",
+      "lotNumber": "Lot number",
+      "mfgDate": "Manufacturing date",
+      "expiryDate": "Expiry date",
+      "quantity": "Balance",
+      "edit": "Edit",
+      "saved": "Lot {{lot}} saved.",
+      "tableLabel": "Lots",
+      "itemLabel": "lots",
+      "empty": {
+        "title": "No lots yet",
+        "description": "Lots are created when putting away incoming goods for lot-tracked items."
+      }
+    }
+  }
+}

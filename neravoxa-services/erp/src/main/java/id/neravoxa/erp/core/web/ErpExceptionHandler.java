@@ -123,6 +123,9 @@ public class ErpExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Response> integrity(DataIntegrityViolationException e) {
         String state = sqlState(e);
+        if (LOT_BIN_STATE.equals(state)) {
+            return body(HttpStatus.BAD_REQUEST, databaseMessage(e, state), "LOT_BIN_IN_USE", null);
+        }
         if ("23505".equals(state)) {
             return body(HttpStatus.BAD_REQUEST, "Data duplikat terdeteksi. Silakan coba lagi.", null, null);
         }
@@ -150,6 +153,10 @@ public class ErpExceptionHandler {
         if ("23503".equals(state)) {
             return body(HttpStatus.BAD_REQUEST, "Referensi data tidak valid. Periksa data yang dipilih.", null, null);
         }
+        if (LOT_BIN_STATE.equals(state)) {
+            // Trigger Lot & Rak: pembatalan gerakan masuk yang isi rak/lot-nya sudah terpakai.
+            return body(HttpStatus.BAD_REQUEST, databaseMessage(e, state), "LOT_BIN_IN_USE", null);
+        }
         if (state != null && state.startsWith("P0")) {
             // RAISE EXCEPTION dari trigger (mis. jurnal tidak seimbang).
             log.error("ERP database rule violation", e);
@@ -157,6 +164,26 @@ public class ErpExceptionHandler {
         }
         log.error("ERP unhandled error", e);
         return body(HttpStatus.INTERNAL_SERVER_ERROR, "Terjadi kesalahan pada server. Silakan coba lagi.", null, null);
+    }
+
+    /** SQLSTATE dari trigger Lot & Rak (10_lot_bin.sql); pesannya berbahasa Indonesia dan aman ditampilkan. */
+    static final String LOT_BIN_STATE = "P0LB1";
+
+    /** Pesan RAISE EXCEPTION tanpa awalan "ERROR: " dan tanpa konteks PL/pgSQL. */
+    static String databaseMessage(Throwable e, String state) {
+        Throwable t = e;
+        while (t != null) {
+            if (t instanceof SQLException s && state.equals(s.getSQLState()) && s.getMessage() != null) {
+                String m = s.getMessage();
+                if (m.startsWith("ERROR: ")) {
+                    m = m.substring(7);
+                }
+                int nl = m.indexOf('\n');
+                return (nl > 0 ? m.substring(0, nl) : m).trim();
+            }
+            t = t.getCause();
+        }
+        return "Transaksi ditolak oleh aturan database.";
     }
 
     private static String sqlState(Throwable e) {

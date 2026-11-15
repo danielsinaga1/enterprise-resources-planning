@@ -2665,3 +2665,17 @@ Tabel `approval_positions`, `approval_position_members`, `approval_delegations`,
 matriks saat SPP diajukan (`round` per pengajuan). Kuantitas dipesan per baris SPP = Σ `pr_po_links.quantity` dengan
 PO yang tidak batal; PO draf yang dihapus ikut menghapus tautannya (FK cascade). PO dibuat lewat
 `ErpPurchaseOrderService.create` sehingga aturan PO tetap berlaku.
+
+## Lot & Rak (tanpa entity JPA, `10_lot_bin.sql`)
+
+Tabel `lot_bin_settings` (satu baris `id = 'default'`: aktif, tanggal mulai, batas peringatan kedaluwarsa),
+`warehouse_bins`, `item_lot_settings`, `inventory_lots`, `bin_transfers`, `stock_allocations` diakses lewat SQL native
+di paket `erp.lotbin`. Ledger stok (`stock_movements`, `inventory_stocks`) tidak diubah: saldo rak/lot = Σ
+`stock_allocations` (masuk − keluar) per item × gudang × rak × lot, dengan `source_type` `Movement` (FK
+`stock_movement_id`, ON DELETE CASCADE), `Opening` (stok sebelum tanggal mulai), atau `BinTransfer` (pasangan keluar +
+masuk). Alokasi dari gerakan yang dibatalkan otomatis tidak dihitung (`stock_movements.is_cancelled`). Gerakan perlu
+dialokasikan bila tanggalnya ≥ tanggal mulai dan itemnya dilacak per lot atau gudangnya punya rak aktif; Σ alokasi ≤
+kuantitas gerakan, dan saldo per rak/lot tidak boleh negatif. Indeks baru `stock_movements (item_id, warehouse_id, date)`.
+Constraint trigger `trg_lot_bin_movement_cancel` (DEFERRABLE INITIALLY DEFERRED, `AFTER UPDATE OF is_cancelled` pada
+`stock_movements`) menolak pembatalan gerakan masuk bila saldo rak/lot yang dialokasikannya akan negatif — berlaku untuk
+semua jalur pembatalan; ERRCODE `P0LB1` dipetakan `ErpExceptionHandler` ke HTTP 400 dengan pesan trigger.

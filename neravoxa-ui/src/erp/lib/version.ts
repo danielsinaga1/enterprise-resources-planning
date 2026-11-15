@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.5.0';
+export const APP_VERSION = '4.6.0';
 export const APP_BUILD_DATE = '2026-11-15';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,21 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.6.0',
+    date: '2026-11-15',
+    title: 'Lot/Batch, Kedaluwarsa & Lokasi Rak Gudang',
+    changes: [
+      'Menu baru Persediaan & Produksi → Lot & Rak dengan tab Saldo, Perlu Alokasi, Kedaluwarsa, Pindah Rak, dan Master; memakai hak akses modul Stok & Gudang',
+      'Rak per gudang (kode, zona, urutan): gudang yang punya rak aktif mencatat setiap barang masuk dan keluar per rak; gudang tanpa rak tetap berjalan seperti biasa',
+      'Pelacakan lot/batch per item, opsional dengan tanggal kedaluwarsa wajib dan umur simpan (kedaluwarsa dihitung otomatis dari tanggal produksi)',
+      'Penyimpanan barang masuk: setiap STT, transfer, hasil produksi, dan penyesuaian masuk dialokasikan ke rak dan lot, dan lot baru dibuat langsung dari form; transfer antar-gudang menyarankan lot yang dikirim dari gudang asal',
+      'Pengambilan barang keluar: pilih rak/lot asal atau ambil otomatis FEFO (kedaluwarsa terdekat lebih dulu), per gerakan maupun sekaligus untuk semua gerakan yang belum dialokasikan',
+      'Saldo rak/lot tidak boleh negatif: alokasi gerakan yang dibatalkan otomatis tidak dihitung, dan dokumen barang masuk (STT, retur, produksi, transfer, manual) yang isi rak/lot-nya sudah diambil tidak bisa dibatalkan sebelum alokasi pengambilannya diubah; pindah rak di dalam gudang bisa dicatat serta dibatalkan',
+      'Saldo awal: stok sebelum tanggal mulai pencatatan dialokasikan ke rak/lot dengan batas stok per tanggal mulai, dan stok yang belum dialokasikan ditampilkan per item × gudang',
+      'Laporan saldo per rak & lot (unduh Excel), daftar lot yang kedaluwarsa atau mendekati kedaluwarsa, dan pelacakan lot dari penerimaan pemasok, pemakaian & hasil produksi, hingga pengiriman ke pelanggan',
+    ],
+  },
   {
     version: '4.5.0',
     date: '2026-11-15',

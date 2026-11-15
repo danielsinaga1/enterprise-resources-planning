@@ -205,6 +205,36 @@ public class NextStepAdvisor {
                     "%d penerimaan/surat jalan barang Kawasan Berikat belum dicatat di dokumen pabean.",
                     "/bonded-zone?tab=check", List.of("/", "/bonded-zone", "/goods-receipts", "/delivery-orders")));
         }
+        if (access.can("inventory", "view")) {
+            // Lot & Rak aktif: gerakan sejak tanggal mulai (item ber-lot / gudang ber-rak) yang belum teralokasi penuh.
+            add(out, () -> {
+                // Batas = awal tanggal mulai di zona bisnis (dihitung di Java: zona bisnis berupa offset, dan
+                // PostgreSQL membaca offset "+07:00" di AT TIME ZONE sebagai gaya POSIX/terbalik).
+                List<java.sql.Date> starts = jdbc.queryForList("SELECT start_date FROM lot_bin_settings WHERE id = 'default' "
+                        + "AND is_enabled = TRUE AND start_date IS NOT NULL", java.sql.Date.class);
+                if (starts.isEmpty()) {
+                    return null;
+                }
+                LocalDateTime from = utc(ErpDates.businessStartOfDay(starts.get(0).toLocalDate().toString()));
+                return simple("lotBinToAllocate",
+                        "SELECT COUNT(*) FROM stock_movements m WHERE m.is_cancelled = FALSE AND m.warehouse_id IS NOT NULL AND m.date >= ? "
+                                + "AND (EXISTS (SELECT 1 FROM item_lot_settings ts WHERE ts.item_id = m.item_id AND ts.track_lots = TRUE) "
+                                + "OR EXISTS (SELECT 1 FROM warehouse_bins tb WHERE tb.warehouse_id = m.warehouse_id AND tb.is_active = TRUE)) "
+                                + "AND m.quantity - (SELECT COALESCE(SUM(x.quantity), 0) FROM stock_allocations x WHERE x.stock_movement_id = m.id "
+                                + "AND x.is_cancelled = FALSE) > 0.0005",
+                        "%d gerakan stok belum dialokasikan ke rak/lot; tentukan penyimpanan atau ambil FEFO.", "/lot-bin?tab=pending",
+                        List.of("/", "/lot-bin", "/goods-receipts", "/delivery-orders", "/inventory"), from);
+            });
+            // Lot bersaldo yang sudah lewat / masuk batas peringatan kedaluwarsa.
+            add(out, () -> simple("lotsExpiring",
+                    "SELECT COUNT(*) FROM inventory_lots l CROSS JOIN lot_bin_settings s WHERE s.id = 'default' AND s.is_enabled = TRUE "
+                            + "AND l.expiry_date IS NOT NULL AND l.expiry_date <= CAST(? AS date) + s.expiry_warning_days "
+                            + "AND (SELECT COALESCE(SUM(CASE WHEN a.direction = 'In' THEN a.quantity ELSE -a.quantity END), 0) FROM stock_allocations a "
+                            + "LEFT JOIN stock_movements am ON am.id = a.stock_movement_id WHERE a.lot_id = l.id AND a.is_cancelled = FALSE "
+                            + "AND (a.stock_movement_id IS NULL OR am.is_cancelled = FALSE)) > 0.0005",
+                    "%d lot bersaldo sudah atau segera kedaluwarsa; prioritaskan pemakaian atau pengirimannya.", "/lot-bin?tab=expiry",
+                    List.of("/", "/lot-bin", "/inventory", "/delivery-orders"), ErpDates.businessToday().toString()));
+        }
         if (access.can("tax", "view")) {
             // Hanya untuk PKP: invoice penjualan ber-PPN (sejak awal bulan lalu) yang belum dibuatkan faktur pajak.
             add(out, () -> simple("salesInvoicesWithoutFaktur",
