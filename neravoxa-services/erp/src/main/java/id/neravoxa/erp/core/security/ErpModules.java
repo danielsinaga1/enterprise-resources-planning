@@ -33,6 +33,7 @@ public final class ErpModules {
             new ModuleDef("quotation", "Penawaran & Inquiry", "Penjualan"),
             new ModuleDef("sales_return", "Retur Penjualan", "Penjualan"),
             new ModuleDef("customer_deposit", "Uang Muka Pelanggan", "Penjualan"),
+            new ModuleDef("purchase_requisition", "Permintaan Pembelian (SPP) & RFQ", "Pembelian"),
             new ModuleDef("purchase_order", "Pesanan Pembelian (PO)", "Pembelian"),
             new ModuleDef("goods_receipt", "Penerimaan Barang (BPB/STT)", "Pembelian"),
             new ModuleDef("purchase_invoice", "Invoice Pembelian", "Pembelian"),
@@ -93,19 +94,19 @@ public final class ErpModules {
         m.put("ERP_ACCOUNTANT", perms(
                 "sales_order", "edit", "delivery_order", "edit", "sales_invoice", "edit", "quotation", "edit",
                 "sales_return", "edit", "customer_deposit", "edit",
-                "purchase_order", "edit", "goods_receipt", "edit", "purchase_invoice", "edit", "vendor_deposit", "edit",
+                "purchase_requisition", "edit", "purchase_order", "edit", "goods_receipt", "edit", "purchase_invoice", "edit", "vendor_deposit", "edit",
                 "inventory", "edit", "stock_transfer", "edit", "stock_opname", "edit", "production", "edit", "toll_service", "edit", "bonded_zone", "edit", "warehouse", "edit",
                 "payment", "edit", "reconciliation", "edit", "recurring", "edit", "project_guarantee", "edit", "payment_request", "edit",
                 "coa", "view", "journal", "edit", "tax", "edit", "fixed_assets", "edit", "approvals", "edit",
                 "reports", "view", "parties", "edit"));
         m.put("ERP_PRODUCTION", perms(
                 "sales_order", "edit", "delivery_order", "edit", "sales_return", "edit",
-                "purchase_order", "edit", "goods_receipt", "edit", "purchase_invoice", "edit", "vendor_deposit", "view",
+                "purchase_requisition", "edit", "purchase_order", "edit", "goods_receipt", "edit", "purchase_invoice", "edit", "vendor_deposit", "view",
                 "inventory", "edit", "stock_transfer", "edit", "production", "edit", "toll_service", "edit", "bonded_zone", "edit", "warehouse", "view",
                 "approvals", "edit", "parties", "edit"));
         m.put("ERP_VIEWER", perms(
                 "sales_order", "view", "delivery_order", "view", "sales_invoice", "view", "quotation", "view",
-                "purchase_order", "view", "goods_receipt", "view",
+                "purchase_requisition", "view", "purchase_order", "view", "goods_receipt", "view",
                 "inventory", "view", "toll_service", "view", "bonded_zone", "view", "payment", "view", "project_guarantee", "view",
                 "coa", "view", "journal", "view", "tax", "view", "fixed_assets", "view", "reports", "view"));
         return m;

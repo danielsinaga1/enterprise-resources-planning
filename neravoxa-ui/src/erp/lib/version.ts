@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.4.0';
+export const APP_VERSION = '4.5.0';
 export const APP_BUILD_DATE = '2026-11-15';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,20 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.5.0',
+    date: '2026-11-15',
+    title: 'Permintaan Pembelian, Otorisasi Bertingkat & RFQ',
+    changes: [
+      'Menu baru Pembelian → Permintaan Pembelian dengan tab SPP, Persetujuan, RFQ, dan Matriks Otorisasi; hak akses modul baru (role yang sudah ada mewarisi hak modul PO)',
+      'Surat Permintaan Pembelian (SPP): baris item persediaan atau teks bebas, perkiraan harga, pemasok usulan, tanggal dibutuhkan, dan gudang tujuan; bisa disimpan draft atau langsung diajukan',
+      'Otorisasi bertingkat per jabatan: level wajib sesuai batas nilai SPP dan disetujui berurutan oleh pemegang jabatan; minta revisi membuka putaran pengajuan baru, tolak bersifat final, dan pengaju tidak bisa menyetujui SPP sendiri',
+      'Pengganti sementara: penyetuju yang berhalangan bisa menunjuk pengganti untuk rentang tanggal tertentu, dan keputusannya tercatat mewakili penyetuju asli',
+      'Kotak persetujuan dengan notifikasi ke penyetuju level berikutnya dan ke pengaju, plus saran Asisten AI untuk SPP yang menunggu persetujuan atau belum dipesan',
+      'PO langsung dari SPP yang disetujui; kuantitas dipesan dan sisa dilacak per baris, dan PO yang batal atau dihapus mengembalikan sisanya',
+      'RFQ ke beberapa pemasok: catat penawaran, bandingkan harga (termurah ditandai), tentukan pemenang per baris atau pilih termurah, lalu buat satu PO per pemasok pemenang dengan harga dan termin dari penawarannya',
+    ],
+  },
   {
     version: '4.4.0',
     date: '2026-11-15',

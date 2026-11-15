@@ -8,6 +8,18 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.5.0': {
+    title: 'Purchase Requisitions, Multi-level Authorisation & RFQ',
+    changes: [
+      'New menu Purchasing → Purchase requisitions with Requisitions, Approvals, RFQ and Authorisation matrix tabs; new access module (existing roles inherit their PO permissions)',
+      'Purchase requisitions (SPP): inventory-item or free-text lines, estimated prices, suggested suppliers, needed-by date and destination warehouse; save as draft or submit directly',
+      'Multi-level authorisation by position: levels required by requisition value are approved in order by position holders; requesting a revision starts a new submission round, rejection is final, and requesters cannot approve their own requisitions',
+      'Temporary substitutes: an approver who is away can appoint a substitute for a date range, whose decisions are recorded on behalf of the original approver',
+      'Approval inbox with notifications to the next level approvers and the requester, plus AI assistant suggestions for requisitions awaiting approval or not yet ordered',
+      'Direct POs from approved requisitions; ordered and remaining quantities are tracked per line, and cancelled or deleted POs give the remainder back',
+      'RFQs to several suppliers: record quotes, compare prices (cheapest highlighted), choose a winner per line or pick the cheapest, then create one PO per winning supplier with the prices and payment terms from their quotes',
+    ],
+  },
   '4.4.0': {
     title: 'Bonded Zone (IT Inventory)',
     changes: [

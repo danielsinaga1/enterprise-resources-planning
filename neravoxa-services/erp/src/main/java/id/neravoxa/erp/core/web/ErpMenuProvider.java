@@ -45,6 +45,7 @@ public class ErpMenuProvider {
                     i("Retur Penjualan", "/sales-returns", "sales_return"),
                     i("Uang Muka Customer", "/customer-deposits", "customer_deposit"))),
             new Group("Pembelian", "pi pi-shopping-bag", List.of(
+                    i("Permintaan Pembelian", "/purchase-requisitions", "purchase_requisition"),
                     i("Purchase Order", "/purchase-orders", "purchase_order"),
                     i("Penerimaan Barang", "/goods-receipts", "goods_receipt"),
                     i("Invoice Pembelian", "/purchase", "purchase_invoice"),

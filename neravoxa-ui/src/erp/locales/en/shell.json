@@ -38,6 +38,7 @@
     "projectGuarantees": "Project guarantees",
     "inventory": "Stock & production",
     "warehouseStock": "Stock by warehouse",
+    "purchaseRequisitions": "Purchase requisitions",
     "tollService": "Toll processing & consignment",
     "bondedZone": "Bonded zone",
     "stockOpname": "Stock count",

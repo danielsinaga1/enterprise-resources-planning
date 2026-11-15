@@ -166,6 +166,30 @@ public class NextStepAdvisor {
                     "%d invoice pembelian jatuh tempo dalam 7 hari atau sudah lewat (sisa %s); jadwalkan pembayaran.",
                     "/purchase", List.of("/", "/purchase", "/payments"), weekAhead));
         }
+        {
+            // SPP yang menunggu keputusan user ini (pemegang jabatan atau pengganti) — tidak bergantung hak modul SPP.
+            String uid = access.userId();
+            String today = id.neravoxa.erp.core.ErpDates.businessToday().toString();
+            add(out, () -> simple("requisitionsToApprove",
+                    "SELECT COUNT(*) FROM purchase_requisitions r JOIN pr_approval_steps s ON s.requisition_id = r.id "
+                            + "AND s.round = r.approval_round AND s.status = 'Pending' WHERE r.status = 'PendingApproval' AND r.requester_id <> ? "
+                            + "AND (EXISTS (SELECT 1 FROM approval_position_members pm JOIN users pu ON pu.id = pm.user_id AND pu.is_active = TRUE "
+                            + "WHERE pm.position_id = s.position_id AND pm.user_id = ?) OR EXISTS (SELECT 1 FROM approval_position_members pm "
+                            + "JOIN users pu ON pu.id = pm.user_id AND pu.is_active = TRUE JOIN approval_delegations dg ON dg.from_user_id = pm.user_id "
+                            + "WHERE pm.position_id = s.position_id AND dg.to_user_id = ? AND dg.is_active = TRUE "
+                            + "AND CAST(? AS date) BETWEEN dg.start_date AND dg.end_date))",
+                    "%d SPP menunggu persetujuan Anda.", "/purchase-requisitions?tab=approvals",
+                    List.of("/", "/purchase-requisitions"), uid, uid, uid, today));
+        }
+        if (access.can("purchase_requisition", "edit") && access.can("purchase_order", "edit")) {
+            add(out, () -> simple("requisitionsToOrder",
+                    "SELECT COUNT(*) FROM purchase_requisitions r WHERE r.status = 'Approved' AND EXISTS (SELECT 1 FROM "
+                            + "purchase_requisition_items i WHERE i.requisition_id = r.id AND i.quantity > (SELECT COALESCE(SUM(k.quantity), 0) "
+                            + "FROM pr_po_links k JOIN purchase_orders po ON po.id = k.purchase_order_id WHERE k.requisition_item_id = i.id "
+                            + "AND po.status <> 'Cancelled') + 0.0005)",
+                    "%d SPP sudah disetujui tetapi belum dipesan penuh; buat PO atau RFQ.", "/purchase-requisitions?status=Approved",
+                    List.of("/", "/purchase-requisitions", "/purchase-orders")));
+        }
         if (access.can("bonded_zone", "view")) {
             // Kawasan Berikat aktif: STT / surat jalan berisi barang KB di gudang berikat yang belum punya dokumen pabean.
             String kbSource = "SELECT %1$s.id FROM %2$s %1$s JOIN stock_movements m ON m.reference_type = '%3$s' AND m.reference_id = %1$s.id "

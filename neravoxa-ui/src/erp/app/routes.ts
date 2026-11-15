@@ -56,6 +56,7 @@ import {
   NotebookPen,
   Percent,
   ShieldHalf,
+  ClipboardPen,
 } from 'lucide-react';
 import i18n from '@/i18n';
 import { LOCALE } from '@/lib/format';
@@ -185,6 +186,7 @@ export const ROUTES: readonly RouteEntry[] = [
   r({ path: '/customer-deposits', labelKey: 'nav.customerDeposits', section: 'sales', icon: Wallet, module: 'customer_deposit', keywords: ['dp', 'deposit pelanggan', 'uang muka pelanggan', 'down payment', 'customer deposit'] }),
 
   // Pembelian
+  r({ path: '/purchase-requisitions', labelKey: 'nav.purchaseRequisitions', section: 'purchasing', icon: ClipboardPen, module: 'purchase_requisition', keywords: ['spp', 'permintaan pembelian', 'purchase requisition', 'pr', 'rfq', 'penawaran harga', 'request for quotation', 'otorisasi', 'approval', 'persetujuan pembelian', 'pengganti', 'delegasi'] }),
   r({ path: '/purchase-orders', labelKey: 'nav.purchaseOrders', shortLabel: 'PO', section: 'purchasing', icon: ClipboardList, module: 'purchase_order', keywords: ['po', 'purchase order', 'pesanan pembelian'] }),
   r({ path: '/goods-receipts', labelKey: 'nav.goodsReceipts', shortLabel: 'STT', section: 'purchasing', icon: PackageCheck, module: 'goods_receipt', keywords: ['bpb', 'stt', 'goods receipt', 'terima barang'] }),
   r({ path: '/purchase', labelKey: 'nav.purchaseInvoices', section: 'purchasing', icon: ReceiptText, module: 'purchase_invoice', keywords: ['faktur pembelian', 'invoice pembelian', 'purchase invoice', 'tagihan vendor', 'tagihan supplier', 'hutang'] }),

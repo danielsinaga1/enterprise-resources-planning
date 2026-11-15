@@ -2656,3 +2656,12 @@ Tabel `kb_settings` (satu baris `id = 'default'`), `kb_warehouses`, `kb_document
 disalin: dihitung dari `stock_movements` dokumen tertaut (gerakan manual per id; STT/surat jalan lewat
 `reference_type` + `reference_id`). Indeks unik parsial: satu dokumen aktif per (jenis, nomor, tanggal pendaftaran).
 Indeks baru `stock_movements (reference_type, reference_id)`.
+
+## Permintaan Pembelian & RFQ (tanpa entity JPA, `09_purchase_requisition.sql`)
+
+Tabel `approval_positions`, `approval_position_members`, `approval_delegations`, `pr_approval_levels`,
+`purchase_requisitions`, `purchase_requisition_items`, `pr_approval_steps`, `rfqs`, `rfq_items`, `rfq_suppliers`,
+`rfq_quotes`, `pr_po_links` diakses lewat SQL native di paket `erp.requisition`. Langkah persetujuan menyalin level
+matriks saat SPP diajukan (`round` per pengajuan). Kuantitas dipesan per baris SPP = Σ `pr_po_links.quantity` dengan
+PO yang tidak batal; PO draf yang dihapus ikut menghapus tautannya (FK cascade). PO dibuat lewat
+`ErpPurchaseOrderService.create` sehingga aturan PO tetap berlaku.

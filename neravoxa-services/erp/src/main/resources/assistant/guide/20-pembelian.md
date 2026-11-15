@@ -37,3 +37,23 @@ Purchase Order → (persetujuan bila melewati batas) → Penerimaan Barang (STT/
 - Menu: Pembelian → Uang Muka Supplier. Deposit yang dibayarkan ke supplier lalu dialokasikan ke invoice pembelian.
 - Deposit saldo awal (uang sudah keluar sebelum sistem dipakai) dicatat tanpa memengaruhi kas, dengan lawan
   Ekuitas Saldo Awal.
+
+## Permintaan Pembelian (SPP), otorisasi bertingkat, dan RFQ
+- Menu: Pembelian → Permintaan Pembelian. Tab: SPP, Persetujuan, RFQ, Matriks Otorisasi.
+- SPP (SPP-YYYYMM-NNNN): isi tanggal, dibutuhkan tanggal, bagian, gudang tujuan, keperluan, dan baris barang/jasa (item
+  persediaan atau teks bebas, jumlah, satuan, perkiraan harga, pemasok usulan). Simpan draft atau Simpan & ajukan.
+- Matriks Otorisasi (admin pengaturan): buat jabatan dan pemegangnya, lalu level: level n wajib bila total SPP ≥ batas
+  nilainya, disetujui berurutan. Contoh L1 Kepala Bagian ≥ 0, L2 Manajer ≥ 10 jt, L3 Direktur ≥ 100 jt. Tanpa level,
+  SPP langsung disetujui. Perubahan matriks berlaku untuk pengajuan berikutnya. Setiap level wajib punya pemegang selain
+  pengaju, kalau tidak SPP tidak bisa diajukan.
+- Persetujuan: tab Persetujuan berisi SPP yang menunggu keputusan Anda (sebagai pemegang jabatan atau pengganti) →
+  Tinjau → Setujui / Tolak (alasan wajib, final) / Minta revisi (alasan wajib, SPP kembali Draft; diajukan ulang menjadi
+  putaran baru). Pengaju tidak bisa menyetujui SPP sendiri. Notifikasi dikirim ke penyetuju level berikutnya dan ke pengaju.
+- Pengganti: di tab Persetujuan, atur pengganti sementara (rentang tanggal) saat berhalangan; keputusannya tercatat
+  "mewakili" Anda. Admin bisa mengatur pengganti untuk user lain dan mencabutnya.
+- Memesan SPP yang disetujui: Buat PO (satu pemasok, pilih baris & jumlah ≤ sisa, harga, PPN, termin; PO dibuat sebagai
+  draft atau langsung diajukan lewat modul PO) atau Buat RFQ (baris bersisa ke beberapa pemasok). Kuantitas dipesan & sisa
+  per baris terlihat di detail SPP; PO yang dibatalkan/dihapus mengembalikan sisanya. Tutup SPP bila sisa tidak dibutuhkan.
+- RFQ: Catat penawaran tiap pemasok (harga satuan per barang, PPN, waktu kirim, termin, masa berlaku) atau tandai menolak;
+  harga terendah per barang ditandai hijau; pilih pemenang per baris atau Pilih termurah; Buat PO → satu PO per pemasok
+  pemenang dengan harga & termin dari penawarannya.
