@@ -58,6 +58,10 @@ import static id.neravoxa.erp.purchase.PurchaseDb.has;
  * (baris standalone) / DR Hutang Belum Tagih @ provisional STT (balik accrual) / DR-CR Persediaan
  * @ selisih landed cost / CR Hutang Usaha @ grand total. Barang hanya masuk lewat STT: PI tidak
  * membuat stok baru.
+ *
+ * <p>Mode PKP (Pajak → Master: "bukukan PPN Masukan & PPh pembelian terpisah"): PPN tidak masuk harga pokok
+ * melainkan DR PPN Masukan, dan PPh yang dipotong menjadi CR Hutang PPh; harga pokok baris = hargaAkhir − PPN + PPh.
+ * Hutang Usaha tetap sebesar grand total.
  */
 @Slf4j
 @Service
@@ -73,6 +77,7 @@ public class ErpPurchaseInvoiceSubmitService {
     private final ErpAccountBalanceService balances;
     private final ErpWarehouseStockService stock;
     private final ErpApprovalGateService approvalGate;
+    private final id.neravoxa.erp.taxation.ErpTaxProfileService taxProfiles;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -279,12 +284,29 @@ public class ErpPurchaseInvoiceSubmitService {
         }
         PurchaseDb.flush(em);
 
+        // Mode PKP: nilai persediaan/biaya baris tidak memuat PPN (dikreditkan) maupun potongan PPh (hutang pajak).
+        boolean separateTax = taxProfiles.separatePurchaseTax();
+        Map<String, BigDecimal> costMap = new HashMap<>();
+        BigDecimal ppnTotal = BigDecimal.ZERO;
+        BigDecimal pphTotal = BigDecimal.ZERO;
+        for (int idx = 0; idx < items.size(); idx++) {
+            PurchaseCalc.Computed calc = computed.get(idx).calc();
+            PurchaseInvoiceItem pi = items.get(idx);
+            if (separateTax) {
+                costMap.put(pi.getId(), pi.getAmount().subtract(calc.ppnAmount()).add(calc.pphAmount()));
+                ppnTotal = ppnTotal.add(calc.ppnAmount());
+                pphTotal = pphTotal.add(calc.pphAmount());
+            } else {
+                costMap.put(pi.getId(), pi.getAmount());
+            }
+        }
+
         // Alokasi landed cost: pool (baris non-inventori + biayaLain) dibagi proporsional ke baris
         // inventori (tertaut STT); sisa pembulatan ke baris terakhir.
         List<PurchaseInvoiceItem> linkedInvItems = items.stream().filter(i -> has(i.getInventoryItemId())).toList();
         List<PurchaseInvoiceItem> nonLinkedInvItems = items.stream().filter(i -> !has(i.getInventoryItemId())).toList();
-        BigDecimal linkedSubtotal = Money.sum(linkedInvItems, PurchaseInvoiceItem::getAmount);
-        BigDecimal nonLinkedTotal = Money.sum(nonLinkedInvItems, PurchaseInvoiceItem::getAmount);
+        BigDecimal linkedSubtotal = Money.sum(linkedInvItems, i -> costMap.get(i.getId()));
+        BigDecimal nonLinkedTotal = Money.sum(nonLinkedInvItems, i -> costMap.get(i.getId()));
         BigDecimal adjustmentRemainder = biayaLain;
         BigDecimal landedCostPool = nonLinkedTotal.add(adjustmentRemainder);
         boolean canDistribute = !linkedInvItems.isEmpty() && linkedSubtotal.signum() > 0 && landedCostPool.signum() != 0;
@@ -294,7 +316,7 @@ public class ErpPurchaseInvoiceSubmitService {
             BigDecimal allocatedSoFar = BigDecimal.ZERO;
             for (int idx = 0; idx < linkedInvItems.size(); idx++) {
                 PurchaseInvoiceItem invItem = linkedInvItems.get(idx);
-                BigDecimal original = invItem.getAmount();
+                BigDecimal original = costMap.get(invItem.getId());
                 BigDecimal share;
                 if (idx == linkedInvItems.size() - 1) {
                     share = landedCostPool.subtract(allocatedSoFar);
@@ -315,7 +337,7 @@ public class ErpPurchaseInvoiceSubmitService {
 
         for (PurchaseInvoiceItem invItem : items) {
             BigDecimal effective = effectiveAmountMap.get(invItem.getId());
-            BigDecimal amt = effective != null ? effective : invItem.getAmount();
+            BigDecimal amt = effective != null ? effective : costMap.get(invItem.getId());
 
             if (has(invItem.getGoodsReceiptItemId())) {
                 // STT membukukan stok pada sttQty (qty fisik sebelum refaksi); qty bayar bisa lebih kecil
@@ -375,6 +397,18 @@ public class ErpPurchaseInvoiceSubmitService {
         if (accruedReversal.signum() != 0 && accruedAccount != null) {
             debitLines.add(new ErpGlPostingService.Line(accruedAccount.id(), accruedReversal, BigDecimal.ZERO,
                     "Reverse accrual STT: " + invoiceNumber, body.partyId(), body.partyId()));
+        }
+
+        // Mode PKP: DR PPN Masukan, CR Hutang PPh (akun jenis PPh default pemasok, atau peran WHT_PAYABLE).
+        if (ppnTotal.signum() > 0) {
+            debitLines.add(new ErpGlPostingService.Line(systemAccounts.getAccountId(SystemAccountRole.TAX_INPUT), ppnTotal,
+                    BigDecimal.ZERO, "PPN Masukan: " + invoiceNumber, null, null));
+        }
+        if (pphTotal.signum() > 0) {
+            String whtAccount = taxProfiles.partyWithholdingAccountId(body.partyId());
+            creditLines.add(new ErpGlPostingService.Line(
+                    whtAccount != null ? whtAccount : systemAccounts.getAccountId(SystemAccountRole.WHT_PAYABLE),
+                    BigDecimal.ZERO, pphTotal, "PPh dipotong: " + invoiceNumber, null, null));
         }
 
         // Selalu: CR Hutang Usaha @ grand total.

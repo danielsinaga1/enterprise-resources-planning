@@ -60,6 +60,7 @@ const GaEquipmentPage = lazyPage(() => import('./pages/ga/GaEquipmentPage').then
 const GaMasterPage = lazyPage(() => import('./pages/ga/GaMasterPage').then((m) => ({ default: m.GaMasterPage })));
 const CustomerDeposits = lazyPage(() => import('./pages/CustomerDeposits').then((m) => ({ default: m.CustomerDeposits })));
 const FixedAssetsPage = lazyPage(() => import('./pages/FixedAssetsPage'));
+const TaxPage = lazyPage(() => import('./pages/Tax'));
 const ApprovalsPage = lazyPage(() => import('./pages/ApprovalsPage'));
 const DailyReport = lazyPage(() => import('./pages/reports/DailyReport'));
 const OeeReport = lazyPage(() => import('./pages/reports/OeeReport'));
@@ -157,6 +158,7 @@ export default function ErpApp() {
           <Route path="users" element={<Perm module="users"><UserManagement /></Perm>} />
           <Route path="audit" element={<Perm module="audit"><AuditTrail /></Perm>} />
           <Route path="health-check" element={<Perm module="audit"><HealthCheckPage /></Perm>} />
+          <Route path="tax" element={<Perm module="tax"><TaxPage /></Perm>} />
           <Route path="fixed-assets" element={<Perm module="fixed_assets"><FixedAssetsPage /></Perm>} />
           <Route path="approvals" element={<Perm module="approvals"><ApprovalsPage /></Perm>} />
           <Route path="notifications" element={<Notifications />} />

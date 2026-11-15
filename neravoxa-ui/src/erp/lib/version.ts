@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.2.0';
-export const APP_BUILD_DATE = '2026-11-06';
+export const APP_VERSION = '4.3.0';
+export const APP_BUILD_DATE = '2026-11-15';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,23 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.3.0',
+    date: '2026-11-15',
+    title: 'Pajak Indonesia: Faktur Pajak, Bukti Potong & Masa PPN',
+    changes: [
+      'Modul baru Akuntansi → Pajak dengan tab Faktur Keluaran, Faktur Masukan, Bukti Potong PPh, Masa PPN, dan Master; hak akses modul Pajak baru (role yang sudah ada mewarisi hak modul Jurnal)',
+      'Faktur Pajak Keluaran dibuat dari invoice penjualan ber-PPN, lalu diekspor sebagai XML impor Coretax (TaxInvoiceBulk) sampai 1.000 faktur per berkas; baris 11% saat tarif undang-undang 12% otomatis memakai DPP nilai lain (kode 04); nomor faktur dari Coretax dicatat setelah disetujui',
+      'Faktur Pajak Masukan dicatat per invoice pembelian atau lepas, dengan lampiran berkas, dan dikreditkan pada masa faktur sampai 3 masa berikutnya',
+      'Bukti Potong PPh: yang kita potong dari pemasok dibuat dari invoice pembelian dan diekspor sebagai XML BPPU Coretax; yang dipotong pelanggan dicatat dari invoice penjualan sebagai kredit pajak',
+      'Opsi PKP "Bukukan PPN Masukan & PPh pembelian terpisah": invoice pembelian baru membukukan PPN ke PPN Masukan dan PPh ke Hutang PPh, bukan ke harga pokok persediaan',
+      'Masa PPN: penyelesaian PPN Keluaran vs PPN Masukan ke akun baru 2.2.7 PPN Kurang/(Lebih) Bayar dengan kompensasi lebih bayar, peringatan sebelum tutup masa, rekap dokumen SPT Masa (CSV), dan penguncian faktur masukan pada masa yang sudah diselesaikan',
+      'Master pajak: profil PKP perusahaan (NPWP 16 digit, NITKU), identitas pajak mitra (NPWP/NIK/paspor, NITKU, kode transaksi), jenis PPh & kode objek pajak, pemetaan kode satuan Coretax, dan kode barang/jasa per item',
+      'Invoice yang faktur pajaknya sudah disetujui DJP, atau bukti potongnya sudah terbit, tidak bisa dibatalkan sebelum dokumen pajaknya ditandai batal; dokumen pajak yang belum final ikut batal bersama invoice',
+      'Laporan Pajak bulanan kini menghitung PPN Masukan dari DPP sebelum pajak (sebelumnya ikut menghitung PPN yang sudah termasuk di nilai baris pembelian)',
+      'Asisten AI memberi saran invoice ber-PPN yang belum dibuatkan faktur pajak dan faktur yang sudah diekspor tetapi nomornya belum dicatat',
+    ],
+  },
   {
     version: '4.2.0',
     date: '2026-11-06',

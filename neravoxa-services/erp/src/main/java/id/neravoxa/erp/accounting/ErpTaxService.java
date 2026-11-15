@@ -202,11 +202,21 @@ public class ErpTaxService {
             return;
         }
         Map<String, List<BigDecimal[]>> items = new HashMap<>();
-        for (Object[] r : em.createQuery("select it." + fk + ", it.amount, it.taxPct from " + itemEntity
+        // Baris pembelian: amount = harga akhir (sudah + PPN − PPh − potongan), jadi DPP dihitung ulang dari
+        // qty × rate − diskon (rumus PurchaseCalc). Baris penjualan: amount = DPP.
+        String base = sales ? "it.amount, it.taxPct" : "it.quantity, it.taxPct, it.rate, it.discount";
+        for (Object[] r : em.createQuery("select it." + fk + ", " + base + " from " + itemEntity
                         + " it where it." + fk + " in :ids", Object[].class)
                 .setParameter("ids", invoices.stream().map(Invoice::id).toList()).getResultList()) {
+            BigDecimal dpp;
+            if (sales) {
+                dpp = nz((BigDecimal) r[1]);
+            } else {
+                BigDecimal gross = nz((BigDecimal) r[1]).multiply(nz((BigDecimal) r[3]), DEC);
+                dpp = round2(gross.subtract(gross.multiply(nz((BigDecimal) r[4]), DEC).divide(HUNDRED, DEC), DEC));
+            }
             items.computeIfAbsent((String) r[0], k -> new ArrayList<>())
-                    .add(new BigDecimal[]{nz((BigDecimal) r[1]), nz((BigDecimal) r[2])});
+                    .add(new BigDecimal[]{dpp, nz((BigDecimal) r[2])});
         }
         for (Invoice inv : invoices) {
             List<BigDecimal[]> its = items.getOrDefault(inv.id(), List.of());

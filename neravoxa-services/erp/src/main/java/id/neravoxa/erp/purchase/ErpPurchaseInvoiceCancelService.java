@@ -39,6 +39,8 @@ public class ErpPurchaseInvoiceCancelService {
     private final ErpSystemAccountService systemAccounts;
     private final ErpWarehouseStockService stock;
     private final ErpCogsService cogs;
+    private final id.neravoxa.erp.taxation.ErpTaxInvoiceInService taxInvoicesIn;
+    private final id.neravoxa.erp.taxation.ErpTaxWithholdingService taxWithholdings;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -68,6 +70,10 @@ public class ErpPurchaseInvoiceCancelService {
         if (activeDepositApps > 0) {
             throw ErpException.business("Invoice memiliki alokasi uang muka aktif. Batalkan alokasi terlebih dahulu.");
         }
+
+        // Dokumen pajak tertaut: faktur masukan yang masanya sudah diselesaikan / bukti potong terbit menahan pembatalan.
+        taxInvoicesIn.onPurchaseInvoiceCancel(invoice.getId());
+        taxWithholdings.onPurchaseInvoiceCancel(invoice.getId());
 
         Instant now = Instant.now();
         invoice.setStatus(InvoiceStatus.Cancelled);

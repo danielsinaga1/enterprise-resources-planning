@@ -2640,3 +2640,11 @@ Tabel `toll_orders`, `customer_stocks`, `customer_stock_movements`, `customer_go
 `customer_goods_return_items`, `service_item_party_rates` diakses lewat SQL native di paket `erp.toll`
 (nama kolom snake_case; respons memakai alias camelCase).
 
+## Pajak Indonesia (tanpa entity JPA, `07_taxation.sql`)
+
+Tabel `tax_company_profile` (satu baris `id = 'default'`), `party_tax_profiles`, `tax_withholding_codes`,
+`tax_unit_codes`, `tax_item_profiles`, `tax_invoices_out`, `tax_invoice_out_items`, `tax_invoices_in`,
+`tax_withholdings`, `tax_export_batches`, `vat_settlements` diakses lewat SQL native di paket `erp.taxation`
+(tanggal dokumen pajak bertipe `DATE`, masa pajak teks `YYYY-MM`). Indeks unik parsial: satu faktur keluaran aktif per
+invoice penjualan, nomor faktur masukan aktif unik, satu penyelesaian `Posted` per masa. NPWP mitra tetap di
+`parties.tax_id`. Akun 2.2.7 PPN Kurang/(Lebih) Bayar; peran akun sistem `WHT_PAYABLE` (2.2.2) dan `VAT_SETTLEMENT` (2.2.7).

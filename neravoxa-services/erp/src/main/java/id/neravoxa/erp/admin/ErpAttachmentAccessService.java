@@ -25,7 +25,7 @@ public class ErpAttachmentAccessService {
 
     public static final List<String> REF_TYPES = List.of(
             "payment", "journal", "purchase_invoice", "sales_invoice", "sales_order", "delivery_order", "goods_receipt",
-            "approval_request");
+            "approval_request", "tax_invoice_in", "tax_withholding");
 
     static final String VIEW = "view";
     static final String EDIT = "edit";
@@ -40,7 +40,9 @@ public class ErpAttachmentAccessService {
             "sales_invoice", Map.of(VIEW, List.of("sales_invoice"), EDIT, List.of("sales_invoice")),
             "sales_order", Map.of(VIEW, List.of("sales_order"), EDIT, List.of("sales_order")),
             "delivery_order", Map.of(VIEW, List.of("delivery_order"), EDIT, List.of("delivery_order")),
-            "goods_receipt", Map.of(VIEW, List.of("goods_receipt"), EDIT, List.of("goods_receipt")));
+            "goods_receipt", Map.of(VIEW, List.of("goods_receipt"), EDIT, List.of("goods_receipt")),
+            "tax_invoice_in", Map.of(VIEW, List.of("tax"), EDIT, List.of("tax")),
+            "tax_withholding", Map.of(VIEW, List.of("tax"), EDIT, List.of("tax")));
 
     /** Pembayaran uang muka (dan refund-nya) dikelola dari modul uang muka. */
     private static final Map<PaymentType, String> DEPOSIT_MODULE = Map.of(

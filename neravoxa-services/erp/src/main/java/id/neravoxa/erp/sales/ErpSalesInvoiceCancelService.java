@@ -35,6 +35,8 @@ public class ErpSalesInvoiceCancelService {
     private final ErpGlPostingService gl;
     private final ErpAccountBalanceService balances;
     private final ErpWarehouseStockService stock;
+    private final id.neravoxa.erp.taxation.ErpTaxInvoiceOutService taxInvoicesOut;
+    private final id.neravoxa.erp.taxation.ErpTaxWithholdingService taxWithholdings;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -81,6 +83,10 @@ public class ErpSalesInvoiceCancelService {
         }
 
         Instant now = Instant.now();
+        // Faktur pajak yang sudah disetujui DJP menahan pembatalan; dokumen pajak lain ikut dibatalkan.
+        taxInvoicesOut.onSalesInvoiceCancel(invoice.getId());
+        taxWithholdings.onSalesInvoiceCancel(invoice.getId());
+
         invoice.setStatus(InvoiceStatus.Cancelled);
         invoice.setOutstanding(java.math.BigDecimal.ZERO);
         invoice.setCancelledAt(now);

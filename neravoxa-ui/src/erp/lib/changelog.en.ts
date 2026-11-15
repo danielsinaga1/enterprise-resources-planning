@@ -8,6 +8,21 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.3.0': {
+    title: 'Indonesian Tax: Tax Invoices, Withholding Slips & VAT Periods',
+    changes: [
+      'New module Accounting → Tax with Output invoices, Input invoices, Withholding slips, VAT period and Master tabs; new Tax access module (existing roles inherit their Journal permissions)',
+      'Output tax invoices are created from VAT-bearing sales invoices and exported as Coretax import XML (TaxInvoiceBulk), up to 1,000 per file; 11% lines under the 12% statutory rate automatically use another tax base (code 04); the Coretax invoice number is recorded once approved',
+      'Input tax invoices are recorded per purchase invoice or standalone, with file attachments, and credited in the invoice period or up to 3 periods later',
+      'Income tax withholding slips: tax we withhold from suppliers is created from purchase invoices and exported as Coretax BPPU XML; tax withheld by customers is recorded from sales invoices as a tax credit',
+      'PKP option "Post input VAT & purchase withholding separately": new purchase invoices post VAT to Input VAT and withheld tax to Withholding Tax Payable instead of inventory cost',
+      'VAT period: settles output VAT against input VAT into the new account 2.2.7 VAT Under/(Over) Paid with overpayment carry-forward, warnings before closing, a monthly return document recap (CSV), and locking of input invoices in settled periods',
+      'Tax master data: company PKP profile (16-digit NPWP, NITKU), partner tax identities (NPWP/NIK/passport, NITKU, transaction code), withholding types & tax object codes, Coretax unit code mapping, and goods/service codes per item',
+      'An invoice whose tax invoice is approved by the DGT, or whose withholding slip is issued, cannot be cancelled until that tax document is marked cancelled; tax documents that are not final are cancelled with the invoice',
+      'The monthly Tax Report now computes input VAT from the pre-tax base (it previously also taxed the VAT already included in purchase line amounts)',
+      'The AI assistant suggests VAT-bearing invoices without a tax invoice and exported tax invoices whose number is not recorded yet',
+    ],
+  },
   '4.2.0': {
     title: 'Toll Processing & Customer Consignment Stock',
     changes: [

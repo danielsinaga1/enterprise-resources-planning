@@ -40,3 +40,29 @@
 ## Pajak
 - Pengaturan → Pajak: tarif PPN, PPh, dan pajak lain. Pajak nonaktif tidak muncul di transaksi baru.
 - Laporan → Laporan Pajak merangkum PPN dan PPh dari transaksi invoice.
+
+## Modul Pajak (faktur pajak, bukti potong, Masa PPN)
+- Menu: Akuntansi → Pajak. Tab: Faktur Keluaran, Faktur Masukan, Bukti Potong PPh, Masa PPN, Master.
+- Master → Perusahaan: tandai PKP, isi NPWP (15/16 digit; 15 digit otomatis diberi awalan 0), NITKU 22 digit (kosong =
+  NPWP + 000000), tarif PPN undang-undang (12). Tanpa ini berkas Coretax tidak bisa diekspor.
+- Master → Mitra: identitas pajak pelanggan/pemasok (NPWP, atau NIK/paspor untuk non-NPWP), NITKU, alamat pajak, kode
+  transaksi default, jenis PPh default pemasok. Master → Jenis PPh: kode objek pajak, pasal, tarif, akun hutang PPh.
+  Master → Kode satuan & Kode barang/jasa: pemetaan ke kode Coretax (UM.xxxx dan kode barang 6 digit).
+- Faktur Keluaran: Buat dari invoice → pilih invoice penjualan ber-PPN → faktur Draft (data pembeli & baris disalin).
+  Baris bertarif 11% saat tarif undang-undang 12% diekspor sebagai DPP nilai lain (11/12 DPP, kode transaksi 04).
+  Ekspor XML → unggah di Coretax (e-Faktur → Impor) → setelah disetujui, catat nomor faktur (status Disetujui DJP).
+  Koreksi setelah ekspor mengembalikan faktur ke Draft. Invoice yang fakturnya sudah disetujui DJP tidak bisa dibatalkan
+  sebelum fakturnya ditandai batal; faktur Draft/diekspor ikut batal bersama invoice.
+- Faktur Masukan: catat faktur pajak pemasok (dari invoice pembelian ber-PPN atau lepas), lampirkan berkasnya, lalu
+  Kreditkan pada masa faktur s.d. 3 masa berikutnya, atau Tidak dikreditkan.
+- Mode PKP pembelian (Master → Perusahaan → "Bukukan PPN Masukan & PPh pembelian terpisah"): invoice pembelian baru
+  membukukan PPN ke PPN Masukan (1.5.3) dan PPh yang dipotong ke Hutang PPh (akun jenis PPh pemasok atau 2.2.2), bukan
+  ke harga pokok. Wajib aktif sebelum PPN Masukan bisa diselesaikan di Masa PPN.
+- Bukti Potong PPh: "Kita memotong" dibuat dari invoice pembelian ber-PPh (satu per tarif) → Ekspor XML BPPU → unggah
+  di Coretax (e-Bupot) → catat nomor bukti potong. "Dipotong pelanggan" dibuat dari invoice penjualan ber-PPh → tandai
+  bukti diterima. Bukti potong yang sudah terbit menahan pembatalan invoice pembelian.
+- Masa PPN: pilih masa → periksa peringatan (invoice tanpa faktur, faktur belum disetujui, faktur masukan belum
+  diputuskan) → Posting penyelesaian: DR PPN Keluaran, CR PPN Masukan dikreditkan, selisih ke PPN Kurang/(Lebih) Bayar
+  (2.2.7). Lebih bayar terbawa ke masa berikutnya. Setoran ke kas negara dicatat lewat Kas & Bank ke akun 2.2.7. Faktur
+  masukan yang dikreditkan pada masa yang sudah diselesaikan terkunci; batalkan penyelesaian (masa terakhir dulu) untuk
+  mengubahnya. Rekap dokumen masa bisa diunduh sebagai CSV untuk SPT Masa.

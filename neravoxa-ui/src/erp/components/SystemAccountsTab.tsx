@@ -61,7 +61,7 @@ const ROLE_GROUPS: { key: RoleGroupKey; roles: string[] }[] = [
   { key: 'receivablesPayables', roles: ['AR', 'AP', 'ALLOWANCE_DOUBTFUL', 'BAD_DEBT_EXPENSE'] },
   { key: 'inventory', roles: ['INVENTORY', 'COGS', 'INVENTORY_VARIANCE'] },
   { key: 'revenue', roles: ['SALES', 'SERVICE_REVENUE', 'SALES_DISCOUNT', 'SALES_RETURN'] },
-  { key: 'tax', roles: ['TAX_INPUT', 'TAX_OUTPUT', 'INCOME_TAX_EXPENSE'] },
+  { key: 'tax', roles: ['TAX_INPUT', 'TAX_OUTPUT', 'WHT_PAYABLE', 'VAT_SETTLEMENT', 'INCOME_TAX_EXPENSE'] },
   { key: 'deposits', roles: ['VENDOR_DEPOSIT', 'CUSTOMER_DEPOSIT'] },
   { key: 'production', roles: ['PRODUCTION_CONVERSION'] },
   { key: 'fixedAssets', roles: ['FIXED_ASSET', 'ACCUM_DEPRECIATION', 'DEPRECIATION_EXPENSE'] },

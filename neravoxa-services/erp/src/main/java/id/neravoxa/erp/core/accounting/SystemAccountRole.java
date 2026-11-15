@@ -26,6 +26,8 @@ public enum SystemAccountRole {
     CURRENT_PROFIT("Laba Tahun Berjalan", "Laba tahun berjalan (computed di neraca)", false, false, RootType.EQUITY, "3.4"),
     TAX_INPUT("PPN Masukan", "PPN masukan dari pembelian barang/jasa (VAT Input)", false, true, RootType.ASSET, "1.5.3"),
     TAX_OUTPUT("PPN Keluaran", "PPN keluaran dari penjualan barang/jasa (VAT Output)", false, true, RootType.LIABILITY, "2.2.1"),
+    WHT_PAYABLE("Hutang PPh Dipotong", "PPh yang dipotong dari pemasok saat invoice pembelian (mode PKP) dan wajib disetor", false, false, RootType.LIABILITY, "2.2.2"),
+    VAT_SETTLEMENT("PPN Kurang/(Lebih) Bayar", "Hasil penyelesaian PPN per masa: kredit = kurang bayar, debit = lebih bayar yang dikompensasi", false, false, RootType.LIABILITY, "2.2.7"),
     INCOME_TAX_EXPENSE("Beban Pajak Penghasilan", "Beban pajak penghasilan badan (PPh Badan)", false, false, RootType.EXPENSE, "6.17"),
     SALES_DISCOUNT("Diskon Penjualan", "Contra revenue: potongan harga penjualan ke pelanggan", false, false, RootType.REVENUE, "4.4"),
     SALES_RETURN("Retur Penjualan", "Contra revenue: pengembalian barang dari pelanggan", false, false, RootType.REVENUE, "4.3"),

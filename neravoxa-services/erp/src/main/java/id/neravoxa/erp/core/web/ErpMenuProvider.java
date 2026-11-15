@@ -65,6 +65,7 @@ public class ErpMenuProvider {
             new Group("Akuntansi", "pi pi-book", List.of(
                     i("Bagan Akun", "/coa", "coa"),
                     i("Jurnal Umum", "/gl", "journal"),
+                    i("Pajak", "/tax", "tax"),
                     i("Aset Tetap", "/fixed-assets", "fixed_assets"),
                     i("Persetujuan", "/approvals", "approvals"))),
             new Group("Aset & Pemeliharaan", "pi pi-car", List.of(

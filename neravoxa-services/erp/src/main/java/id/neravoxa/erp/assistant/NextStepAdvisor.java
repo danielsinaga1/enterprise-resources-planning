@@ -166,6 +166,23 @@ public class NextStepAdvisor {
                     "%d invoice pembelian jatuh tempo dalam 7 hari atau sudah lewat (sisa %s); jadwalkan pembayaran.",
                     "/purchase", List.of("/", "/purchase", "/payments"), weekAhead));
         }
+        if (access.can("tax", "view")) {
+            // Hanya untuk PKP: invoice penjualan ber-PPN (sejak awal bulan lalu) yang belum dibuatkan faktur pajak.
+            add(out, () -> simple("salesInvoicesWithoutFaktur",
+                    "SELECT COUNT(*) FROM sales_invoices v WHERE EXISTS (SELECT 1 FROM tax_company_profile c WHERE c.is_pkp = TRUE) "
+                            + "AND v.status IN ('Submitted', 'Paid', 'PartiallyPaid', 'Overdue') AND v.is_dummy = FALSE "
+                            + "AND v.date >= date_trunc('month', (now() AT TIME ZONE 'UTC') - interval '1 month') "
+                            + "AND EXISTS (SELECT 1 FROM sales_invoice_items i WHERE i.sales_invoice_id = v.id AND i.tax_pct > 0 AND i.amount > 0) "
+                            + "AND NOT EXISTS (SELECT 1 FROM tax_invoices_out t WHERE t.sales_invoice_id = v.id AND t.status <> 'Cancelled')",
+                    "%d invoice penjualan ber-PPN belum dibuatkan faktur pajak; buat dan ekspor ke Coretax.",
+                    "/tax", List.of("/", "/tax", "/sales")));
+            // Faktur yang sudah diekspor tetapi nomor fakturnya belum dicatat lebih dari 7 hari.
+            add(out, () -> simple("fakturAwaitingNumber",
+                    "SELECT COUNT(*) FROM tax_invoices_out WHERE status = 'Exported' "
+                            + "AND exported_at < (now() AT TIME ZONE 'UTC') - interval '7 days'",
+                    "%d faktur pajak sudah diekspor lebih dari 7 hari tetapi nomor fakturnya belum dicatat.",
+                    "/tax?status=Exported", List.of("/tax")));
+        }
         if (access.can("journal", "view")) {
             add(out, () -> {
                 String where = "FROM cash_book_drafts WHERE status = 'Draft'";

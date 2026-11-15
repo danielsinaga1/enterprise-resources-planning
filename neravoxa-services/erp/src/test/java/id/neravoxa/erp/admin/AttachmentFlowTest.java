@@ -113,7 +113,7 @@ class AttachmentFlowTest extends AdminTestSupport {
         assertEquals("Tidak ada file yang diupload.", call(upload("approval_request", requestId)).error());
         assertEquals("referenceType dan referenceId wajib diisi.", call(upload(null, requestId, file("a.pdf", "application/pdf", PDF))).error());
         assertEquals("referenceType harus salah satu dari: payment, journal, purchase_invoice, sales_invoice, sales_order, "
-                + "delivery_order, goods_receipt, approval_request.", call(upload("invoice", requestId, file("a.pdf", "application/pdf", PDF))).error());
+                + "delivery_order, goods_receipt, approval_request, tax_invoice_in, tax_withholding.", call(upload("invoice", requestId, file("a.pdf", "application/pdf", PDF))).error());
         assertEquals(2, ok(get("/api/erp/attachments/approval_request/" + requestId)).size());
 
         // Pengguna lain: approvals:view boleh melihat, tapi hanya pengaju (atau approval.view_all) yang boleh mengubah.
