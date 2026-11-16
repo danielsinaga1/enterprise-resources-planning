@@ -1,0 +1,388 @@
+/**
+ * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
+ * Mutu) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
+ * dan kunci terjemahan/namespace yang gagal dimuat.
+ */
+import { Suspense, type ReactElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { I18nextProvider } from 'react-i18next';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom/vitest';
+import { http, HttpResponse, type JsonBodyType } from 'msw';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { server } from '../../../test/msw/server';
+import i18n from '@/i18n';
+import Tax from '../Tax';
+import BondedZone from '../BondedZone';
+import PurchaseRequisitions from '../PurchaseRequisitions';
+import LotBin from '../LotBin';
+import ProductionOrders from '../ProductionOrders';
+import Quality from '../Quality';
+import idTax from '@/locales/id/tax.json';
+import idBonded from '@/locales/id/bonded.json';
+import idRequisition from '@/locales/id/requisition.json';
+import idLotbin from '@/locales/id/lotbin.json';
+import idManufacturing from '@/locales/id/manufacturing.json';
+import idQuality from '@/locales/id/quality.json';
+
+const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
+const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
+const page = (rows: JsonBodyType[]) => ({ data: rows, total: rows.length, page: 1, limit: 25 });
+
+const ORDER = {
+  id: 'spk-1', orderNumber: 'SPK-202611-0001', date: '2026-11-16', itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg',
+  bomId: 'bom-1', bomNumber: 'BOM-202611-0001', bomVersion: '1', plannedQty: 500, producedQty: 200, progressPct: 40, warehouseId: WH.id,
+  warehouseName: WH.name, plannedStart: '2026-11-17', plannedEnd: '2026-11-20', salesOrderId: null, salesOrderNumber: null, customerName: null,
+  status: 'InProgress', notes: null, completionNote: null, cancelReason: null, releasedAt: null, completedAt: null, cancelledAt: null,
+  createdAt: '2026-11-16T01:00:00.000Z', createdByName: 'Admin', isLate: false,
+};
+const ORDER_DETAIL = {
+  ...ORDER,
+  lines: [
+    { id: 'l1', lineNo: 1, lineType: 'Input', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', requiredQty: 800, scrapPct: 0, unitValue: null,
+      notes: null, averageCost: 5000, actualQty: 320, standardQty: 320, varianceQty: 0, variancePct: 0, remainingQty: 480, available: 100, otherDemand: 50,
+      shortage: 380, shortageAll: 430, standardCost: 1600000, manufactured: false },
+    { id: 'l2', lineNo: 2, lineType: 'ByProduct', itemId: 'dedak', itemCode: 'DDK', itemName: 'Dedak', unit: 'kg', requiredQty: 150, scrapPct: 0, unitValue: 1500,
+      notes: null, averageCost: 0, actualQty: 60, standardQty: 60, varianceQty: 0, variancePct: 0, available: null, otherDemand: null, manufactured: false },
+  ],
+  runs: [{ id: 'r1', runNumber: 'PR-0001', date: '2026-11-16T02:00:00.000Z', isCancelled: false, materialCost: 1600000, unitHpp: 8000, yieldPct: 62.5, quantity: 200 }],
+  drafts: [{ id: 'd1', draftNumber: 'DPR-0001', status: 'Draft', date: '2026-11-16T02:00:00.000Z', quantity: 100 }],
+  requisitions: [{ id: 'pr1', prNumber: 'SPP-202611-0001', status: 'Draft', date: '2026-11-16' }],
+  summary: { plannedQty: 500, producedQty: 200, inDraftQty: 100, remainingQty: 300, suggestedRunQty: 200, actualMaterialCost: 1600000,
+    standardMaterialCost: 1600000, averageUnitHpp: 8000, shortageLines: 1, bomUnitCost: 7592 },
+};
+const MRP = {
+  rows: [{
+    itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', level: 1, action: 'Buy', bomId: null, bomLabel: null, salesDemand: 0, orderDemand: 480,
+    dependentDemand: 128, dependentFrom: ['Beras Premium'], safetyStock: 50, grossDemand: 608, onHand: 100, orderSupply: 0, purchaseSupply: 0,
+    requisitionSupply: 100, net: 458, suggestedQty: 475, plannedOrders: [{ releaseDate: '2026-11-10', dueDate: '2026-11-20', quantity: 475, late: true }],
+    messages: [{ type: 'RescheduleIn', source: 'REQUISITION', refId: 'pr1', refNumber: 'SPP-202611-0001', fromDate: '2026-11-25', toDate: '2026-11-20', quantity: 100 }],
+    releaseDate: '2026-11-10', dueDate: '2026-11-20', late: true, leadDays: 10, minOrderQty: 50, orderMultiple: 25, averageCost: 5000, suggestedValue: 2375000,
+  }],
+  warnings: [], generatedAt: '2026-11-16T03:00:00.000Z', summary: { produce: 0, buy: 1, late: 1, messages: 1, buyValue: 2375000 },
+};
+const INSPECTION = {
+  id: 'qc-1', inspectionNumber: 'QC-202611-0001', stage: 'Receipt', stockMovementId: 'mv-1', movementNumber: 'SM-0001', referenceType: 'GoodsReceipt',
+  referenceId: 'gr-1', referenceNumber: 'STT-0001', partyName: 'PT Pemasok', sourceCancelled: false, movementDate: '2026-11-16T01:00:00.000Z',
+  itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', warehouseName: WH.name, lotId: null, lotNumber: null, quantity: 100, sampleQty: 2,
+  result: 'Conditional', acceptedQty: 70, rejectedQty: 30, disposition: null, dispositionNote: null, notes: 'Sebagian basah',
+  inspectedAt: '2026-11-16T02:00:00.000Z', inspectedByName: 'Admin', isCancelled: false, cancelReason: null,
+  results: [{ name: 'Kadar air', kind: 'Numeric', minValue: null, maxValue: 14, unit: '%', isRequired: true, valueNumeric: 15.2, valuePass: null, valueText: null, passed: false }],
+};
+const LOT_TRACE = {
+  id: 'lot-1', itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg', lotNumber: 'L-001', mfgDate: '2026-11-01', expiryDate: '2026-12-01',
+  notes: null, daysLeft: 15, quantity: 60,
+  locations: [{ warehouseName: WH.name, binCode: 'A-01', quantity: 60 }],
+  history: [{ id: 'h1', sourceType: 'Movement', direction: 'In', quantity: 100, date: '2026-11-16T01:00:00.000Z', warehouseName: WH.name, binCode: 'A-01',
+    movementId: 'mv-1', movementNumber: 'SM-0001', movementType: 'In', referenceType: 'GoodsReceipt', referenceNumber: 'STT-0001', partyName: 'PT Pemasok',
+    transferNumber: null }],
+  inspections: [{ id: 'qc-1', inspectionNumber: 'QC-202611-0001', stage: 'Receipt', result: 'Passed', inspectedAt: '2026-11-16T02:00:00.000Z',
+    acceptedQty: 100, rejectedQty: 0, disposition: null }],
+};
+
+/** Respons tiruan per endpoint GET; yang tidak terdaftar menjawab daftar kosong berhalaman dan dicatat. */
+const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
+  [/\/warehouses$/, () => [WH]],
+  [/\/inventory\/items$/, () => ({ data: [ITEM] })],
+  [/\/inventory\/production-processes$/, () => ({ data: [{ id: 'p1', name: 'Huller', isActive: true }] })],
+  [/\/coa\/flat$/, () => [{ id: 'acc-1', accountNumber: '2.2.2', name: 'Utang PPh', isActive: true }]],
+  // Pajak
+  [/\/taxation\/company$/, () => ({ isPkp: true, npwp: '0123456789012345', nitku: '0123456789012345000000', npwp16: null, nitku22: null,
+    taxName: 'PT Uji Pajak', taxAddress: 'Jl. Uji 1', vatRate: 11, separatePurchaseTax: true, issues: [] })],
+  [/\/taxation\/withholding-codes$/, () => [{ id: 'w1', code: '24-104-01', name: 'Jasa teknik', article: 'PPh 23', rate: 2, payableAccountId: 'acc-1',
+    payableAccountNumber: '2.2.2', payableAccountName: 'Utang PPh', isActive: true }]],
+  [/\/taxation\/invoices-out$/, () => ({ ...page([]), summary: { total: 0, draft: 0, exported: 0, approved: 0, dpp: 0, vat: 0 } })],
+  [/\/taxation\/invoices-in$/, () => ({ ...page([]), summary: { total: 0, pending: 0, pendingVat: 0, credited: 0, vat: 0 } })],
+  [/\/taxation\/withholdings$/, () => ({ ...page([]), summary: { total: 0, taxBase: 0, amount: 0, open: 0, byArticle: [] } })],
+  [/\/taxation\/vat-settlements\/preview$/, (url) => ({ period: url.searchParams.get('period'), periodLabel: 'Oktober 2026', outputVat: 1100000, outputCount: 1,
+    outputDpp: 10000000, inputVat: 550000, inputCount: 1, inputDpp: 5000000, net: 550000, carriedOverpayment: 0, payable: 550000, missingFakturCount: 0,
+    missingFakturVat: 0, unapprovedCount: 0, pendingInputCount: 0, pendingInputVat: 0, glOutput: 1100000, glInput: 550000, glSettlement: 0, settlement: null,
+    warnings: [] })],
+  [/\/taxation\/recap$/, (url) => ({ period: url.searchParams.get('period'), periodLabel: 'Oktober 2026', outputs: [], inputs: [], withholdings: [],
+    withholdingByArticle: [] })],
+  [/\/taxation\/vat-settlements$/, () => []],
+  [/\/taxation\/unit-codes$/, () => ({ data: [{ unit: 'kg', unitCode: 'UM.0003' }], unmapped: [] })],
+  // Kawasan Berikat
+  [/\/bonded\/settings$/, () => ({ isEnabled: true, operatorName: 'PT Uji Berikat', licenseNumber: 'KEP-1', licenseDate: '2026-01-01', customsOffice: 'KPPBC',
+    startDate: '2026-11-01', allWarehousesBonded: true, warehouses: [{ id: WH.id, code: WH.code, name: WH.name, isActive: true, isBonded: true }],
+    unclassifiedItems: 0 })],
+  [/\/bonded\/document-types$/, () => [{ id: 'dt1', code: 'BC 2.3', direction: 'In', name: 'Impor ke TPB', isActive: true, sortOrder: 1, usedCount: 0 }]],
+  [/\/bonded\/reports\/check$/, () => ({ since: '2026-11-01', enabled: true, receipts: [], deliveries: [], movements: [], unclassifiedItems: [],
+    summary: { receipts: 0, deliveries: 0, movements: 0, unclassifiedItems: 0, total: 0 } })],
+  [/\/bonded\/reports\/mutation$/, () => ({ data: [], allWarehousesBonded: true, totals: { items: 0, withDifference: 0 } })],
+  // Permintaan Pembelian
+  [/\/pr-approvals\/inbox$/, () => []],
+  [/\/pr-approvals\/users$/, () => [{ id: 'u1', fullName: 'Admin', email: 'admin@test.local' }]],
+  [/\/pr-approvals\/delegations$/, () => []],
+  [/\/approval-matrix\/positions$/, () => [{ id: 'pos-1', code: 'MGR', name: 'Manajer', isActive: true, levelCount: 1,
+    members: [{ userId: 'u1', fullName: 'Admin', email: 'admin@test.local', isActive: true }] }]],
+  [/\/approval-matrix\/levels$/, () => [{ id: 'lv-1', levelNo: 1, positionId: 'pos-1', positionCode: 'MGR', positionName: 'Manajer', minAmount: 0,
+    isActive: true, memberCount: 1 }]],
+  // Lot & Rak
+  [/\/lot-bin\/settings$/, () => ({ isEnabled: true, startDate: '2026-11-01', expiryWarningDays: 30, trackedItems: 1, binWarehouses: 1 })],
+  [/\/lot-bin\/stock$/, () => ({
+    data: [{ itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg', warehouseId: WH.id, warehouseName: WH.name, binId: 'bin-1', binCode: 'A-01',
+      zone: 'Kering', lotId: 'lot-1', lotNumber: 'L-001', mfgDate: '2026-11-01', expiryDate: '2026-12-01', daysLeft: 15, quantity: 60 }],
+    unallocated: [{ itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg', warehouseId: WH.id, warehouseName: WH.name, stock: 100, allocated: 60,
+      unallocated: 40 }],
+    warningDays: 30, enabled: true,
+  })],
+  [/\/lot-bin\/pending$/, () => ({
+    data: [{ id: 'mv-1', movementNumber: 'SM-0001', date: '2026-11-16T01:00:00.000Z', movementType: 'In', direction: 'In', itemId: ITEM.id, itemCode: ITEM.code,
+      itemName: ITEM.name, unit: 'kg', warehouseId: WH.id, warehouseName: WH.name, quantity: 100, allocated: 0, remaining: 100, referenceType: 'GoodsReceipt',
+      referenceId: 'gr-1', referenceNumber: 'STT-0001', partyName: 'PT Pemasok', trackLots: true, trackExpiry: true, hasBins: true }],
+    counts: { in: 1, out: 0 }, enabled: true,
+  })],
+  [/\/lot-bin\/expiry$/, () => ({ days: 30, expired: 0, expiring: 1, data: [{ lotId: 'lot-1', lotNumber: 'L-001', itemId: ITEM.id, itemCode: ITEM.code,
+    itemName: ITEM.name, unit: 'kg', expiryDate: '2026-12-01', daysLeft: 15, quantity: 60, locations: 'Gudang Utama / A-01' }] })],
+  [/\/lot-bin\/bin-transfers$/, () => [{ id: 't1', transferNumber: 'PRK-0001', date: '2026-11-16T01:00:00.000Z', itemName: ITEM.name, unit: 'kg',
+    warehouseName: WH.name, fromBin: 'A-01', toBin: 'A-02', lotNumber: 'L-001', quantity: 10, notes: null, isCancelled: false }]],
+  [/\/lot-bin\/bins$/, () => [{ id: 'bin-1', warehouseId: WH.id, warehouseName: WH.name, code: 'A-01', name: null, zone: 'Kering', isActive: true, sortOrder: 0,
+    quantity: 60 }]],
+  [/\/lot-bin\/lots\/lot-1\/trace$/, () => LOT_TRACE],
+  [/\/lot-bin\/movements\/mv-1$/, () => ({
+    id: 'mv-1', movementNumber: 'SM-0001', date: '2026-11-16T01:00:00.000Z', movementType: 'In', direction: 'In', itemId: ITEM.id, itemCode: ITEM.code,
+    itemName: ITEM.name, unit: 'kg', warehouseId: WH.id, warehouseName: WH.name, quantity: 100, allocated: 0, remaining: 100, referenceType: 'GoodsReceipt',
+    referenceId: 'gr-1', referenceNumber: 'STT-0001', partyName: 'PT Pemasok', trackLots: true, trackExpiry: true, hasBins: true, isCancelled: false,
+    allocations: [], available: [], lots: [{ id: 'lot-1', lotNumber: 'L-001', expiryDate: '2026-12-01' }], beforeStart: false,
+    bins: [{ id: 'bin-1', warehouseId: WH.id, warehouseName: WH.name, code: 'A-01', name: null, zone: 'Kering', isActive: true, sortOrder: 0, quantity: 60 }],
+  })],
+  [/\/lot-bin\/opening$/, () => ({ stockAtStart: 40, allocated: 0, available: 40, startDate: '2026-11-01', itemName: ITEM.name, unit: 'kg', trackLots: true,
+    trackExpiry: true, shelfLifeDays: 180, hasBins: true, rows: [] })],
+  [/\/sales-orders$/, () => ({ data: [] })],
+  [/\/boms\/options$/, () => []],
+  [/\/quality\/movements\/mv-1\/form$/, () => ({
+    id: 'mv-1', movementNumber: 'SM-0001', date: '2026-11-16T01:00:00.000Z', stage: 'Receipt', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg',
+    quantity: 100, warehouseId: WH.id, warehouseName: WH.name, referenceType: 'GoodsReceipt', referenceId: 'gr-1', referenceNumber: 'STT-0001',
+    partyName: 'PT Pemasok', isCancelled: false, planId: 'plan-1', lots: [], inspectionNumber: null,
+    plan: { id: 'plan-1', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', stage: 'Receipt', name: null, sampleNote: '3 titik per truk',
+      isActive: true, paramCount: 2, updatedAt: '2026-11-16T01:00:00.000Z', params: [
+        { id: 'pa1', sortOrder: 0, name: 'Kadar air', kind: 'Numeric', minValue: null, maxValue: 14, unit: '%', isRequired: true },
+        { id: 'pa2', sortOrder: 1, name: 'Bau apek', kind: 'PassFail', minValue: null, maxValue: null, unit: null, isRequired: true }] },
+  })],
+  // Perintah Produksi, BOM, MRP
+  [/\/production-orders$/, () => ({ ...page([ORDER]), counts: { Draft: 0, Released: 0, InProgress: 1, late: 0 } })],
+  [/\/production-orders\/spk-1$/, () => ORDER_DETAIL],
+  [/\/boms$/, () => page([{ id: 'bom-1', bomNumber: 'BOM-202611-0001', itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg', version: '1',
+    name: 'Standar', outputQty: 100, isActive: true, isDefault: true, notes: null, updatedAt: '2026-11-16T01:00:00.000Z', inputCount: 2, byProductCount: 1,
+    orderCount: 1, unitCost: 7592 }])],
+  [/\/mrp$/, () => MRP],
+  // Mutu
+  [/\/quality\/settings$/, () => ({ isEnabled: true, startDate: '2026-11-01', holdEnabled: true, activePlans: 1 })],
+  [/\/quality\/pending$/, () => ({
+    data: [{ id: 'mv-1', movementNumber: 'SM-0001', date: '2026-11-16T01:00:00.000Z', stage: 'Receipt', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah',
+      unit: 'kg', quantity: 100, warehouseId: WH.id, warehouseName: WH.name, referenceType: 'GoodsReceipt', referenceId: 'gr-1', referenceNumber: 'STT-0001',
+      partyName: 'PT Pemasok', isCancelled: false, planId: 'plan-1' }],
+    counts: { Receipt: 1, Production: 0 }, enabled: true,
+  })],
+  [/\/quality\/inspections$/, () => page([INSPECTION])],
+  [/\/quality\/inspections\/qc-1$/, () => INSPECTION],
+  [/\/quality\/holds$/, () => ({ holdEnabled: true, data: [{ itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', warehouseId: WH.id,
+    warehouseName: WH.name, stock: 100, pendingQty: 0, rejectedQty: 30, heldQty: 30, freeQty: 70 }] })],
+  [/\/quality\/reports\/summary$/, () => ({
+    suppliers: [{ partyId: 's1', partyName: 'PT Pemasok', inspections: 1, passed: 0, failed: 0, conditional: 1, quantity: 100, rejected: 30, passRate: 0,
+      acceptRate: 100 }],
+    items: [{ itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', stage: 'Receipt', inspections: 1, passed: 0, failed: 0, conditional: 1,
+      quantity: 100, rejected: 30, passRate: 0, acceptRate: 100 }],
+  })],
+  [/\/quality\/plans$/, () => page([{ id: 'plan-1', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', stage: 'Receipt', name: 'Penerimaan gabah',
+    sampleNote: null, isActive: true, paramCount: 4, updatedAt: '2026-11-16T01:00:00.000Z' }])],
+];
+
+let inflight = 0;
+let unmatched: string[] = [];
+let errors: string[] = [];
+
+beforeEach(() => {
+  inflight = 0;
+  unmatched = [];
+  errors = [];
+  localStorage.setItem('erp_user', JSON.stringify({ id: 'u1', username: 'admin', fullName: 'Admin', role: 'ADMIN', isSuperAdmin: true }));
+  window.addEventListener('error', onWindowError);
+  vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
+    const text = args.map((a) => (a instanceof Error ? `${a.name}: ${a.message}` : String(a))).join(' ');
+    if (!text.includes('not wrapped in act')) errors.push(text.slice(0, 400));
+  });
+  server.use(http.get('*/api/erp/*', async ({ request }) => {
+    inflight += 1;
+    try {
+      const url = new URL(request.url);
+      const path = url.pathname.replace(/^.*\/api\/erp/, '');
+      const hit = FIXTURES.find(([re]) => re.test(path));
+      if (!hit) unmatched.push(path);
+      return HttpResponse.json(hit ? hit[1](url) : page([]));
+    } finally {
+      inflight -= 1;
+    }
+  }));
+});
+
+afterEach(() => {
+  window.removeEventListener('error', onWindowError);
+  vi.restoreAllMocks();
+});
+
+/** Error render yang tidak tertangkap (React melaporkannya lewat window, bukan console.error). */
+function onWindowError(event: ErrorEvent) {
+  errors.push(`uncaught: ${event.message}`);
+}
+
+function renderAt(route: string, element: ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter initialEntries={[route]}>
+          <Suspense fallback={<p>memuat…</p>}>{element}</Suspense>
+        </MemoryRouter>
+      </I18nextProvider>
+    </QueryClientProvider>,
+  );
+}
+
+/** Tunggu judul halaman, lalu sampai tidak ada permintaan berjalan dan tampilan berhenti berubah. */
+async function settled(title: string) {
+  expect((await screen.findAllByText(title, undefined, { timeout: 10_000 })).length).toBeGreaterThan(0);
+  await waitFor(() => expect(inflight).toBe(0), { timeout: 10_000 });
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  await waitFor(() => expect(inflight).toBe(0), { timeout: 10_000 });
+}
+
+const PAGES: Array<{ name: string; path: string; element: ReactElement; title: string; tabs: string[] }> = [
+  { name: 'Pajak', path: '/tax', element: <Tax />, title: idTax.page.title, tabs: ['output', 'input', 'withholding', 'period', 'master'] },
+  { name: 'Kawasan Berikat', path: '/bonded-zone', element: <BondedZone />, title: idBonded.page.title, tabs: ['documents', 'reports', 'check', 'master'] },
+  { name: 'Permintaan Pembelian', path: '/purchase-requisitions', element: <PurchaseRequisitions />, title: idRequisition.page.title,
+    tabs: ['requisitions', 'approvals', 'rfqs', 'matrix'] },
+  { name: 'Lot & Rak', path: '/lot-bin', element: <LotBin />, title: idLotbin.page.title, tabs: ['stock', 'pending', 'expiry', 'transfers', 'master'] },
+  { name: 'Perintah Produksi & BOM', path: '/production-orders', element: <ProductionOrders />, title: idManufacturing.page.title, tabs: ['orders', 'mrp', 'boms'] },
+  { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
+];
+
+describe('halaman modul baru tampil tanpa error', () => {
+  for (const p of PAGES) {
+    for (const tab of p.tabs) {
+      it(`${p.name} — tab ${tab}`, async () => {
+        renderAt(`${p.path}?tab=${tab}`, p.element);
+        await settled(p.title);
+        expect(errors, `console.error:\n${errors.join('\n')}`).toEqual([]);
+      });
+    }
+  }
+
+  it('Lot & Rak menampilkan saldo, stok belum dialokasikan, dan pelacakan lot', async () => {
+    renderAt('/lot-bin?lot=lot-1', <LotBin />);
+    await settled(idLotbin.page.title);
+    expect((await screen.findAllByText('L-001')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(idLotbin.stock.unallocated.title, { exact: false }).length).toBeGreaterThan(0);
+    expect(await screen.findByText(idLotbin.trace.history)).toBeInTheDocument();
+    expect(screen.getByText(idLotbin.trace.quality)).toBeInTheDocument();
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  it('Detail SPK menampilkan kebutuhan bahan, kekurangan, dan dokumen terkait', async () => {
+    renderAt('/production-orders?spk=spk-1', <ProductionOrders />);
+    await settled(idManufacturing.page.title);
+    expect(await screen.findByText(idManufacturing.order.materials)).toBeInTheDocument();
+    expect(screen.getByText('Gabah')).toBeInTheDocument();
+    expect(screen.getByText('DPR-0001')).toBeInTheDocument();
+    expect(screen.getByText('SPP-202611-0001')).toBeInTheDocument();
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  it('MRP menampilkan saran beli, jadwal terlambat, dan pesan majukan', async () => {
+    renderAt('/production-orders?tab=mrp', <ProductionOrders />);
+    await settled(idManufacturing.page.title);
+    expect(await screen.findByText('Gabah')).toBeInTheDocument();
+    expect(screen.getByText(idManufacturing.mrp.actions.Buy)).toBeInTheDocument();
+    expect(screen.getAllByText(idManufacturing.mrp.late).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Majukan dari/)).toBeInTheDocument();
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  it('Detail pemeriksaan QC menampilkan nilai parameter dan form tindak lanjut', async () => {
+    renderAt('/quality?tab=inspections&insp=qc-1', <Quality />);
+    await settled(idQuality.page.title);
+    expect(await screen.findByText('Kadar air')).toBeInTheDocument();
+    expect(screen.getByText(idQuality.detail.setDisposition)).toBeInTheDocument();
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  describe('form & dialog utama terbuka', () => {
+    const noErrors = () => expect(errors, errors.join('\n')).toEqual([]);
+
+    it('Lot & Rak: dialog alokasi penyimpanan, saldo awal, dan pindah rak', async () => {
+      const user = userEvent.setup();
+      const view = renderAt('/lot-bin?tab=pending', <LotBin />);
+      await settled(idLotbin.page.title);
+      await user.click(await screen.findByRole('button', { name: 'SM-0001' }));
+      const alloc = await screen.findByRole('dialog');
+      expect(await within(alloc).findByText(idLotbin.lines.lotNumber)).toBeInTheDocument();
+      expect(within(alloc).getByRole('button', { name: idLotbin.alloc.save })).toBeDisabled();
+      noErrors();
+      view.unmount();
+
+      renderAt('/lot-bin', <LotBin />);
+      await settled(idLotbin.page.title);
+      await user.click((await screen.findAllByRole('button', { name: idLotbin.stock.opening }))[0]!);
+      expect(await screen.findByText(idLotbin.opening.title)).toBeInTheDocument();
+      // Dialog punya dua tombol "Tutup" (ikon X dan tombol footer); pakai yang di footer.
+      await user.click(screen.getAllByRole('button', { name: idLotbin.common.close }).at(-1)!);
+      await waitFor(() => expect(screen.queryByText(idLotbin.opening.title)).not.toBeInTheDocument());
+      await user.click((await screen.findAllByRole('button', { name: idLotbin.stock.move }))[0]!);
+      expect(await screen.findByText(idLotbin.transfers.dialogDescription)).toBeInTheDocument();
+      noErrors();
+    });
+
+    it('Perintah Produksi: form SPK baru, form BOM baru, dan tindak lanjut MRP', async () => {
+      const user = userEvent.setup();
+      let view = renderAt('/production-orders', <ProductionOrders />);
+      await settled(idManufacturing.page.title);
+      await user.click((await screen.findAllByRole('button', { name: idManufacturing.order.create }))[0]!);
+      expect(await screen.findByText(idManufacturing.order.dialogDescription)).toBeInTheDocument();
+      noErrors();
+      view.unmount();
+
+      view = renderAt('/production-orders?tab=boms', <ProductionOrders />);
+      await settled(idManufacturing.page.title);
+      await user.click((await screen.findAllByRole('button', { name: idManufacturing.bom.create }))[0]!);
+      expect(await screen.findByText(idManufacturing.bom.dialogDescription)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: idManufacturing.bom.addByProduct })).toBeInTheDocument();
+      noErrors();
+      view.unmount();
+
+      renderAt('/production-orders?tab=mrp', <ProductionOrders />);
+      await settled(idManufacturing.page.title);
+      await user.click(await screen.findByRole('checkbox', { name: 'Gabah' }));
+      await user.click(screen.getByRole('button', { name: /Buat SPP \(1\)/ }));
+      expect(await screen.findByText(idManufacturing.mrp.requisitionTitle)).toBeInTheDocument();
+      noErrors();
+    });
+
+    it('Mutu: form pemeriksaan mengevaluasi nilai terhadap spesifikasi, dan form rencana terbuka', async () => {
+      const user = userEvent.setup();
+      const view = renderAt('/quality', <Quality />);
+      await settled(idQuality.page.title);
+      await user.click(await screen.findByRole('button', { name: 'STT-0001' }));
+      const dialog = await screen.findByRole('dialog');
+      const moisture = await within(dialog).findByRole('spinbutton', { name: 'Kadar air' });
+      expect(within(dialog).getByText(idQuality.inspect.incomplete)).toBeInTheDocument();
+      await user.type(moisture, '15.2');
+      await user.click(within(dialog).getByRole('radio', { name: idQuality.inspect.pass }));
+      // Kadar air 15,2 > 14 → evaluasi otomatis & hasil akhir Gagal.
+      await waitFor(() => expect(within(dialog).getAllByText(idQuality.results.Failed).length).toBeGreaterThanOrEqual(2));
+      expect(within(dialog).getByLabelText(idQuality.inspect.outOfSpec)).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idQuality.inspect.save })).toBeEnabled();
+      noErrors();
+      view.unmount();
+
+      renderAt('/quality?tab=master', <Quality />);
+      await settled(idQuality.page.title);
+      await user.click((await screen.findAllByRole('button', { name: idQuality.master.plans.create }))[0]!);
+      expect(await screen.findByText(idQuality.master.plans.dialogDescription)).toBeInTheDocument();
+      noErrors();
+    });
+  });
+});
