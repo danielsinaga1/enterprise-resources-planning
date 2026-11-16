@@ -268,7 +268,8 @@
       "buy": "Purchase suggestions",
       "buyValue": "Estimated purchase value",
       "generatedAt": "Calculated",
-      "late": "Late suggestions"
+      "late": "Late suggestions",
+      "messages": "Action messages"
     },
     "createOrders": "Create orders ({{count}})",
     "createRequisition": "Create requisition ({{count}})",
@@ -328,6 +329,16 @@
     "productionLead": "Production lead time (days)",
     "minOrderQty": "Minimum order ({{unit}})",
     "orderMultiple": "Order multiple ({{unit}})",
-    "paramsSaved": "Planning parameters saved."
+    "paramsSaved": "Planning parameters saved.",
+    "buyValueHint": "≈ {{value}}",
+    "msg": {
+      "rescheduleIn": "Pull in from {{from}} to {{to}} ({{qty}}):",
+      "excess": "Excess {{qty}} (due {{from}}, not needed):"
+    },
+    "sources": {
+      "PRODUCTION": "Order",
+      "PURCHASE": "PO",
+      "REQUISITION": "Requisition"
+    }
   }
 }

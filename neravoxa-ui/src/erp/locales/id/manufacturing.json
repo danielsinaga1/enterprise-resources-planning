@@ -268,7 +268,8 @@
       "buy": "Saran beli",
       "buyValue": "Estimasi nilai beli",
       "generatedAt": "Dihitung",
-      "late": "Saran terlambat"
+      "late": "Saran terlambat",
+      "messages": "Pesan tindakan"
     },
     "createOrders": "Buat SPK ({{count}})",
     "createRequisition": "Buat SPP ({{count}})",
@@ -328,6 +329,16 @@
     "productionLead": "Lead time produksi (hari)",
     "minOrderQty": "Pesanan minimum ({{unit}})",
     "orderMultiple": "Kelipatan pesanan ({{unit}})",
-    "paramsSaved": "Parameter perencanaan disimpan."
+    "paramsSaved": "Parameter perencanaan disimpan.",
+    "buyValueHint": "≈ {{value}}",
+    "msg": {
+      "rescheduleIn": "Majukan dari {{from}} ke {{to}} ({{qty}}):",
+      "excess": "Berlebih {{qty}} (perlu {{from}} tidak dibutuhkan):"
+    },
+    "sources": {
+      "PRODUCTION": "SPK",
+      "PURCHASE": "PO",
+      "REQUISITION": "SPP"
+    }
   }
 }

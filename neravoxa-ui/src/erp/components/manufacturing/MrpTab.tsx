@@ -34,6 +34,16 @@ interface PlannedOrder {
   late: boolean;
 }
 
+interface MrpMessage {
+  type: 'RescheduleIn' | 'Excess';
+  source: 'PRODUCTION' | 'PURCHASE' | 'REQUISITION';
+  refId: string | null;
+  refNumber: string | null;
+  fromDate: string;
+  toDate: string | null;
+  quantity: Num;
+}
+
 interface MrpRow {
   itemId: string;
   itemCode: string;
@@ -56,6 +66,7 @@ interface MrpRow {
   net: Num;
   suggestedQty: Num;
   plannedOrders: PlannedOrder[];
+  messages: MrpMessage[];
   releaseDate: string | null;
   dueDate: string | null;
   late: boolean;
@@ -70,7 +81,7 @@ interface MrpResult {
   rows: MrpRow[];
   warnings: string[];
   generatedAt: string;
-  summary: { produce: number; buy: number; late: number; buyValue: Num };
+  summary: { produce: number; buy: number; late: number; messages: number; buyValue: Num };
 }
 
 /** Pilihan per item: kuantitas (string) dan apakah diubah manual (bila tidak, tiap rencana pesanan jadi baris sendiri). */
@@ -90,7 +101,8 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
     queryKey: ['manufacturing', 'mrp', includeSales, includeSafety],
     queryFn: async () => (await api.get<MrpResult>('/mrp', { params: { includeSales, includeSafety } })).data,
   });
-  const rows = useMemo(() => (query.data?.rows ?? []).filter((r) => !actionOnly || r.action !== 'None'), [query.data, actionOnly]);
+  const rows = useMemo(() => (query.data?.rows ?? []).filter((r) => !actionOnly || r.action !== 'None' || r.messages.length > 0),
+    [query.data, actionOnly]);
   const pick = (r: MrpRow, on: boolean) => setSelected((prev) => {
     const next = { ...prev };
     if (on) next[r.itemId] = { qty: String(num(r.suggestedQty)), edited: false };
@@ -122,9 +134,10 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
       ))}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label={t('mrp.cards.produce')} loading={query.isLoading} value={query.data ? String(query.data.summary.produce) : '—'} />
-        <StatCard label={t('mrp.cards.buy')} loading={query.isLoading} value={query.data ? String(query.data.summary.buy) : '—'} />
+        <StatCard label={t('mrp.cards.buy')} loading={query.isLoading} value={query.data ? String(query.data.summary.buy) : '—'}
+          hint={query.data ? t('mrp.buyValueHint', { value: money(query.data.summary.buyValue) }) : undefined} />
         <StatCard label={t('mrp.cards.late')} loading={query.isLoading} value={query.data ? String(query.data.summary.late) : '—'} />
-        <StatCard label={t('mrp.cards.buyValue')} loading={query.isLoading} value={query.data ? money(query.data.summary.buyValue) : '—'}
+        <StatCard label={t('mrp.cards.messages')} loading={query.isLoading} value={query.data ? String(query.data.summary.messages) : '—'}
           hint={query.data ? t('mrp.calculatedAt', { at: formatDateTime(query.data.generatedAt) }) : undefined} />
       </section>
 
@@ -200,12 +213,20 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
                       [t('mrp.parts.po'), r.purchaseSupply], [t('mrp.parts.pr'), r.requisitionSupply]]} />
                   </td>
                   <td className="px-2 py-1.5">
-                    {r.plannedOrders.length === 0 ? <span className="text-muted-foreground">—</span> : (
+                    {r.plannedOrders.length === 0 && r.messages.length === 0 ? <span className="text-muted-foreground">—</span> : (
                       <ul className="space-y-0.5 text-xs">
                         {r.plannedOrders.map((p) => (
                           <li key={`${p.releaseDate}-${p.dueDate}`} className={cn('num whitespace-nowrap', p.late && 'text-danger-text')}>
                             {t(r.action === 'Produce' ? 'mrp.startBy' : 'mrp.orderBy', { date: formatDate(p.releaseDate) })}
                             {' → '}{t('mrp.dueOn', { date: formatDate(p.dueDate) })} · {qty(p.quantity)}
+                          </li>
+                        ))}
+                        {r.messages.map((m) => (
+                          <li key={`${m.type}-${m.refId}-${m.fromDate}`} className={cn('whitespace-nowrap', m.type === 'RescheduleIn' ? 'text-warning-text' : 'text-muted-foreground')}>
+                            {t(m.type === 'RescheduleIn' ? 'mrp.msg.rescheduleIn' : 'mrp.msg.excess', {
+                              from: formatDate(m.fromDate), to: m.toDate ? formatDate(m.toDate) : '', qty: qty(m.quantity),
+                            })}{' '}
+                            <RefLink message={m} />
                           </li>
                         ))}
                       </ul>
@@ -236,6 +257,17 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
       {planningFor && <PlanningDialog row={planningFor} onClose={() => setPlanningFor(null)} />}
     </div>
   );
+}
+
+/** Dokumen sumber pesan: SPK & SPP bisa dibuka; PO ditampilkan sebagai teks. */
+function RefLink({ message }: { message: MrpMessage }) {
+  const { t } = useTranslation('manufacturing');
+  const navigate = useNavigate();
+  const label = `${t(`mrp.sources.${message.source}`)} ${message.refNumber ?? ''}`.trim();
+  const to = message.source === 'PRODUCTION' ? `/production-orders?spk=${message.refId}`
+    : message.source === 'REQUISITION' ? `/purchase-requisitions?pr=${message.refId}` : null;
+  if (!to || !message.refId) return <span className="font-medium">{label}</span>;
+  return <button type="button" className="font-medium underline-offset-2 hover:underline" onClick={() => navigate(to)}>{label}</button>;
 }
 
 function Breakdown({ parts }: { parts: Array<[string, Num]> }) {

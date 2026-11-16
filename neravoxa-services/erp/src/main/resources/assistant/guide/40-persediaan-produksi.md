@@ -170,3 +170,6 @@
   "Terlambat". Atur lead time beli/produksi, pesanan minimum, dan kelipatan lewat ikon pengaturan di samping item.
   Bahan untuk rencana produksi dibutuhkan pada tanggal mulai produksinya. "Buat SPK" membuat satu SPK per rencana
   pesanan dengan jadwalnya; "Buat SPP" memakai tanggal dibutuhkan paling awal.
+- Pesan tindakan MRP: bila SPK, PO, atau SPP datang setelah dibutuhkan, MRP menyarankan "Majukan dari tanggal X ke
+  tanggal Y" untuk dokumen itu (bukan pesanan baru) — hubungi pemasok/atur ulang jadwal SPK-nya. Pasokan yang tidak
+  dibutuhkan ditandai "Berlebih" dan bisa ditunda atau dibatalkan.

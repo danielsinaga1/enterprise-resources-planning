@@ -2716,3 +2716,6 @@ MRP berbasis waktu: tabel `item_planning` (lead time beli & produksi dalam hari,
 `11_manufacturing.sql`). `ErpMrpService` menghitung saldo proyeksi per item per hari dari permintaan & pasokan bertanggal
 (tanggal lampau = hari ini); kekurangan menjadi rencana pesanan (jatuh tempo, rilis = jatuh tempo − lead time,
 dibulatkan ke pesanan minimum & kelipatan) dan rencana produksi menurunkan kebutuhan bahan pada tanggal rilisnya.
+Pesan tindakan MRP: saat saldo proyeksi kurang, pasokan terjadwal berikutnya (SPK/PO/SPP, referensi dokumen ikut di
+event) dipakai lebih dulu dengan pesan `RescheduleIn` (dari/ke tanggal); sesudah netting, pasokan terjadwal dari yang paling
+akhir ditandai `Excess` bila saldo proyeksi sejak tanggal efektifnya tetap ≥ kuantitasnya.

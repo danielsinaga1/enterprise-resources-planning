@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.11.0';
+export const APP_VERSION = '4.12.0';
 export const APP_BUILD_DATE = '2026-11-16';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,16 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.12.0',
+    date: '2026-11-16',
+    title: 'Pesan Tindakan MRP',
+    changes: [
+      'MRP kini memajukan pasokan terjadwal (SPK, PO, SPP) yang datang setelah dibutuhkan sebelum menyarankan pesanan baru, lengkap dengan pesan "majukan dari tanggal X ke tanggal Y" per dokumen',
+      'Pasokan terjadwal yang tidak dibutuhkan dalam perencanaan ditandai berlebih agar bisa ditunda atau dibatalkan',
+      'Kartu ringkasan Pesan tindakan di tab MRP, dan dokumen SPK/SPP pada pesan bisa langsung dibuka; filter "perlu tindakan" ikut menampilkan item yang hanya punya pesan',
+    ],
+  },
   {
     version: '4.11.0',
     date: '2026-11-16',

@@ -8,6 +8,14 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.12.0': {
+    title: 'MRP Action Messages',
+    changes: [
+      'MRP now pulls in scheduled supply (production orders, POs, requisitions) that arrives after it is needed before suggesting new orders, with a "pull in from date X to date Y" message per document',
+      'Scheduled supply that the plan does not need is flagged as excess so it can be postponed or cancelled',
+      'An Action messages summary card on the MRP tab, production orders/requisitions in messages open directly, and the "needs action" filter also shows items that only have messages',
+    ],
+  },
   '4.11.0': {
     title: 'Time-phased MRP & Lead Times',
     changes: [
