@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.10.0';
+export const APP_VERSION = '4.11.0';
 export const APP_BUILD_DATE = '2026-11-16';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.11.0',
+    date: '2026-11-16',
+    title: 'MRP Berbasis Waktu & Lead Time',
+    changes: [
+      'MRP kini menghitung saldo proyeksi per hari: permintaan bertanggal (tanggal kirim SO, rencana mulai SPK, tanggal mulai rencana induk) dan pasokan bertanggal (rencana selesai SPK, tanggal kirim PO, tanggal dibutuhkan SPP, atau tanggal dokumen + lead time beli)',
+      'Parameter perencanaan per item (ikon pengaturan di tab MRP): lead time beli, lead time produksi, pesanan minimum, dan kelipatan pesanan',
+      'Setiap kekurangan menjadi rencana pesanan dengan tanggal perlu dan tanggal mulai/pesan (tanggal perlu − lead time); saran yang seharusnya sudah dipesan atau dimulai ditandai terlambat, dan satu item bisa punya beberapa rencana pesanan',
+      'Kebutuhan bahan dari rencana produksi jatuh pada tanggal mulai produksi induknya, sehingga lead time bertumpuk antar-level BOM',
+      'SPK dari MRP dibuat per rencana pesanan dengan jadwal mulai & selesai dari saran; SPP dari MRP memakai tanggal dibutuhkan paling awal',
+    ],
+  },
   {
     version: '4.10.0',
     date: '2026-11-16',

@@ -151,7 +151,27 @@ public final class MfgRequests {
     // ───────────────────────────── MRP ─────────────────────────────
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record MrpLine(String itemId, BigDecimal quantity, String bomId) {
+    public record MrpLine(String itemId, BigDecimal quantity, String bomId, String plannedStart, String plannedEnd) {
+    }
+
+    /** PUT /mrp/items/:itemId — parameter perencanaan item. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record PlanningInput(Integer purchaseLeadDays, Integer productionLeadDays, BigDecimal minOrderQty, BigDecimal orderMultiple) {
+        public static PlanningInput parse(JsonNode raw) {
+            PlanningInput b = bind(raw, PlanningInput.class);
+            for (Integer d : new Integer[]{b.purchaseLeadDays(), b.productionLeadDays()}) {
+                if (d != null && (d < 0 || d > 3650)) {
+                    throw ErpException.business("Lead time harus 0–3650 hari.");
+                }
+            }
+            if (b.minOrderQty() != null && b.minOrderQty().signum() < 0) {
+                throw ErpException.business("Pesanan minimum tidak boleh negatif.");
+            }
+            if (b.orderMultiple() != null && b.orderMultiple().signum() <= 0) {
+                throw ErpException.business("Kelipatan pesanan harus lebih dari 0 (kosongkan bila tidak ada).");
+            }
+            return b;
+        }
     }
 
     /** POST /mrp/orders & /mrp/requisition — saran MRP terpilih yang ditindaklanjuti. */
@@ -171,6 +191,8 @@ public final class MfgRequests {
                     throw ErpException.business("Baris " + n + ": item wajib dipilih.");
                 }
                 positive(l.quantity(), "Baris " + n + ": kuantitas");
+                MfgSql.optionalDate(l.plannedStart(), "Baris " + n + ": rencana mulai");
+                MfgSql.optionalDate(l.plannedEnd(), "Baris " + n + ": rencana selesai");
                 n++;
             }
             var start = MfgSql.optionalDate(b.plannedStart(), "Rencana mulai");

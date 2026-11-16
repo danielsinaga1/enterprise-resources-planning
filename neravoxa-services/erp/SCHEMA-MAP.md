@@ -2711,3 +2711,8 @@ Penahanan stok QC (opsional, `qc_settings.hold_enabled`; `qc_settings.start_at` 
 fungsi `qc_held_qty(item, gudang)` = Σ gerakan masuk yang menunggu pemeriksaan + Σ `rejected_qty` pemeriksaan aktif tanpa
 disposisi (sumbernya tidak batal). Constraint trigger `trg_qc_hold` (DEFERRABLE INITIALLY DEFERRED, `AFTER INSERT` gerakan
 `Out`/`TransferOut`) menolak bila stok gudang akhir < kuantitas ditahan; ERRCODE `P0QC1` → HTTP 400 (kode `QC_HOLD`).
+
+MRP berbasis waktu: tabel `item_planning` (lead time beli & produksi dalam hari, pesanan minimum, kelipatan; skrip
+`11_manufacturing.sql`). `ErpMrpService` menghitung saldo proyeksi per item per hari dari permintaan & pasokan bertanggal
+(tanggal lampau = hari ini); kekurangan menjadi rencana pesanan (jatuh tempo, rilis = jatuh tempo − lead time,
+dibulatkan ke pesanan minimum & kelipatan) dan rencana produksi menurunkan kebutuhan bahan pada tanggal rilisnya.

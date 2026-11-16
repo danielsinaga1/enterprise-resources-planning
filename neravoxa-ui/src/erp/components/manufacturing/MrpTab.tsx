@@ -1,16 +1,17 @@
 /**
- * Perencanaan kebutuhan bahan (MRP) bertingkat: permintaan (sisa SO, kebutuhan SPK terbuka, turunan dari rencana
- * produksi, stok minimum) dikurangi pasokan (stok, SPK, PO, SPP terbuka). Item ber-BOM → saran SPK, lainnya → saran SPP.
- * Saran terpilih bisa langsung dijadikan SPK Draft atau satu SPP Draft.
+ * Perencanaan kebutuhan bahan (MRP) bertingkat berbasis waktu: permintaan bertanggal (SO, kebutuhan SPK, turunan dari
+ * rencana produksi, stok minimum) dikurangi pasokan bertanggal (stok, SPK, PO, SPP). Kekurangan menjadi rencana pesanan
+ * dengan jatuh tempo & tanggal rilis (jatuh tempo − lead time), pesanan minimum & kelipatan; item ber-BOM → SPK, lainnya
+ * → SPP. Saran terpilih langsung dijadikan SPK Draft (jadwal per rencana) atau satu SPP Draft.
  */
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ClipboardPen, Factory, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ClipboardPen, Factory, RefreshCw, Settings2 } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { formatDateTime } from '@/lib/format';
+import { formatDate, formatDateTime } from '@/lib/format';
 import { useNavigate } from '@/lib/router';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -25,6 +26,13 @@ import { useWarehouseOptions } from '../toll/common';
 import { errorMessage, money, num, qty, type Num } from './common';
 
 type Action = 'Produce' | 'Buy' | 'None';
+
+interface PlannedOrder {
+  releaseDate: string;
+  dueDate: string;
+  quantity: Num;
+  late: boolean;
+}
 
 interface MrpRow {
   itemId: string;
@@ -47,6 +55,13 @@ interface MrpRow {
   requisitionSupply: Num;
   net: Num;
   suggestedQty: Num;
+  plannedOrders: PlannedOrder[];
+  releaseDate: string | null;
+  dueDate: string | null;
+  late: boolean;
+  leadDays: number;
+  minOrderQty: Num;
+  orderMultiple: Num;
   averageCost: Num;
   suggestedValue: Num;
 }
@@ -55,8 +70,11 @@ interface MrpResult {
   rows: MrpRow[];
   warnings: string[];
   generatedAt: string;
-  summary: { produce: number; buy: number; buyValue: Num };
+  summary: { produce: number; buy: number; late: number; buyValue: Num };
 }
+
+/** Pilihan per item: kuantitas (string) dan apakah diubah manual (bila tidak, tiap rencana pesanan jadi baris sendiri). */
+type Pick = { qty: string; edited: boolean };
 
 const ACTION_TONE = { Produce: 'primary', Buy: 'info', None: 'neutral' } as const;
 
@@ -65,8 +83,9 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
   const [includeSales, setIncludeSales] = useState(true);
   const [includeSafety, setIncludeSafety] = useState(true);
   const [actionOnly, setActionOnly] = useState(true);
-  const [selected, setSelected] = useState<Record<string, string>>({});
+  const [selected, setSelected] = useState<Record<string, Pick>>({});
   const [dialog, setDialog] = useState<'orders' | 'requisition' | null>(null);
+  const [planningFor, setPlanningFor] = useState<MrpRow | null>(null);
   const query = useQuery({
     queryKey: ['manufacturing', 'mrp', includeSales, includeSafety],
     queryFn: async () => (await api.get<MrpResult>('/mrp', { params: { includeSales, includeSafety } })).data,
@@ -74,12 +93,12 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
   const rows = useMemo(() => (query.data?.rows ?? []).filter((r) => !actionOnly || r.action !== 'None'), [query.data, actionOnly]);
   const pick = (r: MrpRow, on: boolean) => setSelected((prev) => {
     const next = { ...prev };
-    if (on) next[r.itemId] = String(num(r.suggestedQty));
+    if (on) next[r.itemId] = { qty: String(num(r.suggestedQty)), edited: false };
     else delete next[r.itemId];
     return next;
   });
   const chosen = (action: Action) => (query.data?.rows ?? []).filter((r) => r.action === action && selected[r.itemId] !== undefined)
-    .map((r) => ({ row: r, quantity: Number(selected[r.itemId]) }));
+    .map((r) => ({ row: r, pick: selected[r.itemId]! }));
   const produce = chosen('Produce');
   const buy = chosen('Buy');
   const th = 'px-2 py-1.5 text-xs font-medium text-muted-foreground';
@@ -104,8 +123,9 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label={t('mrp.cards.produce')} loading={query.isLoading} value={query.data ? String(query.data.summary.produce) : '—'} />
         <StatCard label={t('mrp.cards.buy')} loading={query.isLoading} value={query.data ? String(query.data.summary.buy) : '—'} />
-        <StatCard label={t('mrp.cards.buyValue')} loading={query.isLoading} value={query.data ? money(query.data.summary.buyValue) : '—'} />
-        <StatCard label={t('mrp.cards.generatedAt')} loading={query.isLoading} value={query.data ? formatDateTime(query.data.generatedAt) : '—'} />
+        <StatCard label={t('mrp.cards.late')} loading={query.isLoading} value={query.data ? String(query.data.summary.late) : '—'} />
+        <StatCard label={t('mrp.cards.buyValue')} loading={query.isLoading} value={query.data ? money(query.data.summary.buyValue) : '—'}
+          hint={query.data ? t('mrp.calculatedAt', { at: formatDateTime(query.data.generatedAt) }) : undefined} />
       </section>
 
       {canEdit && (
@@ -129,7 +149,7 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
               <th className={`${th} text-left`}>{t('mrp.cols.action')}</th>
               <th className={`${th} text-right`}>{t('mrp.cols.demand')}</th>
               <th className={`${th} text-right`}>{t('mrp.cols.supply')}</th>
-              <th className={`${th} text-right`}>{t('mrp.cols.net')}</th>
+              <th className={`${th} text-left`}>{t('mrp.cols.schedule')}</th>
               <th className={`${th} text-right`}>{t('mrp.cols.suggested')}</th>
             </tr>
           </thead>
@@ -153,10 +173,21 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
                       {r.dependentFrom.length > 0 && (
                         <span className="block text-xs text-muted-foreground">{t('mrp.neededFor', { items: r.dependentFrom.join(', ') })}</span>
                       )}
+                      <span className="block text-xs text-muted-foreground">
+                        {t('mrp.params', { lead: r.leadDays })}{r.minOrderQty != null ? ` · ${t('mrp.moq', { qty: qty(r.minOrderQty) })}` : ''}
+                        {r.orderMultiple != null ? ` · ${t('mrp.multiple', { qty: qty(r.orderMultiple) })}` : ''}
+                        {canEdit && (
+                          <button type="button" className="ml-1 inline-flex items-center text-primary" aria-label={t('mrp.editParams', { item: r.itemName })}
+                            onClick={() => setPlanningFor(r)}><Settings2 className="size-3.5" aria-hidden /></button>
+                        )}
+                      </span>
                     </span>
                   </td>
                   <td className="px-2 py-1.5">
-                    <StatusBadge status={r.action} label={t(`mrp.actions.${r.action}`)} tone={ACTION_TONE[r.action]} />
+                    <span className="inline-flex flex-wrap items-center gap-1">
+                      <StatusBadge status={r.action} label={t(`mrp.actions.${r.action}`)} tone={ACTION_TONE[r.action]} />
+                      {r.late && <StatusBadge status="late" label={t('mrp.late')} tone="danger" />}
+                    </span>
                   </td>
                   <td className={td}>
                     {qty(num(r.grossDemand) + num(r.safetyStock))}
@@ -168,12 +199,23 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
                     <Breakdown parts={[[t('mrp.parts.onHand'), r.onHand], [t('mrp.parts.production'), r.orderSupply],
                       [t('mrp.parts.po'), r.purchaseSupply], [t('mrp.parts.pr'), r.requisitionSupply]]} />
                   </td>
-                  <td className={cn(td, num(r.net) > 0 ? 'font-medium text-danger-text' : 'text-muted-foreground')}>{qty(r.net)}</td>
+                  <td className="px-2 py-1.5">
+                    {r.plannedOrders.length === 0 ? <span className="text-muted-foreground">—</span> : (
+                      <ul className="space-y-0.5 text-xs">
+                        {r.plannedOrders.map((p) => (
+                          <li key={`${p.releaseDate}-${p.dueDate}`} className={cn('num whitespace-nowrap', p.late && 'text-danger-text')}>
+                            {t(r.action === 'Produce' ? 'mrp.startBy' : 'mrp.orderBy', { date: formatDate(p.releaseDate) })}
+                            {' → '}{t('mrp.dueOn', { date: formatDate(p.dueDate) })} · {qty(p.quantity)}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
                   <td className={td}>
                     {on ? (
-                      <NumberInput className="ml-auto w-28" min={0} step="any" value={selected[r.itemId]}
+                      <NumberInput className="ml-auto w-28" min={0} step="any" value={selected[r.itemId]!.qty}
                         aria-label={t('mrp.qtyFor', { item: r.itemName })}
-                        onChange={(e) => setSelected((prev) => ({ ...prev, [r.itemId]: e.target.value }))} />
+                        onChange={(e) => setSelected((prev) => ({ ...prev, [r.itemId]: { qty: e.target.value, edited: true } }))} />
                     ) : num(r.suggestedQty) > 0 ? `${qty(r.suggestedQty)} ${r.unit}` : '—'}
                     {r.action === 'Buy' && num(r.suggestedValue) > 0 && <span className="block text-xs text-muted-foreground">≈ {money(r.suggestedValue)}</span>}
                   </td>
@@ -187,12 +229,11 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
         </table>
       </div>
 
-      {dialog === 'orders' && (
-        <FollowUpDialog kind="orders" lines={produce} onClose={() => setDialog(null)} onDone={() => { setSelected({}); setDialog(null); }} />
+      {dialog && (
+        <FollowUpDialog kind={dialog} lines={dialog === 'orders' ? produce : buy} onClose={() => setDialog(null)}
+          onDone={() => { setSelected({}); setDialog(null); }} />
       )}
-      {dialog === 'requisition' && (
-        <FollowUpDialog kind="requisition" lines={buy} onClose={() => setDialog(null)} onDone={() => { setSelected({}); setDialog(null); }} />
-      )}
+      {planningFor && <PlanningDialog row={planningFor} onClose={() => setPlanningFor(null)} />}
     </div>
   );
 }
@@ -207,10 +248,28 @@ function Breakdown({ parts }: { parts: Array<[string, Num]> }) {
   );
 }
 
-/** SPK Draft per saran produksi, atau satu SPP Draft dari saran beli. */
+/** Baris API untuk tindak lanjut: tanpa ubahan manual, tiap rencana pesanan jadi SPK sendiri dengan jadwalnya. */
+function apiLines(lines: Array<{ row: MrpRow; pick: Pick }>, kind: 'orders' | 'requisition') {
+  return lines.flatMap(({ row, pick }) => {
+    if (kind === 'orders' && !pick.edited && row.plannedOrders.length > 0) {
+      return row.plannedOrders.map((p) => ({ itemId: row.itemId, quantity: num(p.quantity), bomId: row.bomId,
+        plannedStart: p.releaseDate < todayIso() ? todayIso() : p.releaseDate, plannedEnd: p.dueDate }));
+    }
+    const start = row.releaseDate && row.releaseDate >= todayIso() ? row.releaseDate : todayIso();
+    return [{ itemId: row.itemId, quantity: Number(pick.qty), bomId: row.bomId, plannedStart: kind === 'orders' ? start : null,
+      plannedEnd: kind === 'orders' ? row.dueDate : null }];
+  });
+}
+
+function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** SPK Draft per rencana produksi (dengan jadwalnya), atau satu SPP Draft dari saran beli. */
 function FollowUpDialog({ kind, lines, onClose, onDone }: {
   kind: 'orders' | 'requisition';
-  lines: Array<{ row: MrpRow; quantity: number }>;
+  lines: Array<{ row: MrpRow; pick: Pick }>;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -218,23 +277,16 @@ function FollowUpDialog({ kind, lines, onClose, onDone }: {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: warehouses } = useWarehouseOptions();
+  const earliestDue = lines.map((l) => l.row.dueDate).filter((d): d is string => !!d).sort()[0] ?? '';
   const [warehouseId, setWarehouseId] = useState('');
-  const [plannedStart, setPlannedStart] = useState('');
-  const [plannedEnd, setPlannedEnd] = useState('');
+  const [neededBy, setNeededBy] = useState(earliestDue && earliestDue >= todayIso() ? earliestDue : '');
   const [error, setError] = useState('');
   const wh = warehouseId || (kind === 'orders' ? (warehouses?.find((w) => w.isDefault) ?? warehouses?.[0])?.value ?? '' : '');
+  const body = apiLines(lines, kind);
   const save = useMutation({
-    mutationFn: async () => {
-      const body = {
-        lines: lines.map((l) => ({ itemId: l.row.itemId, quantity: l.quantity, bomId: l.row.bomId })),
-        warehouseId: wh || null,
-        plannedStart: plannedStart || null,
-        plannedEnd: plannedEnd || null,
-        neededBy: plannedStart || null,
-      };
-      return (await api.post(kind === 'orders' ? '/mrp/orders' : '/mrp/requisition', body)).data as
-        { orders?: Array<{ orderNumber: string }>; id?: string; prNumber?: string };
-    },
+    mutationFn: async () => (await api.post(kind === 'orders' ? '/mrp/orders' : '/mrp/requisition', {
+      lines: body, warehouseId: wh || null, neededBy: kind === 'requisition' ? neededBy || null : null,
+    })).data as { orders?: Array<{ orderNumber: string }>; id?: string; prNumber?: string },
     onSuccess: (d) => {
       queryClient.invalidateQueries({ queryKey: ['manufacturing'] });
       if (kind === 'orders') {
@@ -248,7 +300,7 @@ function FollowUpDialog({ kind, lines, onClose, onDone }: {
     },
     onError: (err) => setError(errorMessage(err, t('common.failed'))),
   });
-  const invalid = lines.some((l) => !(l.quantity > 0)) || (kind === 'orders' && !wh) || (!!plannedStart && !!plannedEnd && plannedEnd < plannedStart);
+  const invalid = body.some((l) => !(l.quantity > 0)) || (kind === 'orders' && !wh);
   return (
     <Dialog open onOpenChange={(v) => !v && !save.isPending && onClose()}>
       <DialogContent size="md" className={dialogShellClass}>
@@ -258,12 +310,20 @@ function FollowUpDialog({ kind, lines, onClose, onDone }: {
         </OverlayHeader>
         <OverlayBody className="gap-3">
           <ul className="space-y-1 text-sm">
-            {lines.map((l) => (
-              <li key={l.row.itemId} className="flex justify-between gap-2">
-                <span>{l.row.itemName}{l.row.bomLabel && kind === 'orders' ? <span className="text-xs text-muted-foreground"> · {l.row.bomLabel}</span> : null}</span>
-                <span className="num font-medium">{qty(l.quantity)} {l.row.unit}</span>
-              </li>
-            ))}
+            {body.map((l, i) => {
+              const row = lines.find((x) => x.row.itemId === l.itemId)!.row;
+              return (
+                <li key={`${l.itemId}-${i}`} className="flex justify-between gap-2">
+                  <span>
+                    {row.itemName}
+                    {kind === 'orders' && l.plannedStart && (
+                      <span className="block text-xs text-muted-foreground">{formatDate(l.plannedStart)} → {formatDate(l.plannedEnd)}</span>
+                    )}
+                  </span>
+                  <span className="num font-medium">{qty(l.quantity)} {row.unit}</span>
+                </li>
+              );
+            })}
           </ul>
           <Field label={t(kind === 'orders' ? 'order.warehouse' : 'mrp.destination')} required={kind === 'orders'}>
             {(control) => (
@@ -276,15 +336,66 @@ function FollowUpDialog({ kind, lines, onClose, onDone }: {
               </Select>
             )}
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t(kind === 'orders' ? 'order.plannedStart' : 'mrp.neededBy')}><DateInput value={plannedStart} onChange={setPlannedStart} /></Field>
-            {kind === 'orders' && <Field label={t('order.plannedEnd')}><DateInput value={plannedEnd} onChange={setPlannedEnd} /></Field>}
-          </div>
+          {kind === 'requisition' && (
+            <Field label={t('mrp.neededBy')} hint={t('mrp.neededByHint')}><DateInput value={neededBy} onChange={setNeededBy} /></Field>
+          )}
           <FormError message={error} />
         </OverlayBody>
         <OverlayFooter>
           <Button variant="outline" onClick={onClose} disabled={save.isPending}>{t('common.cancel')}</Button>
           <Button onClick={() => save.mutate()} disabled={invalid || save.isPending}>{t(kind === 'orders' ? 'mrp.confirmOrders' : 'mrp.confirmRequisition')}</Button>
+        </OverlayFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Parameter perencanaan item: lead time beli & produksi, pesanan minimum, kelipatan. */
+function PlanningDialog({ row, onClose }: { row: MrpRow; onClose: () => void }) {
+  const { t } = useTranslation('manufacturing');
+  const queryClient = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ['manufacturing', 'mrp-item', row.itemId],
+    queryFn: async () => (await api.get<{ purchaseLeadDays: number; productionLeadDays: number; minOrderQty: Num; orderMultiple: Num }>(
+      `/mrp/items/${row.itemId}`)).data,
+  });
+  const [f, setF] = useState<{ purchaseLeadDays: string; productionLeadDays: string; minOrderQty: string; orderMultiple: string } | null>(null);
+  if (data && f === null) {
+    setF({
+      purchaseLeadDays: String(data.purchaseLeadDays), productionLeadDays: String(data.productionLeadDays),
+      minOrderQty: data.minOrderQty != null ? String(num(data.minOrderQty)) : '', orderMultiple: data.orderMultiple != null ? String(num(data.orderMultiple)) : '',
+    });
+  }
+  const [error, setError] = useState('');
+  const save = useMutation({
+    mutationFn: async () => api.put(`/mrp/items/${row.itemId}`, {
+      purchaseLeadDays: Number(f?.purchaseLeadDays || 0), productionLeadDays: Number(f?.productionLeadDays || 0),
+      minOrderQty: f?.minOrderQty ? Number(f.minOrderQty) : null, orderMultiple: f?.orderMultiple ? Number(f.orderMultiple) : null,
+    }),
+    onSuccess: () => { toast.success(t('mrp.paramsSaved')); queryClient.invalidateQueries({ queryKey: ['manufacturing'] }); onClose(); },
+    onError: (err) => setError(errorMessage(err, t('common.failed'))),
+  });
+  return (
+    <Dialog open onOpenChange={(v) => !v && !save.isPending && onClose()}>
+      <DialogContent size="sm" className={dialogShellClass}>
+        <OverlayHeader>
+          <DialogTitle>{t('mrp.paramsTitle', { item: row.itemName })}</DialogTitle>
+          <DialogDescription>{t('mrp.paramsDescription')}</DialogDescription>
+        </OverlayHeader>
+        <OverlayBody className="gap-3">
+          {f && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('mrp.purchaseLead')}><NumberInput min={0} step={1} value={f.purchaseLeadDays} onChange={(e) => setF({ ...f, purchaseLeadDays: e.target.value })} /></Field>
+              <Field label={t('mrp.productionLead')}><NumberInput min={0} step={1} value={f.productionLeadDays} onChange={(e) => setF({ ...f, productionLeadDays: e.target.value })} /></Field>
+              <Field label={t('mrp.minOrderQty', { unit: row.unit })}><NumberInput min={0} step="any" value={f.minOrderQty} onChange={(e) => setF({ ...f, minOrderQty: e.target.value })} /></Field>
+              <Field label={t('mrp.orderMultiple', { unit: row.unit })}><NumberInput min={0} step="any" value={f.orderMultiple} onChange={(e) => setF({ ...f, orderMultiple: e.target.value })} /></Field>
+            </div>
+          )}
+          <FormError message={error} />
+        </OverlayBody>
+        <OverlayFooter>
+          <Button variant="outline" onClick={onClose} disabled={save.isPending}>{t('common.cancel')}</Button>
+          <Button onClick={() => save.mutate()} disabled={!f || save.isPending}>{save.isPending ? t('common.saving') : t('common.save')}</Button>
         </OverlayFooter>
       </DialogContent>
     </Dialog>

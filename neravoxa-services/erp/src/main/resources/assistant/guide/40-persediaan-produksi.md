@@ -164,3 +164,9 @@
   gudang); penyesuaian opname tetap boleh. Bila pengeluaran ditolak karena stok ditahan, periksa barangnya atau beri tindak
   lanjut di menu Mutu (QC). Tab Stok Ditahan menampilkan stok, yang belum diperiksa, yang ditolak, dan stok bebas per item
   dan gudang.
+- MRP berbasis waktu: setiap item dihitung saldo proyeksinya per hari (permintaan: tanggal kirim SO, rencana mulai
+  SPK; pasokan: rencana selesai SPK, tanggal kirim PO, tanggal dibutuhkan SPP). Kekurangan menjadi rencana pesanan dengan
+  tanggal perlu dan tanggal mulai/pesan = tanggal perlu − lead time; yang tanggal mulainya sudah lewat ditandai
+  "Terlambat". Atur lead time beli/produksi, pesanan minimum, dan kelipatan lewat ikon pengaturan di samping item.
+  Bahan untuk rencana produksi dibutuhkan pada tanggal mulai produksinya. "Buat SPK" membuat satu SPK per rencana
+  pesanan dengan jadwalnya; "Buat SPP" memakai tanggal dibutuhkan paling awal.

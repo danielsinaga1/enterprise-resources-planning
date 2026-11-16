@@ -16,8 +16,10 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,24 +28,31 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 import static id.neravoxa.erp.manufacturing.MfgSql.EPS;
+import static id.neravoxa.erp.manufacturing.MfgSql.iso;
 import static id.neravoxa.erp.manufacturing.MfgSql.map;
 import static id.neravoxa.erp.manufacturing.MfgSql.num;
 import static id.neravoxa.erp.manufacturing.MfgSql.qty;
 
 /**
- * MRP (Material Requirements Planning) bertingkat, tanpa pembagian waktu.
+ * MRP (Material Requirements Planning) bertingkat berbasis waktu (per hari).
  *
  * <pre>
- *   Permintaan  : sisa SO terbuka (opsional) + sisa kebutuhan bahan SPK terbuka + permintaan turunan dari rencana
- *                 produksi item induk + stok minimum (opsional).
- *   Pasokan     : stok sendiri (semua gudang) + sisa hasil SPK terbuka + sisa PO terbuka + sisa SPP terbuka yang
- *                 belum dipesan.
- *   Bersih      : permintaan − pasokan. Item ber-BOM default aktif → saran produksi (SPK); bahan BOM-nya menjadi
- *                 permintaan turunan level berikutnya (× (1 + susut%)). Item tanpa BOM → saran beli (SPP).
- *   Urutan      : low-level code (induk sebelum komponen) dari graf BOM default; item dalam siklus BOM dilaporkan
- *                 dan tidak direncanakan.
+ *   Permintaan  : sisa SO terbuka (opsional, tanggal kirim SO) + sisa kebutuhan bahan SPK terbuka (rencana mulai SPK) +
+ *                 permintaan turunan dari rencana produksi item induk (tanggal mulai rencana induk) + stok minimum
+ *                 (opsional, dijaga sejak hari ini).
+ *   Pasokan     : stok sendiri (hari ini) + sisa hasil SPK (rencana selesai) + sisa PO (tanggal kirim PO, atau tanggal
+ *                 PO + lead time beli) + sisa SPP yang belum dipesan (tanggal dibutuhkan, atau tanggal SPP + lead time).
+ *                 Tanggal yang sudah lewat dianggap hari ini.
+ *   Netting     : per item, saldo proyeksi dihitung kronologis (pasokan sebelum permintaan di hari yang sama). Saat
+ *                 saldo di bawah nol, dibuat rencana pesanan jatuh tempo hari itu: kuantitas = kekurangan, dinaikkan ke
+ *                 pesanan minimum dan dibulatkan ke kelipatan; tanggal rilis = jatuh tempo − lead time (produksi untuk
+ *                 item ber-BOM, beli untuk lainnya); rilis sebelum hari ini = terlambat.
+ *   Turunan     : rencana produksi item ber-BOM default menurunkan kebutuhan bahan (× (1 + susut%)) pada tanggal
+ *                 rilisnya ke level berikutnya. Urutan low-level dari graf BOM default; item dalam siklus dilaporkan dan
+ *                 tidak direncanakan.
  * </pre>
  */
 @Slf4j
@@ -80,6 +89,19 @@ public class ErpMrpService {
     private record Bom(String id, String bomNumber, String version, List<Component> components) {
     }
 
+    /** Parameter perencanaan item (default: tanpa lead time & tanpa aturan ukuran pesan). */
+    record Planning(int purchaseLeadDays, int productionLeadDays, BigDecimal minOrderQty, BigDecimal orderMultiple) {
+        static final Planning NONE = new Planning(0, 0, null, null);
+    }
+
+    private enum Kind { SALES, ORDERS, DEPENDENT, ON_HAND, PRODUCTION, PURCHASE, REQUISITION }
+
+    private record Event(String itemId, LocalDate date, BigDecimal qty, Kind kind) {
+        boolean supply() {
+            return kind == Kind.ON_HAND || kind == Kind.PRODUCTION || kind == Kind.PURCHASE || kind == Kind.REQUISITION;
+        }
+    }
+
     private Map<String, Item> items() {
         Map<String, Item> out = new LinkedHashMap<>();
         for (Map<String, Object> r : jdbc.queryForList("SELECT id, code, name, unit, current_stock, minimum_stock, average_cost FROM inventory_items "
@@ -110,52 +132,76 @@ public class ErpMrpService {
         return out;
     }
 
-    private Map<String, BigDecimal> sumBy(String sql) {
-        Map<String, BigDecimal> out = new HashMap<>();
-        for (Map<String, Object> r : jdbc.queryForList(sql, map())) {
-            BigDecimal v = num(r.get("qty"));
-            if (v.compareTo(EPS) > 0) {
-                out.merge((String) r.get("item_id"), v, BigDecimal::add);
-            }
+    private Map<String, Planning> planning() {
+        Map<String, Planning> out = new HashMap<>();
+        for (Map<String, Object> r : jdbc.queryForList("SELECT item_id, purchase_lead_days, production_lead_days, min_order_qty, order_multiple "
+                + "FROM item_planning", map())) {
+            out.put((String) r.get("item_id"), new Planning(((Number) r.get("purchase_lead_days")).intValue(),
+                    ((Number) r.get("production_lead_days")).intValue(),
+                    r.get("min_order_qty") == null ? null : num(r.get("min_order_qty")),
+                    r.get("order_multiple") == null ? null : num(r.get("order_multiple"))));
         }
         return out;
     }
 
-    /** Sisa SO terbuka (barang, bukan jasa). */
-    private Map<String, BigDecimal> salesDemand() {
-        return sumBy("SELECT i.inventory_item_id AS item_id, SUM(GREATEST(i.quantity - i.delivered_qty, 0)) AS qty FROM sales_order_items i "
-                + "JOIN sales_orders so ON so.id = i.sales_order_id WHERE so.status IN ('Submitted', 'PartiallyDelivered') "
-                + "AND i.inventory_item_id IS NOT NULL AND COALESCE(i.item_type, 'product') = 'product' GROUP BY i.inventory_item_id");
+    /** Tanggal bisnis dari kolom tanggal (YYYY-MM-DD) atau instant ISO. */
+    private static LocalDate parse(Object raw) {
+        String s = raw.toString();
+        return s.length() > 10 ? ErpDates.businessDate(ErpDates.toInstant(s)) : LocalDate.parse(s);
     }
 
-    /** Sisa kebutuhan bahan SPK terbuka (Draft/Released/InProgress). */
-    private Map<String, BigDecimal> orderDemand() {
-        return sumBy("SELECT l.item_id, SUM(GREATEST(l.required_qty - (SELECT COALESCE(SUM(ri.quantity), 0) FROM production_run_items ri "
+    /** Tanggal yang sudah lewat dianggap hari ini. */
+    private static LocalDate clamp(LocalDate d, LocalDate today) {
+        return d.isBefore(today) ? today : d;
+    }
+
+    private void collect(List<Event> out, String sql, Kind kind, LocalDate today, Map<String, Planning> plans, boolean addPurchaseLead) {
+        for (Map<String, Object> r : jdbc.queryForList(sql, map())) {
+            BigDecimal q = num(r.get("qty"));
+            if (q.compareTo(EPS) <= 0) {
+                continue;
+            }
+            String itemId = (String) r.get("item_id");
+            LocalDate date;
+            if (r.get("due") != null) {
+                date = clamp(parse(r.get("due")), today);
+            } else {
+                // Tanpa tanggal kirim: tanggal dokumen + lead time beli (paling cepat hari ini).
+                LocalDate base = r.get("base") == null ? today : parse(r.get("base"));
+                int lead = addPurchaseLead ? plans.getOrDefault(itemId, Planning.NONE).purchaseLeadDays() : 0;
+                date = clamp(base.plusDays(lead), today);
+            }
+            out.add(new Event(itemId, date, q, kind));
+        }
+    }
+
+    /** Semua permintaan & pasokan bertanggal (selain turunan dan stok). */
+    private List<Event> events(boolean includeSales, LocalDate today, Map<String, Planning> plans) {
+        List<Event> out = new ArrayList<>();
+        if (includeSales) {
+            collect(out, "SELECT i.inventory_item_id AS item_id, GREATEST(i.quantity - i.delivered_qty, 0) AS qty, "
+                    + iso("COALESCE(so.expected_delivery, so.date)") + " AS due FROM sales_order_items i JOIN sales_orders so ON so.id = i.sales_order_id "
+                    + "WHERE so.status IN ('Submitted', 'PartiallyDelivered') AND i.inventory_item_id IS NOT NULL "
+                    + "AND COALESCE(i.item_type, 'product') = 'product'", Kind.SALES, today, plans, false);
+        }
+        collect(out, "SELECT l.item_id, GREATEST(l.required_qty - (SELECT COALESCE(SUM(ri.quantity), 0) FROM production_run_items ri "
                 + "JOIN production_runs r ON r.id = ri.production_run_id WHERE r.production_order_id = o.id AND r.is_cancelled = FALSE "
-                + "AND ri.item_id = l.item_id AND ri.line_type = 'Input'), 0)) AS qty FROM production_order_lines l "
-                + "JOIN production_orders o ON o.id = l.production_order_id WHERE o.status IN ('Draft', 'Released', 'InProgress') "
-                + "AND l.line_type = 'Input' GROUP BY l.item_id");
-    }
-
-    /** Sisa hasil SPK terbuka. */
-    private Map<String, BigDecimal> orderSupply() {
-        return sumBy("SELECT o.item_id, SUM(GREATEST(o.planned_qty - " + ErpProductionOrderService.PRODUCED + ", 0)) AS qty "
-                + "FROM production_orders o WHERE o.status IN ('Draft', 'Released', 'InProgress') GROUP BY o.item_id");
-    }
-
-    /** Sisa PO terbuka (Draft/Submitted, belum ditutup). */
-    private Map<String, BigDecimal> purchaseSupply() {
-        return sumBy("SELECT i.inventory_item_id AS item_id, SUM(GREATEST(i.quantity - i.qty_received, 0)) AS qty FROM purchase_order_items i "
+                + "AND ri.item_id = l.item_id AND ri.line_type = 'Input'), 0) AS qty, to_char(COALESCE(o.planned_start, o.date), 'YYYY-MM-DD') AS due "
+                + "FROM production_order_lines l JOIN production_orders o ON o.id = l.production_order_id "
+                + "WHERE o.status IN ('Draft', 'Released', 'InProgress') AND l.line_type = 'Input'", Kind.ORDERS, today, plans, false);
+        collect(out, "SELECT o.item_id, GREATEST(o.planned_qty - " + ErpProductionOrderService.PRODUCED + ", 0) AS qty, "
+                + "to_char(COALESCE(o.planned_end, o.planned_start, o.date), 'YYYY-MM-DD') AS due FROM production_orders o "
+                + "WHERE o.status IN ('Draft', 'Released', 'InProgress')", Kind.PRODUCTION, today, plans, false);
+        collect(out, "SELECT i.inventory_item_id AS item_id, GREATEST(i.quantity - i.qty_received, 0) AS qty, "
+                + iso("po.expected_delivery_date") + " AS due, " + iso("po.date") + " AS base FROM purchase_order_items i "
                 + "JOIN purchase_orders po ON po.id = i.purchase_order_id WHERE po.status IN ('Draft', 'Submitted') AND po.closed_at IS NULL "
-                + "AND i.inventory_item_id IS NOT NULL GROUP BY i.inventory_item_id");
-    }
-
-    /** Sisa SPP terbuka yang belum dipesan (Draft/PendingApproval/Approved). */
-    private Map<String, BigDecimal> requisitionSupply() {
-        return sumBy("SELECT i.inventory_item_id AS item_id, SUM(GREATEST(i.quantity - (SELECT COALESCE(SUM(k.quantity), 0) FROM pr_po_links k "
-                + "JOIN purchase_orders po ON po.id = k.purchase_order_id WHERE k.requisition_item_id = i.id AND po.status <> 'Cancelled'), 0)) AS qty "
-                + "FROM purchase_requisition_items i JOIN purchase_requisitions r ON r.id = i.requisition_id "
-                + "WHERE r.status IN ('Draft', 'PendingApproval', 'Approved') AND i.inventory_item_id IS NOT NULL GROUP BY i.inventory_item_id");
+                + "AND i.inventory_item_id IS NOT NULL", Kind.PURCHASE, today, plans, true);
+        collect(out, "SELECT i.inventory_item_id AS item_id, GREATEST(i.quantity - (SELECT COALESCE(SUM(k.quantity), 0) FROM pr_po_links k "
+                + "JOIN purchase_orders po ON po.id = k.purchase_order_id WHERE k.requisition_item_id = i.id AND po.status <> 'Cancelled'), 0) AS qty, "
+                + "to_char(r.needed_by, 'YYYY-MM-DD') AS due, to_char(r.date, 'YYYY-MM-DD') AS base FROM purchase_requisition_items i "
+                + "JOIN purchase_requisitions r ON r.id = i.requisition_id WHERE r.status IN ('Draft', 'PendingApproval', 'Approved') "
+                + "AND i.inventory_item_id IS NOT NULL", Kind.REQUISITION, today, plans, true);
+        return out;
     }
 
     // ───────────────────────────── perhitungan ─────────────────────────────
@@ -213,60 +259,114 @@ public class ErpMrpService {
         return new Ordering(order, level, cyclic);
     }
 
+    /** Kekurangan → kuantitas pesanan: minimal pesanan minimum, dibulatkan ke atas ke kelipatan. */
+    static BigDecimal lotSize(BigDecimal shortage, Planning p) {
+        BigDecimal q = shortage;
+        if (p.minOrderQty() != null && q.compareTo(p.minOrderQty()) < 0) {
+            q = p.minOrderQty();
+        }
+        if (p.orderMultiple() != null && p.orderMultiple().signum() > 0) {
+            q = q.divide(p.orderMultiple(), 0, RoundingMode.CEILING).multiply(p.orderMultiple());
+        }
+        return q.setScale(3, RoundingMode.UP);
+    }
+
+    private record PlannedOrder(LocalDate releaseDate, LocalDate dueDate, BigDecimal quantity, boolean late) {
+        Map<String, Object> json() {
+            return map("releaseDate", releaseDate.toString(), "dueDate", dueDate.toString(), "quantity", qty(quantity), "late", late);
+        }
+    }
+
     /** GET /mrp (?includeSales=false, includeSafety=false) — hasil perhitungan, tidak disimpan. */
     @ErpTx(readOnly = true)
     public Map<String, Object> run(boolean includeSales, boolean includeSafety) {
         em.flush();
+        LocalDate today = ErpDates.businessToday();
         Map<String, Item> items = items();
         Map<String, Bom> boms = defaultBoms();
-        Map<String, BigDecimal> sales = includeSales ? salesDemand() : Map.of();
-        Map<String, BigDecimal> orderDemand = orderDemand();
-        Map<String, BigDecimal> orderSupply = orderSupply();
-        Map<String, BigDecimal> purchase = purchaseSupply();
-        Map<String, BigDecimal> requested = requisitionSupply();
+        Map<String, Planning> plans = planning();
         Ordering ordering = ordering(items, boms);
+        Map<String, List<Event>> byItem = new HashMap<>();
+        for (Event e : events(includeSales, today, plans)) {
+            byItem.computeIfAbsent(e.itemId(), k -> new ArrayList<>()).add(e);
+        }
 
-        Map<String, BigDecimal> dependent = new HashMap<>();
         Map<String, Set<String>> parents = new HashMap<>();
         List<Map<String, Object>> rows = new ArrayList<>();
         int produce = 0;
         int buy = 0;
+        int late = 0;
         BigDecimal buyValue = BigDecimal.ZERO;
         for (String id : ordering.order()) {
             Item it = items.get(id);
-            BigDecimal so = sales.getOrDefault(id, BigDecimal.ZERO);
-            BigDecimal spk = orderDemand.getOrDefault(id, BigDecimal.ZERO);
-            BigDecimal dep = dependent.getOrDefault(id, BigDecimal.ZERO);
-            BigDecimal safety = includeSafety ? it.minStock().max(BigDecimal.ZERO) : BigDecimal.ZERO;
-            BigDecimal gross = so.add(spk).add(dep);
-            BigDecimal supOrders = orderSupply.getOrDefault(id, BigDecimal.ZERO);
-            BigDecimal supPurchase = purchase.getOrDefault(id, BigDecimal.ZERO);
-            BigDecimal supRequested = requested.getOrDefault(id, BigDecimal.ZERO);
-            BigDecimal supply = it.onHand().max(BigDecimal.ZERO).add(supOrders).add(supPurchase).add(supRequested);
-            BigDecimal net = gross.add(safety).subtract(supply);
             Bom bom = boms.get(id);
+            Planning plan = plans.getOrDefault(id, Planning.NONE);
+            int lead = bom != null ? plan.productionLeadDays() : plan.purchaseLeadDays();
+            List<Event> events = byItem.getOrDefault(id, List.of());
+            Map<Kind, BigDecimal> totals = new HashMap<>();
+            events.forEach(e -> totals.merge(e.kind(), e.qty(), BigDecimal::add));
+            BigDecimal safety = includeSafety ? it.minStock().max(BigDecimal.ZERO) : BigDecimal.ZERO;
+            BigDecimal onHand = it.onHand().max(BigDecimal.ZERO);
+
+            // Netting kronologis per tanggal (hari ini selalu diperiksa untuk stok minimum).
+            TreeSet<LocalDate> dates = new TreeSet<>();
+            dates.add(today);
+            events.forEach(e -> dates.add(e.date()));
+            BigDecimal balance = onHand.subtract(safety);
+            List<PlannedOrder> planned = new ArrayList<>();
+            for (LocalDate d : dates) {
+                for (Event e : events) {
+                    if (e.date().equals(d)) {
+                        balance = e.supply() ? balance.add(e.qty()) : balance.subtract(e.qty());
+                    }
+                }
+                if (balance.compareTo(EPS.negate()) < 0) {
+                    BigDecimal q = lotSize(balance.negate(), plan);
+                    LocalDate release = d.minusDays(lead);
+                    planned.add(new PlannedOrder(release, d, q, release.isBefore(today)));
+                    balance = balance.add(q);
+                }
+            }
+
             String action = "None";
-            BigDecimal suggested = BigDecimal.ZERO;
-            if (net.compareTo(EPS) > 0) {
-                suggested = net.setScale(3, RoundingMode.UP);
+            BigDecimal suggested = planned.stream().map(PlannedOrder::quantity).reduce(BigDecimal.ZERO, BigDecimal::add);
+            if (!planned.isEmpty()) {
                 if (bom != null) {
                     action = "Produce";
                     produce++;
-                    for (Component c : bom.components()) {
-                        dependent.merge(c.itemId(), c.perOutput().multiply(suggested, MC), BigDecimal::add);
-                        parents.computeIfAbsent(c.itemId(), k -> new LinkedHashSet<>()).add(it.name());
+                    // Bahan dibutuhkan pada tanggal mulai (rilis) rencana produksi.
+                    for (PlannedOrder p : planned) {
+                        LocalDate need = p.releaseDate().isBefore(today) ? today : p.releaseDate();
+                        for (Component c : bom.components()) {
+                            byItem.computeIfAbsent(c.itemId(), k -> new ArrayList<>())
+                                    .add(new Event(c.itemId(), need, c.perOutput().multiply(p.quantity(), MC), Kind.DEPENDENT));
+                            parents.computeIfAbsent(c.itemId(), k -> new LinkedHashSet<>()).add(it.name());
+                        }
                     }
                 } else {
                     action = "Buy";
                     buy++;
                     buyValue = buyValue.add(suggested.multiply(it.avgCost(), MC));
                 }
+                if (planned.stream().anyMatch(PlannedOrder::late)) {
+                    late++;
+                }
             }
+
+            BigDecimal so = totals.getOrDefault(Kind.SALES, BigDecimal.ZERO);
+            BigDecimal spk = totals.getOrDefault(Kind.ORDERS, BigDecimal.ZERO);
+            BigDecimal dep = totals.getOrDefault(Kind.DEPENDENT, BigDecimal.ZERO);
+            BigDecimal supOrders = totals.getOrDefault(Kind.PRODUCTION, BigDecimal.ZERO);
+            BigDecimal supPurchase = totals.getOrDefault(Kind.PURCHASE, BigDecimal.ZERO);
+            BigDecimal supRequested = totals.getOrDefault(Kind.REQUISITION, BigDecimal.ZERO);
+            BigDecimal gross = so.add(spk).add(dep);
+            BigDecimal net = gross.add(safety).subtract(onHand).subtract(supOrders).subtract(supPurchase).subtract(supRequested);
             boolean relevant = gross.signum() > 0 || safety.signum() > 0 || supOrders.signum() > 0 || supPurchase.signum() > 0
                     || supRequested.signum() > 0;
             if (!relevant) {
                 continue;
             }
+            PlannedOrder first = planned.isEmpty() ? null : planned.get(0);
             rows.add(map(
                     "itemId", id, "itemCode", it.code(), "itemName", it.name(), "unit", it.unit(),
                     "level", ordering.level().getOrDefault(id, 0),
@@ -278,27 +378,29 @@ public class ErpMrpService {
                     "safetyStock", qty(safety), "grossDemand", qty(gross),
                     "onHand", qty(it.onHand()), "orderSupply", qty(supOrders), "purchaseSupply", qty(supPurchase), "requisitionSupply", qty(supRequested),
                     "net", qty(net), "suggestedQty", qty(suggested),
+                    "plannedOrders", planned.stream().map(PlannedOrder::json).toList(),
+                    "releaseDate", first == null ? null : first.releaseDate().toString(),
+                    "dueDate", first == null ? null : first.dueDate().toString(),
+                    "late", planned.stream().anyMatch(PlannedOrder::late),
+                    "leadDays", lead, "minOrderQty", plan.minOrderQty() == null ? null : qty(plan.minOrderQty()),
+                    "orderMultiple", plan.orderMultiple() == null ? null : qty(plan.orderMultiple()),
                     "averageCost", it.avgCost().setScale(2, RoundingMode.HALF_UP),
                     "suggestedValue", suggested.multiply(it.avgCost(), MC).setScale(2, RoundingMode.HALF_UP)));
         }
-        rows.sort((a, b) -> {
-            int c = Integer.compare(rank((String) a.get("action")), rank((String) b.get("action")));
-            if (c != 0) {
-                return c;
-            }
-            c = Integer.compare((Integer) a.get("level"), (Integer) b.get("level"));
-            return c != 0 ? c : ((String) a.get("itemName")).compareToIgnoreCase((String) b.get("itemName"));
-        });
+        rows.sort(Comparator.<Map<String, Object>>comparingInt(r -> rank((String) r.get("action")))
+                .thenComparing(r -> r.get("releaseDate") == null ? "9999" : (String) r.get("releaseDate"))
+                .thenComparingInt(r -> (Integer) r.get("level"))
+                .thenComparing(r -> ((String) r.get("itemName")).toLowerCase()));
         List<String> warnings = new ArrayList<>();
         if (!ordering.cyclic().isEmpty()) {
-            List<String> names = ordering.cyclic().stream().map(id -> items.get(id).name()).limit(10).toList();
+            List<String> names = ordering.cyclic().stream().map(cid -> items.get(cid).name()).limit(10).toList();
             warnings.add("BOM melingkar (item memakai dirinya sendiri lewat komponen): " + String.join(", ", names)
                     + ". Item ini tidak direncanakan; perbaiki BOM-nya.");
         }
-        log.info("MRP run items={} rows={} produce={} buy={}", items.size(), rows.size(), produce, buy);
-        return map("rows", rows, "warnings", warnings, "generatedAt", Instant.now().toString(),
+        log.info("MRP run items={} rows={} produce={} buy={} late={}", items.size(), rows.size(), produce, buy, late);
+        return map("rows", rows, "warnings", warnings, "generatedAt", Instant.now().toString(), "today", today.toString(),
                 "includeSales", includeSales, "includeSafety", includeSafety,
-                "summary", map("produce", produce, "buy", buy, "buyValue", buyValue.setScale(2, RoundingMode.HALF_UP)));
+                "summary", map("produce", produce, "buy", buy, "late", late, "buyValue", buyValue.setScale(2, RoundingMode.HALF_UP)));
     }
 
     private static int rank(String action) {
@@ -309,9 +411,37 @@ public class ErpMrpService {
         };
     }
 
+    // ───────────────────────────── parameter perencanaan ─────────────────────────────
+
+    /** GET /mrp/items/:itemId. */
+    @ErpTx(readOnly = true)
+    public Map<String, Object> itemPlanning(String itemId) {
+        List<Map<String, Object>> item = jdbc.queryForList("SELECT name, unit FROM inventory_items WHERE id = :id", map("id", itemId));
+        if (item.isEmpty()) {
+            throw ErpException.notFound("Item tidak ditemukan.");
+        }
+        Planning p = planning().getOrDefault(itemId, Planning.NONE);
+        return map("itemId", itemId, "itemName", item.get(0).get("name"), "unit", item.get(0).get("unit"),
+                "purchaseLeadDays", p.purchaseLeadDays(), "productionLeadDays", p.productionLeadDays(),
+                "minOrderQty", p.minOrderQty() == null ? null : qty(p.minOrderQty()), "orderMultiple", p.orderMultiple() == null ? null : qty(p.orderMultiple()));
+    }
+
+    /** PUT /mrp/items/:itemId. */
+    @ErpTx
+    public Map<String, Object> updateItemPlanning(String itemId, MfgRequests.PlanningInput b) {
+        itemPlanning(itemId);
+        jdbc.update("INSERT INTO item_planning (item_id, purchase_lead_days, production_lead_days, min_order_qty, order_multiple, updated_at) "
+                + "VALUES (:id, :pl, :ml, :moq, :mult, " + MfgSql.NOW_UTC + ") ON CONFLICT (item_id) DO UPDATE SET purchase_lead_days = EXCLUDED.purchase_lead_days, "
+                + "production_lead_days = EXCLUDED.production_lead_days, min_order_qty = EXCLUDED.min_order_qty, order_multiple = EXCLUDED.order_multiple, "
+                + "updated_at = EXCLUDED.updated_at",
+                map("id", itemId, "pl", b.purchaseLeadDays() == null ? 0 : b.purchaseLeadDays(), "ml", b.productionLeadDays() == null ? 0 : b.productionLeadDays(),
+                        "moq", b.minOrderQty(), "mult", b.orderMultiple()));
+        return itemPlanning(itemId);
+    }
+
     // ───────────────────────────── tindak lanjut ─────────────────────────────
 
-    /** POST /mrp/orders — SPK Draft per baris saran produksi (BOM default bila tidak disebut). */
+    /** POST /mrp/orders — SPK Draft per baris saran produksi (BOM default bila tidak disebut), dengan jadwal per baris. */
     @ErpTx
     public Map<String, Object> createOrders(List<MfgRequests.MrpLine> lines, String warehouseId, String plannedStart, String plannedEnd, String userId) {
         if (lines == null || lines.isEmpty()) {
@@ -323,8 +453,15 @@ public class ErpMrpService {
             if (l.quantity() == null || l.quantity().signum() <= 0) {
                 throw ErpException.business("Kuantitas SPK harus lebih dari 0.");
             }
-            Map<String, Object> o = orders.create(new MfgRequests.OrderInput(today, l.itemId(), l.bomId(), l.quantity(), warehouseId, plannedStart,
-                    plannedEnd, null, "Dari perencanaan MRP"), userId);
+            String start = MfgSql.has(l.plannedStart()) ? l.plannedStart() : plannedStart;
+            String end = MfgSql.has(l.plannedEnd()) ? l.plannedEnd() : plannedEnd;
+            LocalDate s = MfgSql.optionalDate(start, "Rencana mulai");
+            LocalDate e = MfgSql.optionalDate(end, "Rencana selesai");
+            if (s != null && e != null && e.isBefore(s)) {
+                throw ErpException.business("Rencana selesai tidak boleh sebelum rencana mulai.");
+            }
+            Map<String, Object> o = orders.create(new MfgRequests.OrderInput(today, l.itemId(), l.bomId(), l.quantity(), warehouseId, MfgSql.text(s),
+                    MfgSql.text(e), null, "Dari perencanaan MRP"), userId);
             created.add(map("id", o.get("id"), "orderNumber", o.get("orderNumber"), "itemName", o.get("itemName"),
                     "plannedQty", o.get("plannedQty"), "unit", o.get("unit")));
         }

@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.11.0': {
+    title: 'Time-phased MRP & Lead Times',
+    changes: [
+      "MRP now projects the balance day by day: dated demand (SO delivery dates, production order planned starts, parent planned start dates) and dated supply (production order planned finish, PO delivery dates, requisition needed-by dates, or document date + purchase lead time)",
+      'Planning parameters per item (settings icon on the MRP tab): purchase lead time, production lead time, minimum order and order multiple',
+      'Every shortage becomes a planned order with a needed date and a start/order date (needed date − lead time); suggestions that should already have been ordered or started are flagged late, and an item can have several planned orders',
+      "Material requirements from planned production fall on the parent's production start date, so lead times stack across BOM levels",
+      'Production orders from MRP are created per planned order with the suggested start & finish dates; requisitions from MRP use the earliest needed date',
+    ],
+  },
   '4.10.0': {
     title: 'QC Stock Hold',
     changes: [

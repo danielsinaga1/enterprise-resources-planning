@@ -262,12 +262,13 @@
     "includeSafety": "Keep minimum stock",
     "actionOnly": "Only items needing action",
     "recalculate": "Recalculate",
-    "hint": "Product demand is exploded through default BOMs into semi-finished goods and then raw materials. Production suggestions become draft production orders, purchase suggestions one draft requisition. The calculation has no time buckets; dates are set on the orders/requisitions.",
+    "hint": "Dated demand is exploded through default BOMs down to raw materials, then the projected balance is worked out per day. Shortages become planned orders: due = the shortage date, start/order = due − lead time; red = should already have been ordered/started.",
     "cards": {
       "produce": "Production suggestions",
       "buy": "Purchase suggestions",
       "buyValue": "Estimated purchase value",
-      "generatedAt": "Calculated"
+      "generatedAt": "Calculated",
+      "late": "Late suggestions"
     },
     "createOrders": "Create orders ({{count}})",
     "createRequisition": "Create requisition ({{count}})",
@@ -278,7 +279,8 @@
       "demand": "Demand",
       "supply": "Supply",
       "net": "Net",
-      "suggested": "Suggested qty"
+      "suggested": "Suggested qty",
+      "schedule": "Suggested schedule"
     },
     "level": "level {{level}}",
     "neededFor": "for: {{items}}",
@@ -300,7 +302,7 @@
     "qtyFor": "Quantity for {{item}}",
     "empty": "Nothing needs planning.",
     "ordersTitle": "Create orders from production suggestions",
-    "ordersDescription": "One draft production order per item with its default BOM. Review and release them from the order list.",
+    "ordersDescription": "One draft production order per planned order with the suggested start & finish dates (default BOM). If you change the quantity, one order with the earliest dates is created.",
     "requisitionTitle": "Create a requisition from purchase suggestions",
     "requisitionDescription": "One draft requisition with all selected items, priced from average costs.",
     "destination": "Destination warehouse",
@@ -309,6 +311,23 @@
     "confirmOrders": "Create orders",
     "confirmRequisition": "Create requisition",
     "ordersCreated": "{{count}} orders created: {{numbers}}.",
-    "requisitionCreated": "Requisition {{number}} created as a draft."
+    "requisitionCreated": "Requisition {{number}} created as a draft.",
+    "calculatedAt": "Calculated {{at}}",
+    "params": "lead time {{lead}} days",
+    "moq": "min {{qty}}",
+    "multiple": "multiple of {{qty}}",
+    "editParams": "Set planning parameters for {{item}}",
+    "late": "Late",
+    "startBy": "start {{date}}",
+    "orderBy": "order {{date}}",
+    "dueOn": "needed {{date}}",
+    "neededByHint": "Default: the earliest due date of the selected suggestions.",
+    "paramsTitle": "Planning parameters for {{item}}",
+    "paramsDescription": "Lead times decide when production must start or orders be placed; minimum order and multiple set the order size.",
+    "purchaseLead": "Purchase lead time (days)",
+    "productionLead": "Production lead time (days)",
+    "minOrderQty": "Minimum order ({{unit}})",
+    "orderMultiple": "Order multiple ({{unit}})",
+    "paramsSaved": "Planning parameters saved."
   }
 }

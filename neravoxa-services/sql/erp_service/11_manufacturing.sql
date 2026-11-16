@@ -170,3 +170,25 @@ BEGIN
     ALTER TABLE production_runs ADD CONSTRAINT production_runs_production_order_id_fkey FOREIGN KEY (production_order_id) REFERENCES production_orders(id) ON DELETE SET NULL ON UPDATE CASCADE;
   END IF;
 END $$;
+
+-- ------------------------------------------------------------
+-- Parameter perencanaan MRP per item: lead time beli & produksi (hari), pesanan minimum, dan kelipatan pesanan.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS item_planning (
+    item_id TEXT NOT NULL,
+    purchase_lead_days INTEGER NOT NULL DEFAULT 0,
+    production_lead_days INTEGER NOT NULL DEFAULT 0,
+    min_order_qty NUMERIC(15,3),
+    order_multiple NUMERIC(15,3),
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT item_planning_pkey PRIMARY KEY (item_id),
+    CONSTRAINT item_planning_lead_check CHECK (purchase_lead_days >= 0 AND production_lead_days >= 0),
+    CONSTRAINT item_planning_qty_check CHECK ((min_order_qty IS NULL OR min_order_qty >= 0) AND (order_multiple IS NULL OR order_multiple > 0))
+);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'item_planning_item_id_fkey') THEN
+    ALTER TABLE item_planning ADD CONSTRAINT item_planning_item_id_fkey FOREIGN KEY (item_id) REFERENCES inventory_items(id) ON DELETE CASCADE ON UPDATE CASCADE;
+  END IF;
+END $$;

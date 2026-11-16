@@ -262,12 +262,13 @@
     "includeSafety": "Jaga stok minimum",
     "actionOnly": "Hanya yang perlu tindakan",
     "recalculate": "Hitung ulang",
-    "hint": "Permintaan produk dipecah lewat BOM default ke bahan setengah jadi lalu bahan dasar. Saran produksi menjadi SPK Draft, saran beli menjadi satu SPP Draft. Perhitungan tanpa pembagian waktu; tanggal diatur di SPK/SPP.",
+    "hint": "Permintaan bertanggal dipecah lewat BOM default sampai bahan dasar, lalu dihitung saldo proyeksinya per hari. Kekurangan menjadi rencana pesanan: jatuh tempo = tanggal kekurangan, mulai/pesan = jatuh tempo − lead time; merah = seharusnya sudah dipesan/dimulai.",
     "cards": {
       "produce": "Saran produksi",
       "buy": "Saran beli",
       "buyValue": "Estimasi nilai beli",
-      "generatedAt": "Dihitung"
+      "generatedAt": "Dihitung",
+      "late": "Saran terlambat"
     },
     "createOrders": "Buat SPK ({{count}})",
     "createRequisition": "Buat SPP ({{count}})",
@@ -278,7 +279,8 @@
       "demand": "Permintaan",
       "supply": "Pasokan",
       "net": "Bersih",
-      "suggested": "Kuantitas saran"
+      "suggested": "Kuantitas saran",
+      "schedule": "Jadwal saran"
     },
     "level": "level {{level}}",
     "neededFor": "untuk: {{items}}",
@@ -300,7 +302,7 @@
     "qtyFor": "Kuantitas untuk {{item}}",
     "empty": "Tidak ada kebutuhan yang perlu direncanakan.",
     "ordersTitle": "Buat SPK dari saran produksi",
-    "ordersDescription": "Satu SPK Draft per item dengan BOM default-nya. Periksa lalu rilis dari daftar SPK.",
+    "ordersDescription": "SPK Draft per rencana pesanan dengan jadwal mulai & selesai dari saran (BOM default). Bila kuantitas diubah, dibuat satu SPK dengan jadwal paling awal.",
     "requisitionTitle": "Buat SPP dari saran beli",
     "requisitionDescription": "Satu SPP Draft berisi semua item terpilih dengan perkiraan harga dari harga rata-rata.",
     "destination": "Gudang tujuan",
@@ -309,6 +311,23 @@
     "confirmOrders": "Buat SPK",
     "confirmRequisition": "Buat SPP",
     "ordersCreated": "{{count}} SPK dibuat: {{numbers}}.",
-    "requisitionCreated": "SPP {{number}} dibuat sebagai draft."
+    "requisitionCreated": "SPP {{number}} dibuat sebagai draft.",
+    "calculatedAt": "Dihitung {{at}}",
+    "params": "lead time {{lead}} hari",
+    "moq": "min {{qty}}",
+    "multiple": "kelipatan {{qty}}",
+    "editParams": "Atur parameter perencanaan {{item}}",
+    "late": "Terlambat",
+    "startBy": "mulai {{date}}",
+    "orderBy": "pesan {{date}}",
+    "dueOn": "perlu {{date}}",
+    "neededByHint": "Bawaan: jatuh tempo paling awal dari saran terpilih.",
+    "paramsTitle": "Parameter perencanaan {{item}}",
+    "paramsDescription": "Lead time menentukan kapan harus mulai produksi atau memesan; pesanan minimum dan kelipatan mengatur ukuran pesanan.",
+    "purchaseLead": "Lead time beli (hari)",
+    "productionLead": "Lead time produksi (hari)",
+    "minOrderQty": "Pesanan minimum ({{unit}})",
+    "orderMultiple": "Kelipatan pesanan ({{unit}})",
+    "paramsSaved": "Parameter perencanaan disimpan."
   }
 }

@@ -169,6 +169,17 @@ public class ErpManufacturingController {
         return mrp.run(includeSales, includeSafety);
     }
 
+    @GetMapping("/mrp/items/{itemId}")
+    @Operation(summary = "Parameter perencanaan item: lead time beli/produksi, pesanan minimum, kelipatan")
+    public Map<String, Object> mrpItem(@PathVariable String itemId) {
+        return mrp.itemPlanning(itemId);
+    }
+
+    @PutMapping("/mrp/items/{itemId}")
+    public Map<String, Object> updateMrpItem(@PathVariable String itemId, @RequestBody(required = false) JsonNode body) {
+        return mrp.updateItemPlanning(itemId, MfgRequests.PlanningInput.parse(body));
+    }
+
     @PostMapping("/mrp/orders")
     public ResponseEntity<Map<String, Object>> mrpOrders(@RequestBody(required = false) JsonNode body) {
         MfgRequests.MrpInput in = MfgRequests.MrpInput.parse(body);
