@@ -3,12 +3,14 @@
     "title": "Production orders & BOM",
     "description": {
       "orders": "Production orders: production plans from a BOM, material requirements & availability, carried out through production runs.",
-      "boms": "Product recipes (BOM) per version: materials with scrap allowance, by-products, process route and estimated material cost."
+      "boms": "Product recipes (BOM) per version: materials with scrap allowance, by-products, process route and estimated material cost.",
+      "mrp": "Multi-level material requirements from sales orders, production orders and minimum stock, less stock and open production orders, POs and requisitions: production suggestions for BOM items and purchase suggestions for other materials."
     },
     "tabsLabel": "Production order sections",
     "tabs": {
       "orders": "Production orders",
-      "boms": "BOM"
+      "boms": "BOM",
+      "mrp": "Planning (MRP)"
     }
   },
   "common": {
@@ -115,7 +117,15 @@
     "defaultSet": "Default BOM updated.",
     "delete": "Delete",
     "deleted": "BOM deleted.",
-    "deleteConfirm": "Delete BOM {{number}}?"
+    "deleteConfirm": "Delete BOM {{number}}?",
+    "tree": {
+      "open": "Show multi-level structure",
+      "title": "Multi-level structure",
+      "quantity": "For output ({{unit}})",
+      "materials": "Raw materials",
+      "onHand": "stock {{qty}}",
+      "cost": "Raw material cost {{total}} · per {{unit}} {{each}}"
+    }
   },
   "order": {
     "create": "New production order",
@@ -226,7 +236,7 @@
     "runQtyHint": "Remaining plan {{remaining}} {{unit}}, in drafts {{drafts}} {{unit}}.",
     "createRunConfirm": "Create draft",
     "requisitionCreated": "Requisition {{number}} created as a draft.",
-    "requisitionDescription": "A draft purchase requisition for {{number}}'s materials that are short in the production warehouse. Review and submit it from Purchase requisitions.",
+    "requisitionDescription": "A draft requisition for {{number}}'s purchased materials that are short in the production warehouse. Semi-finished materials get component orders instead. Review and submit it from Purchase requisitions.",
     "includeOtherOrders": "Include other open orders' requirements in the same warehouse",
     "noShortage": "No materials are short.",
     "createRequisitionConfirm": "Create requisition",
@@ -240,6 +250,65 @@
     "empty": {
       "title": "No production orders yet",
       "description": "Create orders from product BOMs to plan and track production."
-    }
+    },
+    "manufactured": "made in-house",
+    "createSubOrders": "Create component orders",
+    "subOrdersDescription": "Draft production orders for {{number}}'s semi-finished materials (with a BOM) that are short in the production warehouse, due before this order starts.",
+    "subOrdersCreated": "{{count}} component orders created: {{numbers}}.",
+    "createSubOrdersConfirm": "Create orders"
+  },
+  "mrp": {
+    "includeSales": "Include open sales orders",
+    "includeSafety": "Keep minimum stock",
+    "actionOnly": "Only items needing action",
+    "recalculate": "Recalculate",
+    "hint": "Product demand is exploded through default BOMs into semi-finished goods and then raw materials. Production suggestions become draft production orders, purchase suggestions one draft requisition. The calculation has no time buckets; dates are set on the orders/requisitions.",
+    "cards": {
+      "produce": "Production suggestions",
+      "buy": "Purchase suggestions",
+      "buyValue": "Estimated purchase value",
+      "generatedAt": "Calculated"
+    },
+    "createOrders": "Create orders ({{count}})",
+    "createRequisition": "Create requisition ({{count}})",
+    "cols": {
+      "select": "Select",
+      "item": "Item",
+      "action": "Suggestion",
+      "demand": "Demand",
+      "supply": "Supply",
+      "net": "Net",
+      "suggested": "Suggested qty"
+    },
+    "level": "level {{level}}",
+    "neededFor": "for: {{items}}",
+    "actions": {
+      "Produce": "Produce",
+      "Buy": "Buy",
+      "None": "Covered"
+    },
+    "parts": {
+      "sales": "SO",
+      "orders": "orders",
+      "dependent": "dependent",
+      "safety": "min stock",
+      "onHand": "stock",
+      "production": "orders",
+      "po": "PO",
+      "pr": "PR"
+    },
+    "qtyFor": "Quantity for {{item}}",
+    "empty": "Nothing needs planning.",
+    "ordersTitle": "Create orders from production suggestions",
+    "ordersDescription": "One draft production order per item with its default BOM. Review and release them from the order list.",
+    "requisitionTitle": "Create a requisition from purchase suggestions",
+    "requisitionDescription": "One draft requisition with all selected items, priced from average costs.",
+    "destination": "Destination warehouse",
+    "noDestination": "No destination warehouse",
+    "neededBy": "Needed by",
+    "confirmOrders": "Create orders",
+    "confirmRequisition": "Create requisition",
+    "ordersCreated": "{{count}} orders created: {{numbers}}.",
+    "requisitionCreated": "Requisition {{number}} created as a draft."
   }
 }

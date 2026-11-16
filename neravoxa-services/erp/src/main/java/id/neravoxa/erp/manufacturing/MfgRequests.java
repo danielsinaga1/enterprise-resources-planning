@@ -148,6 +148,41 @@ public final class MfgRequests {
         }
     }
 
+    // ───────────────────────────── MRP ─────────────────────────────
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record MrpLine(String itemId, BigDecimal quantity, String bomId) {
+    }
+
+    /** POST /mrp/orders & /mrp/requisition — saran MRP terpilih yang ditindaklanjuti. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record MrpInput(List<MrpLine> lines, String warehouseId, String plannedStart, String plannedEnd, String neededBy) {
+        public static MrpInput parse(JsonNode raw) {
+            MrpInput b = bind(raw, MrpInput.class);
+            if (b.lines() == null || b.lines().isEmpty()) {
+                throw ErpException.business("Pilih minimal satu saran.");
+            }
+            if (b.lines().size() > 200) {
+                throw ErpException.business("Maksimal 200 baris sekaligus.");
+            }
+            int n = 1;
+            for (MrpLine l : b.lines()) {
+                if (l == null || !MfgSql.has(l.itemId())) {
+                    throw ErpException.business("Baris " + n + ": item wajib dipilih.");
+                }
+                positive(l.quantity(), "Baris " + n + ": kuantitas");
+                n++;
+            }
+            var start = MfgSql.optionalDate(b.plannedStart(), "Rencana mulai");
+            var end = MfgSql.optionalDate(b.plannedEnd(), "Rencana selesai");
+            if (start != null && end != null && end.isBefore(start)) {
+                throw ErpException.business("Rencana selesai tidak boleh sebelum rencana mulai.");
+            }
+            MfgSql.optionalDate(b.neededBy(), "Tanggal dibutuhkan");
+            return b;
+        }
+    }
+
     /** POST /production-orders/:id/requisition — SPP dari kekurangan bahan. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record ShortageInput(Boolean includeOtherOrders) {

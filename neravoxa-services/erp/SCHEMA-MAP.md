@@ -2691,3 +2691,9 @@ yang tidak dibatalkan (bahan `Input`, hasil utama `Output` non-produk-samping un
 `ErpProductionOrderLink` (JDBC) dipanggil modul produksi: validasi saat posting/edit (SPK Released/InProgress, hasil utama
 = produk SPK, bukan run maklon) dan sinkron status Released ↔ InProgress setelah posting/edit/batal. Draft data produksi
 dari SPK memakai payload `production_run_drafts.payload.productionOrderId`.
+
+MRP (`ErpMrpService`, `GET /mrp`) tidak punya tabel: dihitung saat diminta dari `inventory_items` (stok, stok minimum),
+BOM default aktif, sisa `sales_order_items` (SO Submitted/PartiallyDelivered), sisa kebutuhan & hasil
+`production_order_lines`/`production_orders` terbuka, sisa `purchase_order_items` (PO Draft/Submitted belum ditutup), dan
+sisa `purchase_requisition_items` yang belum dipesan (`pr_po_links`). Urutan low-level dari graf BOM default (Kahn);
+item dalam siklus BOM dilaporkan dan tidak direncanakan. BOM aktif yang membentuk siklus ditolak saat disimpan.

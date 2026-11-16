@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ClipboardPen, Factory, Pencil, Play, RotateCcw, Send, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle2, ClipboardPen, Factory, Layers, Pencil, Play, RotateCcw, Send, Trash2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -39,6 +39,7 @@ export default function OrderDetail({ id, canEdit, canRequisition, onClose }: {
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [runOpen, setRunOpen] = useState(false);
   const [prOpen, setPrOpen] = useState(false);
+  const [subOpen, setSubOpen] = useState(false);
 
   const applied = (d: Detail, message: string) => {
     toast.success(message);
@@ -149,6 +150,7 @@ export default function OrderDetail({ id, canEdit, canRequisition, onClose }: {
                         <tr key={l.id} className="border-t border-border align-top">
                           <td className="px-2 py-1.5">
                             {l.itemName}
+                            {l.manufactured && <span className="ml-1.5 rounded-sm bg-muted px-1 text-xs text-muted-foreground">{t('order.manufactured')}</span>}
                             <span className="block text-xs text-muted-foreground">{l.itemCode}{num(l.scrapPct) ? ` · ${t('order.scrapIncl', { pct: qty(l.scrapPct) })}` : ''}</span>
                           </td>
                           <td className={td}>{qty(l.requiredQty)} {l.unit}</td>
@@ -239,8 +241,11 @@ export default function OrderDetail({ id, canEdit, canRequisition, onClose }: {
               {open && <Button variant="outline" onClick={() => setEditing(true)}><Pencil aria-hidden />{t('order.edit')}</Button>}
               {status === 'Draft' && <Button onClick={() => setConfirm('release')}><Send aria-hidden />{t('order.release')}</Button>}
               {workable && <Button onClick={() => setRunOpen(true)}><Play aria-hidden />{t('order.createRun')}</Button>}
-              {open && canRequisition && o.summary.shortageLines + inputs.filter((l) => num(l.shortageAll) > 0).length > 0 && (
+              {open && canRequisition && inputs.some((l) => !l.manufactured && num(l.shortageAll) > 0) && (
                 <Button variant="outline" onClick={() => setPrOpen(true)}><ClipboardPen aria-hidden />{t('order.createRequisition')}</Button>
+              )}
+              {open && inputs.some((l) => l.manufactured && num(l.shortageAll) > 0) && (
+                <Button variant="outline" onClick={() => setSubOpen(true)}><Layers aria-hidden />{t('order.createSubOrders')}</Button>
               )}
               {status === 'InProgress' && <Button variant="outline" onClick={() => setConfirm('complete')}><CheckCircle2 aria-hidden />{t('order.complete')}</Button>}
               {status === 'Completed' && <Button variant="outline" onClick={() => setConfirm('reopen')}><RotateCcw aria-hidden />{t('order.reopen')}</Button>}
@@ -271,10 +276,14 @@ export default function OrderDetail({ id, canEdit, canRequisition, onClose }: {
           setRunOpen(false);
           navigate(`/inventory?tab=production&view=draft&draft=${draftId}`);
         }} />}
-        {o && prOpen && <RequisitionDialog order={o} onClose={() => setPrOpen(false)} onCreated={(prId) => {
+        {o && prOpen && <ShortageDialog order={o} kind="requisition" onClose={() => setPrOpen(false)} onCreated={(prId) => {
           setPrOpen(false);
           queryClient.invalidateQueries({ queryKey: key });
-          navigate(`/purchase-requisitions?pr=${prId}`);
+          if (prId) navigate(`/purchase-requisitions?pr=${prId}`);
+        }} />}
+        {o && subOpen && <ShortageDialog order={o} kind="sub-orders" onClose={() => setSubOpen(false)} onCreated={() => {
+          setSubOpen(false);
+          queryClient.invalidateQueries({ queryKey: ['manufacturing'] });
         }} />}
         {o && editing && <OrderModal order={o} onClose={() => setEditing(false)} onSaved={(d) => { setEditing(false); queryClient.setQueryData(key, d); }} />}
       </DialogContent>
@@ -359,17 +368,32 @@ function RunDialog({ order, onClose, onCreated }: { order: Detail; onClose: () =
   );
 }
 
-/** SPP (Draft) dari kekurangan bahan; opsional ikut menghitung sisa kebutuhan SPK terbuka lain. */
-function RequisitionDialog({ order, onClose, onCreated }: { order: Detail; onClose: () => void; onCreated: (prId: string) => void }) {
+/**
+ * Tindak lanjut kekurangan bahan: SPP (Draft) untuk bahan beli, atau SPK Draft komponen untuk bahan setengah jadi
+ * (ber-BOM). Opsional ikut menghitung sisa kebutuhan SPK terbuka lain di gudang yang sama.
+ */
+function ShortageDialog({ order, kind, onClose, onCreated }: {
+  order: Detail;
+  kind: 'requisition' | 'sub-orders';
+  onClose: () => void;
+  onCreated: (id: string | null) => void;
+}) {
   const { t } = useTranslation('manufacturing');
   const [all, setAll] = useState(false);
   const [error, setError] = useState('');
-  const lines = order.lines.filter((l) => l.lineType === 'Input' && num(all ? l.shortageAll : l.shortage) > 0);
+  const sub = kind === 'sub-orders';
+  const lines = order.lines.filter((l) => l.lineType === 'Input' && l.manufactured === sub && num(all ? l.shortageAll : l.shortage) > 0);
   const create = useMutation({
-    mutationFn: async () => (await api.post<{ id: string; prNumber: string }>(`${SPK_BASE}/${order.id}/requisition`, { includeOtherOrders: all })).data,
-    onSuccess: (pr) => {
-      toast.success(t('order.requisitionCreated', { number: pr.prNumber }));
-      onCreated(pr.id);
+    mutationFn: async () => (await api.post<{ id?: string; prNumber?: string; orders?: Array<{ orderNumber: string }> }>(
+      `${SPK_BASE}/${order.id}/${kind}`, { includeOtherOrders: all })).data,
+    onSuccess: (d) => {
+      if (sub) {
+        toast.success(t('order.subOrdersCreated', { count: d.orders?.length ?? 0, numbers: (d.orders ?? []).map((o) => o.orderNumber).join(', ') }));
+        onCreated(null);
+      } else {
+        toast.success(t('order.requisitionCreated', { number: d.prNumber }));
+        onCreated(d.id ?? null);
+      }
     },
     onError: (err) => setError(errorMessage(err, t('common.failed'))),
   });
@@ -377,8 +401,8 @@ function RequisitionDialog({ order, onClose, onCreated }: { order: Detail; onClo
     <Dialog open onOpenChange={(v) => !v && !create.isPending && onClose()}>
       <DialogContent size="md" className={dialogShellClass}>
         <OverlayHeader>
-          <DialogTitle>{t('order.createRequisition')}</DialogTitle>
-          <DialogDescription>{t('order.requisitionDescription', { number: order.orderNumber })}</DialogDescription>
+          <DialogTitle>{t(sub ? 'order.createSubOrders' : 'order.createRequisition')}</DialogTitle>
+          <DialogDescription>{t(sub ? 'order.subOrdersDescription' : 'order.requisitionDescription', { number: order.orderNumber })}</DialogDescription>
         </OverlayHeader>
         <OverlayBody className="gap-3">
           <label className="flex items-center gap-3">
@@ -399,7 +423,9 @@ function RequisitionDialog({ order, onClose, onCreated }: { order: Detail; onClo
         </OverlayBody>
         <OverlayFooter>
           <Button variant="outline" onClick={onClose} disabled={create.isPending}>{t('common.cancel')}</Button>
-          <Button onClick={() => create.mutate()} disabled={lines.length === 0 || create.isPending}>{t('order.createRequisitionConfirm')}</Button>
+          <Button onClick={() => create.mutate()} disabled={lines.length === 0 || create.isPending}>
+            {t(sub ? 'order.createSubOrdersConfirm' : 'order.createRequisitionConfirm')}
+          </Button>
         </OverlayFooter>
       </DialogContent>
     </Dialog>

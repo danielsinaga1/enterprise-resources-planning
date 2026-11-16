@@ -1,5 +1,5 @@
 /**
- * Perintah Produksi & BOM (/production-orders); tab di ?tab= (orders | boms), ?spk=<id> membuka detail SPK.
+ * Perintah Produksi & BOM (/production-orders); tab di ?tab= (orders | mrp | boms), ?spk=<id> membuka detail SPK.
  * SPK dikerjakan lewat draft data produksi (Stok & Produksi → Produksi → Draft), hak akses modul Produksi.
  */
 import { useSearchParams } from 'react-router-dom';
@@ -9,8 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared';
 import OrdersTab from '@/components/manufacturing/OrdersTab';
 import BomsTab from '@/components/manufacturing/BomsTab';
+import MrpTab from '@/components/manufacturing/MrpTab';
 
-const TABS = ['orders', 'boms'] as const;
+const TABS = ['orders', 'mrp', 'boms'] as const;
 type Tab = (typeof TABS)[number];
 
 export default function ProductionOrders() {
@@ -40,6 +41,9 @@ export default function ProductionOrders() {
       </PageHeader>
       <TabsContent value="orders" className="mt-0">
         {tab === 'orders' && <OrdersTab canEdit={canEdit} canRequisition={canRequisition} openId={spkId} onOpen={(id) => update({ spk: id })} />}
+      </TabsContent>
+      <TabsContent value="mrp" className="mt-0">
+        {tab === 'mrp' && <MrpTab canEdit={canEdit} canRequisition={canRequisition} />}
       </TabsContent>
       <TabsContent value="boms" className="mt-0">
         {tab === 'boms' && <BomsTab canEdit={canEdit} />}

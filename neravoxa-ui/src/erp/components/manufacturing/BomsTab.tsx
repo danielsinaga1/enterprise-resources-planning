@@ -3,12 +3,14 @@ import { useMemo, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useTranslation } from 'react-i18next';
-import { Copy, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { Copy, ListTree, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '@/lib/api';
+import { cn } from '@/lib/utils';
 import { useListState } from '@/hooks/useListState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NumberInput } from '@/components/ui/number-input';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ConfirmDialog, DataTable, DocumentLink, Field, FilterBar, StatusBadge, listTableProps, type Paginated } from '@/components/shared';
@@ -121,6 +123,7 @@ function BomDetailDialog({ id, canEdit, onClose, onEdit, onOpen }: {
   const [version, setVersion] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [treeOpen, setTreeOpen] = useState(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['manufacturing'] });
   const copy = useMutation({
     mutationFn: async () => (await api.post<BomDetail>(`${BOM_BASE}/${id}/copy`, { version })).data,
@@ -215,6 +218,9 @@ function BomDetailDialog({ id, canEdit, onClose, onEdit, onOpen }: {
               </dl>
               <p className="text-xs text-muted-foreground">{t('bom.costHint')}</p>
               {b.notes && <p className="text-sm"><span className="text-muted-foreground">{t('common.notes')}:</span> {b.notes}</p>}
+              {treeOpen ? <ExplodeView bomId={b.id} defaultQty={num(b.outputQty)} unit={b.unit} /> : (
+                <Button variant="outline" size="sm" className="self-start" onClick={() => setTreeOpen(true)}><ListTree aria-hidden />{t('bom.tree.open')}</Button>
+              )}
               {copyOpen && (
                 <div className="flex flex-wrap items-end gap-2 rounded-md border border-border p-3">
                   <Field label={t('bom.newVersion')} className="w-48"><Input value={version} onChange={(e) => setVersion(e.target.value)} autoFocus /></Field>
@@ -245,5 +251,65 @@ function BomDetailDialog({ id, canEdit, onClose, onEdit, onOpen }: {
           confirmLabel={t('bom.delete')} loading={remove.isPending} onConfirm={() => { remove.mutate(); }} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+interface ExplodeResult {
+  bomLabel: string;
+  unit: string;
+  quantity: string | number;
+  rows: Array<{ level: number; itemId: string; itemCode: string | null; itemName: string; unit: string | null; quantity: string | number;
+    onHand: string | number | null; manufactured: boolean; bomLabel: string | null }>;
+  materials: Array<{ itemId: string; itemCode: string | null; itemName: string; unit: string | null; quantity: string | number;
+    onHand: string | number | null; value: string | number }>;
+  materialCost: string | number;
+  unitCost: string | number;
+  warnings: string[];
+}
+
+/** Struktur BOM bertingkat untuk kuantitas hasil tertentu: pohon komponen dan rekap bahan dasar beserta biayanya. */
+function ExplodeView({ bomId, defaultQty, unit }: { bomId: string; defaultQty: number; unit: string }) {
+  const { t } = useTranslation('manufacturing');
+  const [q, setQ] = useState(String(defaultQty));
+  const quantity = Number(q) > 0 ? Number(q) : defaultQty;
+  const { data, isFetching } = useQuery({
+    queryKey: ['manufacturing', 'bom-explode', bomId, quantity],
+    queryFn: async () => (await api.get<ExplodeResult>(`${BOM_BASE}/${bomId}/explode`, { params: { qty: quantity } })).data,
+  });
+  return (
+    <section className="space-y-2 rounded-md border border-border p-3">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h3 className="text-sm font-medium">{t('bom.tree.title')}</h3>
+        <Field label={t('bom.tree.quantity', { unit })} className="w-44">
+          <NumberInput min={0} step="any" value={q} onChange={(e) => setQ(e.target.value)} />
+        </Field>
+      </div>
+      {data?.warnings.map((w) => <p key={w} className="text-xs text-warning-text">{w}</p>)}
+      <ul className={cn('space-y-0.5 text-sm', isFetching && 'opacity-60')}>
+        {(data?.rows ?? []).map((r, i) => (
+          <li key={`${r.itemId}-${i}`} className="flex justify-between gap-2" style={{ paddingLeft: `${(r.level - 1) * 16}px` }}>
+            <span className="min-w-0 truncate">
+              {r.level > 1 ? '└ ' : ''}{r.itemName}
+              {r.manufactured && <span className="ml-1 text-xs text-muted-foreground">({r.bomLabel})</span>}
+            </span>
+            <span className="num shrink-0">{qty(r.quantity)} {r.unit ?? ''}</span>
+          </li>
+        ))}
+      </ul>
+      {data && (
+        <>
+          <p className="pt-1 text-xs font-medium text-muted-foreground">{t('bom.tree.materials')}</p>
+          <ul className="space-y-0.5 text-sm">
+            {data.materials.map((m) => (
+              <li key={m.itemId} className="flex justify-between gap-2">
+                <span className="min-w-0 truncate">{m.itemName} <span className="text-xs text-muted-foreground">{t('bom.tree.onHand', { qty: qty(m.onHand) })}</span></span>
+                <span className="num shrink-0">{qty(m.quantity)} {m.unit ?? ''} · {money(m.value)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm">{t('bom.tree.cost', { total: money(data.materialCost), unit, each: money(data.unitCost) })}</p>
+        </>
+      )}
+    </section>
   );
 }

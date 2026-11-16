@@ -122,6 +122,8 @@ export interface OrderLine {
   shortage?: Num;
   shortageAll?: Num;
   standardCost?: Num;
+  /** Bahan setengah jadi: punya BOM default aktif (kekurangannya dibuat SPK komponen, bukan SPP). */
+  manufactured: boolean;
 }
 
 export interface OrderDetail extends OrderRow {

@@ -3,12 +3,14 @@
     "title": "Perintah Produksi & BOM",
     "description": {
       "orders": "Surat Perintah Kerja (SPK): rencana produksi dari BOM, kebutuhan & ketersediaan bahan, lalu dikerjakan lewat data produksi.",
-      "boms": "Resep produk (BOM) per versi: bahan dengan toleransi susut, produk samping, urutan proses, dan estimasi biaya bahan."
+      "boms": "Resep produk (BOM) per versi: bahan dengan toleransi susut, produk samping, urutan proses, dan estimasi biaya bahan.",
+      "mrp": "Kebutuhan bahan bertingkat dari SO, SPK, dan stok minimum dikurangi stok, SPK, PO, dan SPP terbuka: saran produksi untuk item ber-BOM dan saran beli untuk bahan lainnya."
     },
     "tabsLabel": "Bagian perintah produksi",
     "tabs": {
       "orders": "Perintah Produksi",
-      "boms": "BOM"
+      "boms": "BOM",
+      "mrp": "Perencanaan (MRP)"
     }
   },
   "common": {
@@ -115,7 +117,15 @@
     "defaultSet": "BOM default diperbarui.",
     "delete": "Hapus",
     "deleted": "BOM dihapus.",
-    "deleteConfirm": "Hapus BOM {{number}}?"
+    "deleteConfirm": "Hapus BOM {{number}}?",
+    "tree": {
+      "open": "Lihat struktur bertingkat",
+      "title": "Struktur bertingkat",
+      "quantity": "Untuk hasil ({{unit}})",
+      "materials": "Bahan dasar",
+      "onHand": "stok {{qty}}",
+      "cost": "Biaya bahan dasar {{total}} · per {{unit}} {{each}}"
+    }
   },
   "order": {
     "create": "SPK baru",
@@ -226,7 +236,7 @@
     "runQtyHint": "Sisa rencana {{remaining}} {{unit}}, dalam draft {{drafts}} {{unit}}.",
     "createRunConfirm": "Buat draft",
     "requisitionCreated": "SPP {{number}} dibuat sebagai draft.",
-    "requisitionDescription": "SPP draft untuk bahan {{number}} yang kurang di gudang produksi. Periksa lalu ajukan dari menu Permintaan Pembelian.",
+    "requisitionDescription": "SPP draft untuk bahan beli {{number}} yang kurang di gudang produksi. Bahan setengah jadi dibuatkan SPK komponen. Periksa lalu ajukan dari menu Permintaan Pembelian.",
     "includeOtherOrders": "Ikut hitung kebutuhan SPK terbuka lain di gudang yang sama",
     "noShortage": "Tidak ada bahan yang kurang.",
     "createRequisitionConfirm": "Buat SPP",
@@ -240,6 +250,65 @@
     "empty": {
       "title": "Belum ada perintah produksi",
       "description": "Buat SPK dari BOM produk untuk merencanakan dan memantau produksi."
-    }
+    },
+    "manufactured": "dibuat sendiri",
+    "createSubOrders": "Buat SPK komponen",
+    "subOrdersDescription": "SPK Draft untuk bahan setengah jadi {{number}} (punya BOM) yang kurang di gudang produksi, ditargetkan selesai sebelum SPK ini mulai.",
+    "subOrdersCreated": "{{count}} SPK komponen dibuat: {{numbers}}.",
+    "createSubOrdersConfirm": "Buat SPK"
+  },
+  "mrp": {
+    "includeSales": "Hitung sisa SO terbuka",
+    "includeSafety": "Jaga stok minimum",
+    "actionOnly": "Hanya yang perlu tindakan",
+    "recalculate": "Hitung ulang",
+    "hint": "Permintaan produk dipecah lewat BOM default ke bahan setengah jadi lalu bahan dasar. Saran produksi menjadi SPK Draft, saran beli menjadi satu SPP Draft. Perhitungan tanpa pembagian waktu; tanggal diatur di SPK/SPP.",
+    "cards": {
+      "produce": "Saran produksi",
+      "buy": "Saran beli",
+      "buyValue": "Estimasi nilai beli",
+      "generatedAt": "Dihitung"
+    },
+    "createOrders": "Buat SPK ({{count}})",
+    "createRequisition": "Buat SPP ({{count}})",
+    "cols": {
+      "select": "Pilih",
+      "item": "Item",
+      "action": "Saran",
+      "demand": "Permintaan",
+      "supply": "Pasokan",
+      "net": "Bersih",
+      "suggested": "Kuantitas saran"
+    },
+    "level": "level {{level}}",
+    "neededFor": "untuk: {{items}}",
+    "actions": {
+      "Produce": "Produksi",
+      "Buy": "Beli",
+      "None": "Cukup"
+    },
+    "parts": {
+      "sales": "SO",
+      "orders": "SPK",
+      "dependent": "turunan",
+      "safety": "stok min",
+      "onHand": "stok",
+      "production": "SPK",
+      "po": "PO",
+      "pr": "SPP"
+    },
+    "qtyFor": "Kuantitas untuk {{item}}",
+    "empty": "Tidak ada kebutuhan yang perlu direncanakan.",
+    "ordersTitle": "Buat SPK dari saran produksi",
+    "ordersDescription": "Satu SPK Draft per item dengan BOM default-nya. Periksa lalu rilis dari daftar SPK.",
+    "requisitionTitle": "Buat SPP dari saran beli",
+    "requisitionDescription": "Satu SPP Draft berisi semua item terpilih dengan perkiraan harga dari harga rata-rata.",
+    "destination": "Gudang tujuan",
+    "noDestination": "Tanpa gudang tujuan",
+    "neededBy": "Dibutuhkan tanggal",
+    "confirmOrders": "Buat SPK",
+    "confirmRequisition": "Buat SPP",
+    "ordersCreated": "{{count}} SPK dibuat: {{numbers}}.",
+    "requisitionCreated": "SPP {{number}} dibuat sebagai draft."
   }
 }

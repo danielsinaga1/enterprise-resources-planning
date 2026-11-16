@@ -8,6 +8,17 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.8.0': {
+    title: 'MRP & Multi-level BOMs',
+    changes: [
+      'New Planning (MRP) tab in Production orders & BOM: multi-level material requirements from open sales orders (optional), open production orders and minimum stock (optional), less stock and open production orders, POs and requisitions',
+      'Product demand is exploded through default BOMs into semi-finished goods and then raw materials (levels worked out automatically); BOM items get production suggestions and other materials purchase suggestions, with where the demand comes from and an estimated purchase value',
+      'Selected suggestions become draft production orders (one per item, with its default BOM) or one draft requisition; suggested quantities can be changed first',
+      'Multi-level BOM structure in the BOM detail: the component tree for a given output quantity, raw material totals with stock, and raw material cost per unit',
+      "Production order details flag materials made in-house: their shortages get component orders (due before the parent order starts), while shortage requisitions only include purchased materials",
+      'Circular BOMs (a component whose BOM uses the product again) are rejected when saved; MRP and the BOM structure stay safe and report any existing circular data',
+    ],
+  },
   '4.7.0': {
     title: 'BOM & Production Orders',
     changes: [

@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.7.0';
+export const APP_VERSION = '4.8.0';
 export const APP_BUILD_DATE = '2026-11-16';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,19 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.8.0',
+    date: '2026-11-16',
+    title: 'MRP & BOM Bertingkat',
+    changes: [
+      'Tab baru Perencanaan (MRP) di Perintah Produksi & BOM: kebutuhan bahan bertingkat dari sisa SO (opsional), kebutuhan SPK terbuka, dan stok minimum (opsional), dikurangi stok, SPK, PO, dan SPP terbuka',
+      'Permintaan produk dipecah lewat BOM default ke bahan setengah jadi lalu bahan dasar (urutan level otomatis); item ber-BOM mendapat saran produksi, bahan lainnya saran beli, lengkap dengan asal kebutuhan dan estimasi nilai beli',
+      'Saran terpilih langsung menjadi SPK Draft (per item, dengan BOM default) atau satu SPP Draft; kuantitas saran bisa diubah sebelum dibuat',
+      'Struktur BOM bertingkat di detail BOM: pohon komponen untuk kuantitas hasil tertentu, rekap bahan dasar dengan stok, dan biaya bahan dasar per satuan',
+      'Detail SPK menandai bahan yang dibuat sendiri: kekurangannya dibuatkan SPK komponen (selesai sebelum SPK induk mulai), sedangkan SPP kekurangan hanya berisi bahan beli',
+      'BOM melingkar (komponen yang lewat BOM-nya memakai produk itu lagi) ditolak saat disimpan; MRP dan struktur BOM tetap aman dan melaporkannya bila ada data lama yang melingkar',
+    ],
+  },
   {
     version: '4.7.0',
     date: '2026-11-16',

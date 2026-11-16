@@ -127,3 +127,19 @@
 - Realisasi: progres hasil vs rencana, pemakaian bahan vs standar (kebutuhan BOM untuk hasil terposting; merah bila
   boros > 2%), produk samping, biaya bahan aktual vs standar, dan HPP rata-rata per satuan.
 - Asisten AI mengingatkan SPK yang melewati rencana selesai dan SPK dirilis yang bahannya kurang.
+
+## Perencanaan Kebutuhan Bahan (MRP) & BOM bertingkat
+- Menu: Persediaan & Produksi → Perintah Produksi & BOM → tab Perencanaan (MRP).
+- Permintaan: kebutuhan bahan SPK terbuka (Draft/Dirilis/Berjalan), sisa SO terbuka (sakelar "Hitung sisa SO
+  terbuka"), dan stok minimum item (sakelar "Jaga stok minimum"). Pasokan: stok sendiri di semua gudang, sisa hasil SPK
+  terbuka, sisa PO terbuka, dan sisa SPP yang belum dipesan.
+- Bahan setengah jadi (item yang punya BOM default aktif) dipecah lagi lewat BOM-nya sampai bahan dasar (level 1, 2,
+  …). Item ber-BOM yang kurang mendapat saran Produksi; bahan lain mendapat saran Beli. Kolom "untuk:" menunjukkan
+  produk induk yang membutuhkannya.
+- Centang saran lalu "Buat SPK" (SPK Draft per item dengan BOM default, gudang & jadwal dipilih) atau "Buat SPP" (satu
+  SPP Draft). Kuantitas saran bisa diubah sebelum dibuat. MRP tidak membagi waktu; tanggal diatur di SPK/SPP.
+- Detail BOM → "Lihat struktur bertingkat": pohon komponen untuk kuantitas hasil tertentu, rekap bahan dasar dengan
+  stoknya, dan biaya bahan dasar per satuan.
+- Di detail SPK, bahan bertanda "dibuat sendiri" yang kurang dibuatkan "SPK komponen" (selesai sebelum SPK induk
+  mulai); "Buat SPP kekurangan" hanya berisi bahan beli.
+- BOM melingkar (komponen yang lewat BOM-nya memakai produk itu lagi) ditolak saat disimpan.

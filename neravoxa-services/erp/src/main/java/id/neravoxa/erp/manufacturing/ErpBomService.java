@@ -193,6 +193,36 @@ public class ErpBomService {
         }
     }
 
+    /**
+     * BOM tidak boleh melingkar: tidak ada bahan yang — lewat BOM default aktif komponennya, berapa pun tingkatnya —
+     * memakai produk ini lagi.
+     */
+    private void assertNoCycle(String productId, List<String> componentIds) {
+        Map<String, List<String>> children = new java.util.HashMap<>();
+        for (Map<String, Object> r : jdbc.queryForList("SELECT b.item_id, l.item_id AS child FROM bom_lines l JOIN boms b ON b.id = l.bom_id "
+                + "WHERE b.is_default = TRUE AND b.is_active = TRUE AND l.line_type = 'Input' AND b.item_id <> :p", map("p", productId))) {
+            children.computeIfAbsent((String) r.get("item_id"), k -> new ArrayList<>()).add((String) r.get("child"));
+        }
+        for (String start : componentIds) {
+            java.util.Deque<String> stack = new java.util.ArrayDeque<>(List.of(start));
+            Set<String> seen = new LinkedHashSet<>();
+            while (!stack.isEmpty()) {
+                String id = stack.pop();
+                if (id.equals(productId)) {
+                    String name = jdbc.queryForObject("SELECT name FROM inventory_items WHERE id = :id", map("id", start), String.class);
+                    throw ErpException.business("BOM melingkar: " + name + " (lewat BOM-nya) memakai produk ini lagi. Periksa BOM komponennya.");
+                }
+                if (seen.add(id)) {
+                    stack.addAll(children.getOrDefault(id, List.of()));
+                }
+            }
+        }
+    }
+
+    private static List<String> inputIds(BomInput b) {
+        return b.lines().stream().filter(l -> "Input".equals(l.lineType())).map(BomLineInput::itemId).toList();
+    }
+
     private void writeLines(String bomId, BomInput b, List<String> processIds) {
         jdbc.update("DELETE FROM bom_lines WHERE bom_id = :id", map("id", bomId));
         jdbc.update("DELETE FROM bom_processes WHERE bom_id = :id", map("id", bomId));
@@ -244,6 +274,9 @@ public class ErpBomService {
         assertItem(b.itemId(), "Produk");
         String version = b.version().trim();
         assertUniqueVersion(b.itemId(), version, null);
+        if (b.isActive() == null || b.isActive()) {
+            assertNoCycle(b.itemId(), inputIds(b));
+        }
         List<String> processIds = processIds(b);
         String id = UUID.randomUUID().toString();
         String number = numbers.generateFor("BOM", Instant.now(), "boms", "bom_number");
@@ -271,6 +304,9 @@ public class ErpBomService {
         assertUniqueVersion(b.itemId(), version, id);
         List<String> processIds = processIds(b);
         boolean active = b.isActive() == null || b.isActive();
+        if (active) {
+            assertNoCycle(b.itemId(), inputIds(b));
+        }
         jdbc.update("UPDATE boms SET item_id = :item, version = :v, name = :name, output_qty = :out, is_active = :active, notes = :notes, "
                 + "updated_by_id = :uid, updated_at = " + MfgSql.NOW_UTC + " WHERE id = :id",
                 map("id", id, "item", b.itemId(), "v", version, "name", blankToNull(b.name()), "out", b.outputQty().setScale(3, RoundingMode.HALF_UP),

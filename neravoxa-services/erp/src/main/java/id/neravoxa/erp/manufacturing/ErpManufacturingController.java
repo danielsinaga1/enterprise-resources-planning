@@ -33,6 +33,7 @@ public class ErpManufacturingController {
     private final ErpAccess access;
     private final ErpBomService boms;
     private final ErpProductionOrderService orders;
+    private final ErpMrpService mrp;
 
     // ── BOM ──
 
@@ -65,6 +66,12 @@ public class ErpManufacturingController {
     @Operation(summary = "Salin BOM menjadi versi baru")
     public ResponseEntity<Map<String, Object>> copyBom(@PathVariable String id, @RequestBody(required = false) JsonNode body) {
         return ResponseEntity.status(201).body(boms.copy(id, MfgRequests.CopyInput.parse(body).version(), access.userId()));
+    }
+
+    @GetMapping("/boms/{id}/explode")
+    @Operation(summary = "Struktur BOM bertingkat untuk kuantitas hasil (komponen ber-BOM ikut dipecah)")
+    public Map<String, Object> explodeBom(@PathVariable String id, @RequestParam(required = false) java.math.BigDecimal qty) {
+        return mrp.explode(id, qty);
     }
 
     @PostMapping("/boms/{id}/default")
@@ -138,11 +145,40 @@ public class ErpManufacturingController {
         return ResponseEntity.status(201).body(orders.createRunDraft(id, MfgRequests.RunInput.parse(body), access.userId()));
     }
 
+    @PostMapping("/production-orders/{id}/sub-orders")
+    @Operation(summary = "SPK Draft untuk kekurangan bahan setengah jadi (punya BOM)")
+    public ResponseEntity<Map<String, Object>> subOrders(@PathVariable String id, @RequestBody(required = false) JsonNode body) {
+        boolean all = Boolean.TRUE.equals(MfgRequests.ShortageInput.parse(body).includeOtherOrders());
+        return ResponseEntity.status(201).body(orders.createSubOrders(id, all, access.userId()));
+    }
+
     @PostMapping("/production-orders/{id}/requisition")
     @Operation(summary = "Buat SPP (Draft) dari kekurangan bahan SPK")
     public ResponseEntity<Map<String, Object>> requisition(@PathVariable String id, @RequestBody(required = false) JsonNode body) {
         access.requireCan("purchase_requisition", "edit");
         boolean all = Boolean.TRUE.equals(MfgRequests.ShortageInput.parse(body).includeOtherOrders());
         return ResponseEntity.status(201).body(orders.createRequisition(id, all, access.userId(), access.isSuperAdmin()));
+    }
+
+    // ── MRP ──
+
+    @GetMapping("/mrp")
+    @Operation(summary = "Perencanaan kebutuhan bahan bertingkat: saran produksi (SPK) & pembelian (SPP)")
+    public Map<String, Object> mrp(@RequestParam(required = false, defaultValue = "false") boolean includeSales,
+                                   @RequestParam(required = false, defaultValue = "false") boolean includeSafety) {
+        return mrp.run(includeSales, includeSafety);
+    }
+
+    @PostMapping("/mrp/orders")
+    public ResponseEntity<Map<String, Object>> mrpOrders(@RequestBody(required = false) JsonNode body) {
+        MfgRequests.MrpInput in = MfgRequests.MrpInput.parse(body);
+        return ResponseEntity.status(201).body(mrp.createOrders(in.lines(), in.warehouseId(), in.plannedStart(), in.plannedEnd(), access.userId()));
+    }
+
+    @PostMapping("/mrp/requisition")
+    public ResponseEntity<Map<String, Object>> mrpRequisition(@RequestBody(required = false) JsonNode body) {
+        access.requireCan("purchase_requisition", "edit");
+        MfgRequests.MrpInput in = MfgRequests.MrpInput.parse(body);
+        return ResponseEntity.status(201).body(mrp.createRequisition(in.lines(), in.warehouseId(), in.neededBy(), access.userId(), access.isSuperAdmin()));
     }
 }

@@ -216,6 +216,7 @@ public class ErpProductionOrderService {
         List<Map<String, Object>> rows = jdbc.queryForList("SELECT l.id, l.line_no AS \"lineNo\", l.line_type AS \"lineType\", "
                 + "l.item_id AS \"itemId\", i.code AS \"itemCode\", i.name AS \"itemName\", i.unit, l.required_qty AS \"requiredQty\", "
                 + "l.scrap_pct AS \"scrapPct\", l.unit_value AS \"unitValue\", l.notes, i.average_cost AS \"averageCost\", " + ACTUAL + " AS \"actualQty\", "
+                + "EXISTS (SELECT 1 FROM boms bb WHERE bb.item_id = l.item_id AND bb.is_active = TRUE AND bb.is_default = TRUE) AS \"manufactured\", "
                 + "COALESCE((SELECT st.current_stock FROM inventory_stocks st WHERE st.item_id = l.item_id AND st.warehouse_id = :wh), 0) AS \"available\", "
                 + OTHER_DEMAND + " AS \"otherDemand\" FROM production_order_lines l JOIN inventory_items i ON i.id = l.item_id "
                 + "WHERE l.production_order_id = :id ORDER BY CASE l.line_type WHEN 'Input' THEN 0 ELSE 1 END, l.line_no",
@@ -543,8 +544,42 @@ public class ErpProductionOrderService {
     }
 
     /**
-     * POST /production-orders/:id/requisition — SPP (Draft) dari kekurangan bahan di gudang produksi; opsional ikut
-     * menghitung sisa kebutuhan SPK terbuka lain.
+     * POST /production-orders/:id/sub-orders — SPK Draft untuk kekurangan bahan setengah jadi (punya BOM default aktif),
+     * di gudang yang sama dan ditargetkan selesai sebelum SPK induk mulai.
+     */
+    @ErpTx
+    public Map<String, Object> createSubOrders(String id, boolean includeOtherOrders, String userId) {
+        Map<String, Object> o = get(id);
+        requireStatus(lockOrder(id), "dibuatkan SPK komponen", MfgSql.DRAFT, MfgSql.RELEASED, MfgSql.IN_PROGRESS);
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> lines = (List<Map<String, Object>>) o.get("lines");
+        String today = today();
+        String start = (String) o.get("plannedStart");
+        String due = start != null && start.compareTo(today) >= 0 ? start : null;
+        List<Map<String, Object>> created = new ArrayList<>();
+        for (Map<String, Object> l : lines) {
+            if (!"Input".equals(l.get("lineType")) || !Boolean.TRUE.equals(l.get("manufactured"))) {
+                continue;
+            }
+            BigDecimal shortage = num(l.get(includeOtherOrders ? "shortageAll" : "shortage"));
+            if (shortage.signum() <= 0) {
+                continue;
+            }
+            Map<String, Object> sub = create(new OrderInput(today, (String) l.get("itemId"), null, shortage, (String) o.get("warehouseId"), null, due,
+                    (String) o.get("salesOrderId"), "Komponen untuk " + o.get("orderNumber")), userId);
+            created.add(map("id", sub.get("id"), "orderNumber", sub.get("orderNumber"), "itemName", sub.get("itemName"),
+                    "plannedQty", sub.get("plannedQty"), "unit", sub.get("unit")));
+        }
+        if (created.isEmpty()) {
+            throw ErpException.business("Tidak ada kekurangan bahan setengah jadi (ber-BOM) untuk " + o.get("orderNumber") + ".");
+        }
+        log.info("Production order {} -> {} component orders", o.get("orderNumber"), created.size());
+        return map("orders", created);
+    }
+
+    /**
+     * POST /production-orders/:id/requisition — SPP (Draft) dari kekurangan bahan beli (tanpa BOM) di gudang produksi;
+     * opsional ikut menghitung sisa kebutuhan SPK terbuka lain.
      */
     @ErpTx
     public Map<String, Object> createRequisition(String id, boolean includeOtherOrders, String userId, boolean superAdmin) {
@@ -554,7 +589,8 @@ public class ErpProductionOrderService {
         List<Map<String, Object>> lines = (List<Map<String, Object>>) o.get("lines");
         List<PrRequests.ItemInput> items = new ArrayList<>();
         for (Map<String, Object> l : lines) {
-            if (!"Input".equals(l.get("lineType"))) {
+            // Bahan yang diproduksi sendiri (punya BOM default aktif) dibuat SPK komponen, bukan dibeli.
+            if (!"Input".equals(l.get("lineType")) || Boolean.TRUE.equals(l.get("manufactured"))) {
                 continue;
             }
             BigDecimal shortage = num(l.get(includeOtherOrders ? "shortageAll" : "shortage"));
@@ -564,7 +600,7 @@ public class ErpProductionOrderService {
             }
         }
         if (items.isEmpty()) {
-            throw ErpException.business("Tidak ada kekurangan bahan untuk " + o.get("orderNumber") + " di gudang produksinya.");
+            throw ErpException.business("Tidak ada kekurangan bahan beli untuk " + o.get("orderNumber") + " di gudang produksinya.");
         }
         String today = today();
         String start = (String) o.get("plannedStart");
