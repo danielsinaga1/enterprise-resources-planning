@@ -102,3 +102,28 @@
 - Kedaluwarsa: daftar lot bersaldo yang sudah lewat atau akan kedaluwarsa dalam N hari beserta lokasinya; bisa diunduh
   Excel. Pelacakan lot (klik lot): saldo per lokasi dan riwayat dari penerimaan pemasok, pindah rak, pemakaian & hasil
   produksi (lot bahan ↔ lot hasil), hingga pengiriman ke pelanggan — berguna untuk penarikan produk (recall).
+
+## Perintah Produksi (SPK) & BOM
+- Menu: Persediaan & Produksi → Perintah Produksi & BOM. Tab: Perintah Produksi dan BOM. Hak akses mengikuti modul Produksi.
+- BOM: per produk dan versi (mis. v1, v2). Isi kuantitas dasar hasil (mis. 100 kg), bahan dengan kuantitas per kuantitas
+  dasar dan toleransi susut (%), produk samping dengan nilai NRV per satuan, serta urutan proses. Satu BOM aktif per
+  produk menjadi default untuk SPK baru (BOM pertama otomatis default). "Salin versi" membuat versi baru untuk
+  perubahan resep; BOM yang sudah dipakai SPK tidak bisa dihapus (nonaktifkan saja). Detail BOM menampilkan estimasi
+  biaya bahan per satuan dari harga rata-rata persediaan dikurangi nilai produk samping.
+- SPK: pilih produk (BOM default terpilih otomatis), kuantitas rencana, gudang produksi, jadwal rencana, dan sales order
+  acuan (opsional). Kebutuhan bahan = BOM × rencana ÷ kuantitas dasar × (1 + susut%). Selama Draft semua field bisa
+  diubah; setelah "Rilis" kebutuhan dibekukan dan hanya jadwal/catatan yang bisa diubah.
+- Detail SPK menampilkan per bahan: kebutuhan, dipakai, sisa, stok gudang produksi, kekurangan untuk SPK ini, dan
+  kekurangan bila semua SPK terbuka di gudang yang sama dikerjakan. Tombol "Buat SPP kekurangan" membuat SPP draft
+  (perlu hak Permintaan Pembelian) yang lalu diajukan dari menu Permintaan Pembelian.
+- Mengerjakan SPK: "Buat data produksi" → isi kuantitas yang diproduksi → sistem membuat draft data produksi (bahan &
+  produk samping proporsional, proses dari BOM, gudang SPK) dan membukanya di Stok & Produksi → Produksi → Draft.
+  Sesuaikan dengan pemakaian aktual, lalu posting seperti biasa (termasuk alur persetujuan). SPK juga bisa dipilih
+  langsung di form data produksi (kolom "Perintah produksi"). Hasil utama data produksi harus produk SPK.
+- Status: Draft → Dirilis → Berjalan (otomatis saat ada data produksi terposting; kembali Dirilis bila semua data
+  produksinya dibatalkan) → Selesai. "Selesaikan" wajib catatan bila hasil kurang dari rencana; SPK selesai bisa dibuka
+  kembali. SPK hanya bisa dibatalkan sebelum ada data produksi; draft data produksi yang masih terbuka harus diposting
+  atau dibuang dulu.
+- Realisasi: progres hasil vs rencana, pemakaian bahan vs standar (kebutuhan BOM untuk hasil terposting; merah bila
+  boros > 2%), produk samping, biaya bahan aktual vs standar, dan HPP rata-rata per satuan.
+- Asisten AI mengingatkan SPK yang melewati rencana selesai dan SPK dirilis yang bahannya kurang.

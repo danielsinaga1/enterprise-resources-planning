@@ -2679,3 +2679,15 @@ kuantitas gerakan, dan saldo per rak/lot tidak boleh negatif. Indeks baru `stock
 Constraint trigger `trg_lot_bin_movement_cancel` (DEFERRABLE INITIALLY DEFERRED, `AFTER UPDATE OF is_cancelled` pada
 `stock_movements`) menolak pembatalan gerakan masuk bila saldo rak/lot yang dialokasikannya akan negatif — berlaku untuk
 semua jalur pembatalan; ERRCODE `P0LB1` dipetakan `ErpExceptionHandler` ke HTTP 400 dengan pesan trigger.
+
+## BOM & Perintah Produksi (tanpa entity JPA, `11_manufacturing.sql`)
+
+Tabel `boms`, `bom_lines`, `bom_processes`, `production_orders`, `production_order_lines`, `production_order_requisitions`
+diakses lewat SQL native di paket `erp.manufacturing`. Satu BOM default per produk (indeks unik parsial
+`boms_one_default_idx`). Kebutuhan SPK (`production_order_lines`) = baris BOM × rencana ÷ kuantitas dasar (+ susut untuk
+bahan), dihitung ulang selama Draft dan beku setelah dirilis. Kolom baru `production_runs.production_order_id` (juga di
+entity `ProductionRun` dan body `ProductionRunRequest.productionOrderId`): realisasi SPK = Σ `production_run_items` run
+yang tidak dibatalkan (bahan `Input`, hasil utama `Output` non-produk-samping untuk item SPK, produk samping).
+`ErpProductionOrderLink` (JDBC) dipanggil modul produksi: validasi saat posting/edit (SPK Released/InProgress, hasil utama
+= produk SPK, bukan run maklon) dan sinkron status Released ↔ InProgress setelah posting/edit/batal. Draft data produksi
+dari SPK memakai payload `production_run_drafts.payload.productionOrderId`.

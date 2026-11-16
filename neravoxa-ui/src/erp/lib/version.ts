@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.6.0';
-export const APP_BUILD_DATE = '2026-11-15';
+export const APP_VERSION = '4.7.0';
+export const APP_BUILD_DATE = '2026-11-16';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,21 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.7.0',
+    date: '2026-11-16',
+    title: 'BOM & Perintah Produksi (SPK)',
+    changes: [
+      'Menu baru Persediaan & Produksi → Perintah Produksi & BOM dengan tab Perintah Produksi dan BOM; memakai hak akses modul Produksi',
+      'BOM per produk dan versi: bahan dengan toleransi susut, produk samping dengan nilai NRV, urutan proses, satu BOM default per produk, salin versi, serta estimasi biaya bahan per satuan dari harga rata-rata persediaan',
+      'Perintah produksi (SPK): produk, BOM, kuantitas rencana, gudang produksi, jadwal, dan sales order acuan; kebutuhan bahan dihitung dari BOM dan dibekukan saat SPK dirilis',
+      'Ketersediaan bahan per SPK: stok gudang produksi, sisa kebutuhan, kekurangan untuk SPK ini maupun bersama SPK terbuka lain, dan SPP draft langsung dari kekurangan bahan',
+      'Buat data produksi dari SPK: draft data produksi terisi bahan & produk samping proporsional dan urutan proses BOM, lalu diperiksa & diposting lewat alur draft produksi biasa (termasuk persetujuan); SPK juga bisa dipilih di form data produksi',
+      'Realisasi SPK otomatis dari data produksi terposting: progres hasil, pemakaian bahan dan selisih terhadap standar, produk samping, biaya bahan aktual vs standar, serta HPP rata-rata; status berpindah Dirilis ↔ Berjalan mengikuti data produksi aktif',
+      'Data produksi yang menautkan SPK harus menghasilkan produk SPK dan SPK-nya masih dirilis/berjalan; SPK bisa diselesaikan (dengan catatan bila kurang dari rencana), dibuka kembali, atau dibatalkan sebelum dikerjakan',
+      'Asisten AI memberi saran SPK yang melewati rencana selesai dan SPK dirilis yang kekurangan bahan',
+    ],
+  },
   {
     version: '4.6.0',
     date: '2026-11-15',

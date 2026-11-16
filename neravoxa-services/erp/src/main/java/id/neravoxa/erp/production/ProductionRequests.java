@@ -197,7 +197,9 @@ public final class ProductionRequests {
             Boolean allowNegativeStock,
             @Size(max = 500, message = "Too big: expected string to have <=500 characters") String negativeStockReason,
             /** Jasa Maklon: bahan & hasil keluar-masuk stok titipan pelanggan order ini, bukan stok sendiri. */
-            @Pattern(regexp = UUID, message = "Order jasa maklon tidak valid.") String tollOrderId) {
+            @Pattern(regexp = UUID, message = "Order jasa maklon tidak valid.") String tollOrderId,
+            /** Perintah Produksi (SPK): realisasi hasil & pemakaian bahan run ini dihitung ke SPK tersebut. */
+            @Pattern(regexp = UUID, message = "Perintah produksi tidak valid.") String productionOrderId) {
 
         public ProductionRunRequest {
             costs = costs == null ? List.of() : costs;

@@ -75,6 +75,7 @@ public class ErpBootstrap {
                 runScript("db/erp/08_bonded_zone.sql");
                 runScript("db/erp/09_purchase_requisition.sql");
                 runScript("db/erp/10_lot_bin.sql");
+                runScript("db/erp/11_manufacturing.sql");
             }
             if (!tableExists("roles")) {
                 log.warn("ERP: tabel db_erp belum ada. Jalankan sql/erp_service/01_schema.sql & 02_seed.sql.");

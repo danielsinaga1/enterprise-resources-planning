@@ -8,6 +8,19 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.7.0': {
+    title: 'BOM & Production Orders',
+    changes: [
+      'New menu Inventory & Production → Production orders & BOM with Production orders and BOM tabs; uses the Production access permissions',
+      'BOMs per product and version: materials with scrap allowance, by-products with an NRV value, process route, one default BOM per product, copy as a new version, and an estimated material cost per unit from average inventory costs',
+      'Production orders: product, BOM, planned quantity, production warehouse, schedule and reference sales order; material requirements come from the BOM and are frozen when the order is released',
+      'Material availability per order: production warehouse stock, remaining requirement, shortage for this order alone or together with other open orders, and a draft purchase requisition straight from the shortages',
+      "Create production runs from an order: a production run draft filled with scaled materials & by-products and the BOM's process route, reviewed and posted through the usual production draft flow (including approvals); orders can also be picked in the production run form",
+      'Order actuals come automatically from posted production runs: output progress, material use with variance against standard, by-products, actual vs standard material cost and average unit cost; the status moves between Released and In progress with the active runs',
+      "Runs linked to an order must produce the order's product while the order is released or in progress; orders can be completed (with a note when short of plan), reopened, or cancelled before work starts",
+      'The AI assistant suggests orders past their planned finish and released orders short of materials',
+    ],
+  },
   '4.6.0': {
     title: 'Lots/Batches, Expiry & Warehouse Bin Locations',
     changes: [

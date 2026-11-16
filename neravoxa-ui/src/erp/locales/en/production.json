@@ -435,7 +435,10 @@
     },
     "warehouse": "Warehouse",
     "warehousePlaceholder": "Select production warehouse…",
-    "saveAndPost": "Save & post"
+    "saveAndPost": "Save & post",
+    "productionOrder": "Production order",
+    "productionOrderNone": "No production order",
+    "productionOrderHint": "The main output must be the order's product; this run's output and material use count towards that order."
   },
   "productionRunsTab": {
     "actions": {

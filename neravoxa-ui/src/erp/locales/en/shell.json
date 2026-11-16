@@ -42,6 +42,7 @@
     "tollService": "Toll processing & consignment",
     "bondedZone": "Bonded zone",
     "lotBin": "Lots & bins",
+    "productionOrders": "Production orders & BOM",
     "stockOpname": "Stock count",
     "stockTransfers": "Stock transfers",
     "warehouses": "Warehouses",

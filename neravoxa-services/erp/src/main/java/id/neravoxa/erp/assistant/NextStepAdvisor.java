@@ -235,6 +235,20 @@ public class NextStepAdvisor {
                     "%d lot bersaldo sudah atau segera kedaluwarsa; prioritaskan pemakaian atau pengirimannya.", "/lot-bin?tab=expiry",
                     List.of("/", "/lot-bin", "/inventory", "/delivery-orders"), ErpDates.businessToday().toString()));
         }
+        if (access.can("production", "view")) {
+            // SPK dirilis/berjalan yang melewati rencana selesai.
+            add(out, () -> simple("productionOrdersLate",
+                    "SELECT COUNT(*) FROM production_orders WHERE status IN ('Released', 'InProgress') AND planned_end < CAST(? AS date)",
+                    "%d perintah produksi (SPK) melewati rencana selesai; perbarui jadwal atau selesaikan SPK-nya.",
+                    "/production-orders?late=true", List.of("/", "/production-orders", "/inventory"), ErpDates.businessToday().toString()));
+            // SPK dirilis (belum mulai) yang kebutuhan bahannya melebihi stok gudang produksi.
+            add(out, () -> simple("productionOrdersShortage",
+                    "SELECT COUNT(*) FROM production_orders o WHERE o.status = 'Released' AND EXISTS (SELECT 1 FROM production_order_lines l "
+                            + "WHERE l.production_order_id = o.id AND l.line_type = 'Input' AND l.required_qty > COALESCE((SELECT st.current_stock "
+                            + "FROM inventory_stocks st WHERE st.item_id = l.item_id AND st.warehouse_id = o.warehouse_id), 0) + 0.0005)",
+                    "%d SPK yang sudah dirilis kekurangan bahan di gudang produksi; buat SPP dari kekurangannya.",
+                    "/production-orders?status=Released", List.of("/", "/production-orders", "/purchase-requisitions")));
+        }
         if (access.can("tax", "view")) {
             // Hanya untuk PKP: invoice penjualan ber-PPN (sejak awal bulan lalu) yang belum dibuatkan faktur pajak.
             add(out, () -> simple("salesInvoicesWithoutFaktur",

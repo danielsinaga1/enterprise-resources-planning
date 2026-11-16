@@ -3,7 +3,7 @@
  * Switching tab/view drops list params because all lists share param names. Modals stay here
  * because header actions and cross-tab flows open them.
  */
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from '@/lib/router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -200,6 +200,17 @@ export function InventoryPage() {
       toast.error(errorMessage(err, t('inventoryPage.toast.openDraftFailed')));
     }
   }, [t]);
+  // Deep link ?draft=<id> (mis. draft yang baru dibuat dari Perintah Produksi): buka form draft sekali, lalu buang param-nya.
+  const draftParam = searchParams.get('draft');
+  useEffect(() => {
+    if (!draftParam) return;
+    void openDraftEdit({ id: draftParam } as ProductionDraftRow);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('draft');
+      return next;
+    }, { replace: true });
+  }, [draftParam, openDraftEdit, setSearchParams]);
   const askPostDraft = useCallback((d: ProductionDraftRow) => setPostDraftTarget(d), []);
   const askDeleteDraft = useCallback((d: ProductionDraftRow) => setDeleteDraftTarget(d), []);
   const canManageDraft = useCallback(

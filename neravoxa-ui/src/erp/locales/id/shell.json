@@ -42,6 +42,7 @@
     "tollService": "Jasa Maklon & Titipan",
     "bondedZone": "Kawasan Berikat",
     "lotBin": "Lot & Rak",
+    "productionOrders": "Perintah Produksi & BOM",
     "stockOpname": "Stok Opname",
     "stockTransfers": "Transfer Stok",
     "warehouses": "Daftar Gudang",
