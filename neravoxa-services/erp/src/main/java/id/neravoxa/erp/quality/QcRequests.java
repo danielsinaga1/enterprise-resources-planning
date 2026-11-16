@@ -33,7 +33,7 @@ public final class QcRequests {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record SettingsInput(Boolean isEnabled, String startDate) {
+    public record SettingsInput(Boolean isEnabled, String startDate, Boolean holdEnabled) {
         public static SettingsInput parse(JsonNode raw) {
             SettingsInput b = bind(raw, SettingsInput.class);
             if (Boolean.TRUE.equals(b.isEnabled())) {

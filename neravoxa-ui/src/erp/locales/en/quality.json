@@ -5,14 +5,16 @@
       "pending": "Goods receipts and production output waiting for inspection according to the item's inspection plan.",
       "inspections": "Inspection results per parameter, accepted/rejected quantities and non-conformance follow-up.",
       "reports": "Pass rates per supplier and per item, and parameter value history.",
-      "master": "Quality inspection settings and inspection plans per item & stage."
+      "master": "Quality inspection settings and inspection plans per item & stage.",
+      "holds": "Stock that cannot be issued yet because it is not inspected or was rejected without follow-up."
     },
     "tabsLabel": "Quality sections",
     "tabs": {
       "pending": "To inspect",
       "inspections": "Inspection results",
       "reports": "Reports",
-      "master": "Master"
+      "master": "Master",
+      "holds": "Held stock"
     },
     "notEnabled": "Quality inspection is not active yet. Set a start date and enable it on the Master tab.",
     "openSettings": "Open settings"
@@ -178,7 +180,9 @@
       "startDateHint": "Receipts & production output from this date join the inspection queue.",
       "summary": "{{count}} active inspection plans.",
       "stockNote": "Inspection results do not move stock; returns, rework or scrapping are recorded in the related modules.",
-      "saved": "Settings saved."
+      "saved": "Settings saved.",
+      "hold": "Hold stock that has not passed QC",
+      "holdHint": "Goods waiting for inspection and rejected quantities without follow-up cannot be issued (delivery notes, production use, goods out, warehouse transfers). Stock count adjustments are still allowed."
     },
     "plans": {
       "title": "Inspection plans",
@@ -216,6 +220,18 @@
       "delete": "Delete plan",
       "deleteConfirm": "Delete this inspection plan?",
       "deleteHint": "Recorded inspections are not affected."
+    }
+  },
+  "holds": {
+    "hint": "Held quantities per item and warehouse. Complete the inspection or set a follow-up to release them.",
+    "disabled": "QC stock hold is off; uninspected stock can still be issued.",
+    "empty": "No stock is held.",
+    "cols": {
+      "item": "Item / warehouse",
+      "stock": "Warehouse stock",
+      "pending": "Not inspected",
+      "rejected": "Rejected",
+      "free": "Free to use"
     }
   }
 }

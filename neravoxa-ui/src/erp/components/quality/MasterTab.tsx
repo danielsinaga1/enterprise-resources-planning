@@ -35,13 +35,13 @@ function SettingsCard({ canEdit }: { canEdit: boolean }) {
   const { t } = useTranslation('quality');
   const queryClient = useQueryClient();
   const { data } = useQcSettings();
-  const [f, setF] = useState({ isEnabled: false, startDate: '' });
+  const [f, setF] = useState({ isEnabled: false, startDate: '', holdEnabled: false });
   const [error, setError] = useState('');
   useEffect(() => {
-    if (data) setF({ isEnabled: data.isEnabled, startDate: data.startDate ?? '' });
+    if (data) setF({ isEnabled: data.isEnabled, startDate: data.startDate ?? '', holdEnabled: data.holdEnabled });
   }, [data]);
   const save = useMutation({
-    mutationFn: () => api.put(`${QC_BASE}/settings`, { isEnabled: f.isEnabled, startDate: f.startDate || null }),
+    mutationFn: () => api.put(`${QC_BASE}/settings`, { isEnabled: f.isEnabled, startDate: f.startDate || null, holdEnabled: f.holdEnabled }),
     onSuccess: () => { toast.success(t('master.settings.saved')); queryClient.invalidateQueries({ queryKey: ['quality'] }); setError(''); },
     onError: (err) => setError(errorMessage(err, t('common.failed'))),
   });
@@ -57,6 +57,13 @@ function SettingsCard({ canEdit }: { canEdit: boolean }) {
           <Field label={t('master.settings.startDate')} required={f.isEnabled} hint={t('master.settings.startDateHint')}>
             <DateInput value={f.startDate} onChange={(v) => setF({ ...f, startDate: v })} />
           </Field>
+          <div className="space-y-1 sm:col-span-2">
+            <label className="flex items-center gap-3">
+              <Switch checked={f.holdEnabled} onCheckedChange={(v: boolean) => setF({ ...f, holdEnabled: v })} disabled={!canEdit || !f.isEnabled} />
+              <span className="text-sm">{t('master.settings.hold')}</span>
+            </label>
+            <p className="pl-12 text-xs text-muted-foreground">{t('master.settings.holdHint')}</p>
+          </div>
         </fieldset>
         {data && <p className="text-sm text-muted-foreground">{t('master.settings.summary', { count: data.activePlans })}</p>}
         <p className="text-xs text-muted-foreground">{t('master.settings.stockNote')}</p>

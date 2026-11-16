@@ -159,3 +159,8 @@
   stok, data produksi). Pembatalan pemeriksaan (hak pembatalan dokumen) mengembalikan gerakan ke antrian.
 - Laporan: tingkat lolos dan kuantitas ditolak per pemasok dan per item (unduh Excel), serta riwayat nilai satu
   parameter (min, rata-rata, maks, jumlah di luar spesifikasi). Hasil QC juga tampil di pelacakan lot.
+- Penahanan stok QC (Master → Pengaturan → "Tahan stok yang belum lolos QC"): barang yang menunggu pemeriksaan dan
+  kuantitas ditolak tanpa tindak lanjut tidak bisa dikeluarkan (surat jalan, pemakaian produksi, gerakan keluar, transfer
+  gudang); penyesuaian opname tetap boleh. Bila pengeluaran ditolak karena stok ditahan, periksa barangnya atau beri tindak
+  lanjut di menu Mutu (QC). Tab Stok Ditahan menampilkan stok, yang belum diperiksa, yang ditolak, dan stok bebas per item
+  dan gudang.

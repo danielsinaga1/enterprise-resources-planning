@@ -2706,3 +2706,8 @@ pemeriksaan dihitung dari `stock_movements` masuk (`reference_type` `GoodsReceip
 tanggal mulai) untuk item yang punya rencana aktif di tahap itu dan belum punya pemeriksaan aktif (indeks unik parsial
 `qc_inspections_movement_active_idx`). Hasil per parameter menyalin spesifikasi saat diperiksa. QC tidak memindahkan stok.
 Modul RBAC baru `quality` disalin sekali dari hak modul `inventory`.
+
+Penahanan stok QC (opsional, `qc_settings.hold_enabled`; `qc_settings.start_at` = awal tanggal mulai di zona bisnis, UTC):
+fungsi `qc_held_qty(item, gudang)` = Σ gerakan masuk yang menunggu pemeriksaan + Σ `rejected_qty` pemeriksaan aktif tanpa
+disposisi (sumbernya tidak batal). Constraint trigger `trg_qc_hold` (DEFERRABLE INITIALLY DEFERRED, `AFTER INSERT` gerakan
+`Out`/`TransferOut`) menolak bila stok gudang akhir < kuantitas ditahan; ERRCODE `P0QC1` → HTTP 400 (kode `QC_HOLD`).

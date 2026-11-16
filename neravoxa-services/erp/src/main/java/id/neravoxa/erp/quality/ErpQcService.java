@@ -69,35 +69,84 @@ public class ErpQcService {
 
     // ───────────────────────────── pengaturan ─────────────────────────────
 
-    record Settings(boolean enabled, LocalDate startDate) {
+    record Settings(boolean enabled, LocalDate startDate, boolean holdEnabled) {
         String startInstant() {
             return enabled && startDate != null ? ErpDates.businessStartOfDay(startDate.toString()).toString() : null;
         }
     }
 
     Settings settingsRef() {
-        List<Map<String, Object>> rows = jdbc.queryForList("SELECT is_enabled, " + day("start_date") + " AS start_date FROM qc_settings WHERE id = 'default'",
-                map());
+        List<Map<String, Object>> rows = jdbc.queryForList("SELECT is_enabled, hold_enabled, " + day("start_date") + " AS start_date FROM qc_settings "
+                + "WHERE id = 'default'", map());
         if (rows.isEmpty()) {
-            return new Settings(false, null);
+            return new Settings(false, null, false);
         }
         Map<String, Object> r = rows.get(0);
-        return new Settings(Boolean.TRUE.equals(r.get("is_enabled")), r.get("start_date") == null ? null : LocalDate.parse((String) r.get("start_date")));
+        return new Settings(Boolean.TRUE.equals(r.get("is_enabled")), r.get("start_date") == null ? null : LocalDate.parse((String) r.get("start_date")),
+                Boolean.TRUE.equals(r.get("hold_enabled")));
     }
 
     @ErpTx(readOnly = true)
     public Map<String, Object> settings() {
         Settings s = settingsRef();
-        return map("isEnabled", s.enabled(), "startDate", s.startDate() == null ? null : s.startDate().toString(),
+        return map("isEnabled", s.enabled(), "startDate", s.startDate() == null ? null : s.startDate().toString(), "holdEnabled", s.holdEnabled(),
                 "activePlans", jdbc.queryForObject("SELECT CAST(count(*) AS int) FROM qc_plans WHERE is_active = TRUE", map(), Integer.class));
     }
 
     @ErpTx
     public Map<String, Object> updateSettings(SettingsInput b, String userId) {
         LocalDate start = QcSql.optionalDate(b.startDate(), "Tanggal mulai pemeriksaan");
-        jdbc.update("UPDATE qc_settings SET is_enabled = :en, start_date = CAST(:start AS date), updated_by_id = :uid, updated_at = " + QcSql.NOW_UTC
-                + " WHERE id = 'default'", map("en", Boolean.TRUE.equals(b.isEnabled()), "start", start == null ? null : start.toString(), "uid", userId));
+        // start_at = awal tanggal mulai di zona bisnis (UTC) — dipakai trigger penahanan stok di database.
+        String startAt = start == null ? null : ErpDates.businessStartOfDay(start.toString()).toString();
+        jdbc.update("UPDATE qc_settings SET is_enabled = :en, start_date = CAST(:start AS date), start_at = " + utcOrNull("startAt")
+                + ", hold_enabled = :hold, updated_by_id = :uid, updated_at = " + QcSql.NOW_UTC + " WHERE id = 'default'",
+                map("en", Boolean.TRUE.equals(b.isEnabled()), "start", start == null ? null : start.toString(), "startAt", startAt,
+                        "hold", Boolean.TRUE.equals(b.holdEnabled()), "uid", userId));
         return settings();
+    }
+
+    private static String utcOrNull(String param) {
+        return "CASE WHEN CAST(:" + param + " AS text) IS NULL THEN NULL ELSE " + utc(param) + " END";
+    }
+
+    /**
+     * GET /quality/holds — stok yang ditahan QC per item × gudang (menunggu pemeriksaan + ditolak tanpa tindak lanjut),
+     * dibanding stok gudang. Kosong bila penahanan tidak aktif.
+     */
+    @ErpTx(readOnly = true)
+    public Map<String, Object> holds() {
+        Settings s = settingsRef();
+        if (!s.enabled() || !s.holdEnabled() || s.startInstant() == null) {
+            return map("data", List.of(), "holdEnabled", s.enabled() && s.holdEnabled());
+        }
+        em.flush();
+        Map<String, Map<String, Object>> rows = new LinkedHashMap<>();
+        for (Map<String, Object> r : jdbc.queryForList("SELECT m.item_id, m.warehouse_id, SUM(m.quantity) AS qty" + MOVEMENT_FROM
+                + " WHERE" + SOURCE + "AND m.is_cancelled = FALSE AND m.warehouse_id IS NOT NULL AND m.date >= " + utc("start")
+                + " AND NOT EXISTS (SELECT 1 FROM qc_inspections q WHERE q.stock_movement_id = m.id AND q.is_cancelled = FALSE) "
+                + "GROUP BY m.item_id, m.warehouse_id", map("start", s.startInstant()))) {
+            rows.computeIfAbsent(r.get("item_id") + "|" + r.get("warehouse_id"), k -> new LinkedHashMap<>(r)).put("pending", num(r.get("qty")));
+        }
+        for (Map<String, Object> r : jdbc.queryForList("SELECT q.item_id, q.warehouse_id, SUM(q.rejected_qty) AS qty FROM qc_inspections q "
+                + "JOIN stock_movements sm ON sm.id = q.stock_movement_id AND sm.is_cancelled = FALSE WHERE q.is_cancelled = FALSE "
+                + "AND q.disposition IS NULL AND q.rejected_qty > 0 AND q.warehouse_id IS NOT NULL GROUP BY q.item_id, q.warehouse_id", map())) {
+            rows.computeIfAbsent(r.get("item_id") + "|" + r.get("warehouse_id"), k -> new LinkedHashMap<>(r)).put("rejected", num(r.get("qty")));
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> r : rows.values()) {
+            Map<String, Object> info = jdbc.queryForMap("SELECT i.code, i.name, i.unit, w.name AS wh, COALESCE((SELECT st.current_stock FROM inventory_stocks st "
+                    + "WHERE st.item_id = i.id AND st.warehouse_id = w.id), 0) AS stock FROM inventory_items i, warehouses w WHERE i.id = :i AND w.id = :w",
+                    map("i", r.get("item_id"), "w", r.get("warehouse_id")));
+            BigDecimal pendingQty = r.get("pending") == null ? BigDecimal.ZERO : (BigDecimal) r.get("pending");
+            BigDecimal rejectedQty = r.get("rejected") == null ? BigDecimal.ZERO : (BigDecimal) r.get("rejected");
+            BigDecimal held = pendingQty.add(rejectedQty);
+            BigDecimal stock = num(info.get("stock"));
+            out.add(map("itemId", r.get("item_id"), "itemCode", info.get("code"), "itemName", info.get("name"), "unit", info.get("unit"),
+                    "warehouseId", r.get("warehouse_id"), "warehouseName", info.get("wh"), "stock", qty(stock), "pendingQty", qty(pendingQty),
+                    "rejectedQty", qty(rejectedQty), "heldQty", qty(held), "freeQty", qty(stock.subtract(held).max(BigDecimal.ZERO))));
+        }
+        out.sort((a, b) -> ((String) a.get("itemName")).compareToIgnoreCase((String) b.get("itemName")));
+        return map("data", out, "holdEnabled", true);
     }
 
     // ───────────────────────────── rencana ─────────────────────────────

@@ -123,8 +123,8 @@ public class ErpExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Response> integrity(DataIntegrityViolationException e) {
         String state = sqlState(e);
-        if (LOT_BIN_STATE.equals(state)) {
-            return body(HttpStatus.BAD_REQUEST, databaseMessage(e, state), "LOT_BIN_IN_USE", null);
+        if (state != null && RULE_CODES.containsKey(state)) {
+            return body(HttpStatus.BAD_REQUEST, databaseMessage(e, state), RULE_CODES.get(state), null);
         }
         if ("23505".equals(state)) {
             return body(HttpStatus.BAD_REQUEST, "Data duplikat terdeteksi. Silakan coba lagi.", null, null);
@@ -153,9 +153,9 @@ public class ErpExceptionHandler {
         if ("23503".equals(state)) {
             return body(HttpStatus.BAD_REQUEST, "Referensi data tidak valid. Periksa data yang dipilih.", null, null);
         }
-        if (LOT_BIN_STATE.equals(state)) {
-            // Trigger Lot & Rak: pembatalan gerakan masuk yang isi rak/lot-nya sudah terpakai.
-            return body(HttpStatus.BAD_REQUEST, databaseMessage(e, state), "LOT_BIN_IN_USE", null);
+        if (state != null && RULE_CODES.containsKey(state)) {
+            // Trigger aturan bisnis (Lot & Rak, penahanan QC): pesannya berbahasa Indonesia dan aman ditampilkan.
+            return body(HttpStatus.BAD_REQUEST, databaseMessage(e, state), RULE_CODES.get(state), null);
         }
         if (state != null && state.startsWith("P0")) {
             // RAISE EXCEPTION dari trigger (mis. jurnal tidak seimbang).
@@ -168,6 +168,10 @@ public class ErpExceptionHandler {
 
     /** SQLSTATE dari trigger Lot & Rak (10_lot_bin.sql); pesannya berbahasa Indonesia dan aman ditampilkan. */
     static final String LOT_BIN_STATE = "P0LB1";
+    /** SQLSTATE dari trigger penahanan stok QC (12_quality.sql). */
+    static final String QC_HOLD_STATE = "P0QC1";
+    /** SQLSTATE trigger aturan bisnis → kode error respons. */
+    static final Map<String, String> RULE_CODES = Map.of(LOT_BIN_STATE, "LOT_BIN_IN_USE", QC_HOLD_STATE, "QC_HOLD");
 
     /** Pesan RAISE EXCEPTION tanpa awalan "ERROR: " dan tanpa konteks PL/pgSQL. */
     static String databaseMessage(Throwable e, String state) {

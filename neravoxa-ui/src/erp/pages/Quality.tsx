@@ -1,5 +1,5 @@
 /**
- * Mutu (QC) (/quality); tab di ?tab= (pending | inspections | reports | master), ?insp=<id> membuka detail pemeriksaan.
+ * Mutu (QC) (/quality); tab di ?tab= (pending | inspections | holds | reports | master), ?insp=<id> membuka detail pemeriksaan.
  * Pemeriksaan penerimaan STT & hasil produksi berdasarkan rencana per item; hak akses modul Mutu (quality).
  */
 import { useSearchParams } from 'react-router-dom';
@@ -15,9 +15,10 @@ import PendingTab from '@/components/quality/PendingTab';
 import InspectionsTab from '@/components/quality/InspectionsTab';
 import ReportsTab from '@/components/quality/ReportsTab';
 import MasterTab from '@/components/quality/MasterTab';
+import HoldsTab from '@/components/quality/HoldsTab';
 import { QC_BASE, useQcSettings } from '@/components/quality/common';
 
-const TABS = ['pending', 'inspections', 'reports', 'master'] as const;
+const TABS = ['pending', 'inspections', 'holds', 'reports', 'master'] as const;
 type Tab = (typeof TABS)[number];
 
 export default function Quality() {
@@ -71,6 +72,12 @@ export default function Quality() {
       </TabsContent>
       <TabsContent value="inspections" className="mt-0">
         {tab === 'inspections' && <InspectionsTab canEdit={canEdit} canCancel={canCancel} openId={inspectionId} onOpen={openInspection} />}
+      </TabsContent>
+      <TabsContent value="holds" className="mt-0">
+        {tab === 'holds' && (
+          <HoldsTab onOpenPending={() => changeTab('pending')} onOpenOpen={() => setSearchParams({ tab: 'inspections', open: 'true' })}
+            onOpenSettings={canEdit ? () => changeTab('master') : undefined} />
+        )}
       </TabsContent>
       <TabsContent value="reports" className="mt-0">
         {tab === 'reports' && <ReportsTab />}

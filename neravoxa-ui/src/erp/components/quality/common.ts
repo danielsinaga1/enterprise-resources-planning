@@ -22,6 +22,7 @@ export const RESULT_TONE: Record<Result, StatusTone> = { Passed: 'success', Fail
 export interface QcSettings {
   isEnabled: boolean;
   startDate: string | null;
+  holdEnabled: boolean;
   activePlans: number;
 }
 

@@ -8,6 +8,14 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.10.0': {
+    title: 'QC Stock Hold',
+    changes: [
+      'QC stock hold (optional, Quality control → Master → Settings): goods waiting for inspection and rejected quantities without follow-up cannot be issued through delivery notes, production use, goods out or warehouse transfers; stock count adjustments are still allowed',
+      "The hold is checked against the warehouse's final stock on every issuing path; a pass/conditional result or a follow-up releases it right away, and the rejection message states the held quantity",
+      'New Held stock tab: per item and warehouse it shows stock, not-yet-inspected and rejected quantities, and stock free to use, with links to the inspection queue',
+    ],
+  },
   '4.9.0': {
     title: 'Quality Inspection (QC)',
     changes: [

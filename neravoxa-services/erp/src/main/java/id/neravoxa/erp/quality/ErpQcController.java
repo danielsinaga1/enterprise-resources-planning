@@ -105,6 +105,12 @@ public class ErpQcController {
         return qc.cancel(id, QcRequests.ReasonInput.parse(body).reason());
     }
 
+    @GetMapping("/holds")
+    @Operation(summary = "Stok yang ditahan QC per item × gudang (menunggu pemeriksaan + ditolak tanpa tindak lanjut)")
+    public Map<String, Object> holds() {
+        return qc.holds();
+    }
+
     @GetMapping("/reports/summary")
     public Map<String, Object> summary(@RequestParam Map<String, String> query) {
         return qc.summary(query);

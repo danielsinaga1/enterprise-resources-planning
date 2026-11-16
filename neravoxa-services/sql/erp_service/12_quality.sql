@@ -140,3 +140,64 @@ FROM role_permissions rp
 WHERE rp.module = 'inventory'
   AND NOT EXISTS (SELECT 1 FROM role_permissions x WHERE x.module = 'quality')
 ON CONFLICT (role_id, module) DO NOTHING;
+
+-- ------------------------------------------------------------
+-- Penahanan stok QC (opsional, qc_settings.hold_enabled): kuantitas yang menunggu pemeriksaan dan kuantitas ditolak
+-- yang belum diberi tindak lanjut tidak boleh dikeluarkan (gerakan Out / TransferOut) dari gudangnya. Diperiksa saat
+-- commit (DEFERRABLE INITIALLY DEFERRED) terhadap stok gudang akhir; penyesuaian stok (opname) tidak diblokir.
+-- start_at = awal tanggal mulai di zona bisnis (UTC), diisi aplikasi saat pengaturan disimpan.
+-- ERRCODE P0QC1 dipetakan ErpExceptionHandler ke HTTP 400 dengan pesan trigger.
+-- ------------------------------------------------------------
+ALTER TABLE qc_settings ADD COLUMN IF NOT EXISTS hold_enabled BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE qc_settings ADD COLUMN IF NOT EXISTS start_at TIMESTAMP(3);
+
+CREATE OR REPLACE FUNCTION qc_held_qty(p_item TEXT, p_wh TEXT) RETURNS NUMERIC AS $$
+  SELECT CASE WHEN s.is_enabled AND s.hold_enabled AND COALESCE(s.start_at, CAST(s.start_date AS timestamp)) IS NOT NULL THEN
+      COALESCE((SELECT SUM(m.quantity) FROM stock_movements m
+          JOIN qc_plans p ON p.item_id = m.item_id AND p.is_active = TRUE
+           AND p.stage = CASE m.reference_type WHEN 'GoodsReceipt' THEN 'Receipt' ELSE 'Production' END
+         WHERE m.item_id = p_item AND m.warehouse_id = p_wh AND m.movement_type = 'In'
+           AND m.reference_type IN ('GoodsReceipt', 'ProductionRun') AND m.is_cancelled = FALSE
+           AND m.date >= COALESCE(s.start_at, CAST(s.start_date AS timestamp))
+           AND NOT EXISTS (SELECT 1 FROM qc_inspections q WHERE q.stock_movement_id = m.id AND q.is_cancelled = FALSE)), 0)
+    + COALESCE((SELECT SUM(q.rejected_qty) FROM qc_inspections q
+         WHERE q.item_id = p_item AND q.warehouse_id = p_wh AND q.is_cancelled = FALSE AND q.disposition IS NULL
+           AND q.rejected_qty > 0
+           AND EXISTS (SELECT 1 FROM stock_movements sm WHERE sm.id = q.stock_movement_id AND sm.is_cancelled = FALSE)), 0)
+    ELSE 0 END
+  FROM qc_settings s WHERE s.id = 'default';
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION qc_check_hold() RETURNS trigger AS $$
+DECLARE
+  v_held NUMERIC;
+  v_stock NUMERIC;
+  v_item TEXT;
+  v_wh TEXT;
+BEGIN
+  IF NEW.warehouse_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+  v_held := COALESCE(qc_held_qty(NEW.item_id, NEW.warehouse_id), 0);
+  IF v_held <= 0.0005 THEN
+    RETURN NULL;
+  END IF;
+  SELECT current_stock INTO v_stock FROM inventory_stocks WHERE item_id = NEW.item_id AND warehouse_id = NEW.warehouse_id;
+  IF COALESCE(v_stock, 0) < v_held - 0.0005 THEN
+    SELECT name INTO v_item FROM inventory_items WHERE id = NEW.item_id;
+    SELECT name INTO v_wh FROM warehouses WHERE id = NEW.warehouse_id;
+    RAISE EXCEPTION 'Stok % di % tinggal % setelah gerakan %, sedangkan % masih ditahan QC (belum diperiksa atau ditolak tanpa tindak lanjut). Selesaikan pemeriksaannya di menu Mutu (QC) dulu.',
+      v_item, v_wh, round(COALESCE(v_stock, 0), 3), NEW.movement_number, round(v_held, 3)
+      USING ERRCODE = 'P0QC1';
+  END IF;
+  RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_qc_hold ON stock_movements;
+CREATE CONSTRAINT TRIGGER trg_qc_hold
+AFTER INSERT ON stock_movements
+DEFERRABLE INITIALLY DEFERRED
+FOR EACH ROW
+WHEN (NEW.movement_type IN ('Out', 'TransferOut') AND NEW.is_cancelled = FALSE)
+EXECUTE FUNCTION qc_check_hold();

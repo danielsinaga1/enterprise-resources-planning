@@ -5,14 +5,16 @@
       "pending": "Penerimaan barang (STT) dan hasil produksi yang menunggu pemeriksaan sesuai rencana pemeriksaan item.",
       "inspections": "Hasil pemeriksaan per parameter, kuantitas diterima/ditolak, dan tindak lanjut ketidaksesuaian.",
       "reports": "Tingkat lolos per pemasok dan per item, serta riwayat nilai parameter.",
-      "master": "Pengaturan pemeriksaan mutu dan rencana pemeriksaan per item & tahap."
+      "master": "Pengaturan pemeriksaan mutu dan rencana pemeriksaan per item & tahap.",
+      "holds": "Stok yang belum boleh dikeluarkan karena belum diperiksa atau ditolak tanpa tindak lanjut."
     },
     "tabsLabel": "Bagian mutu",
     "tabs": {
       "pending": "Perlu Diperiksa",
       "inspections": "Hasil Pemeriksaan",
       "reports": "Laporan",
-      "master": "Master"
+      "master": "Master",
+      "holds": "Stok Ditahan"
     },
     "notEnabled": "Pemeriksaan mutu belum aktif. Tentukan tanggal mulai dan aktifkan di tab Master.",
     "openSettings": "Buka pengaturan"
@@ -178,7 +180,9 @@
       "startDateHint": "Penerimaan & hasil produksi sejak tanggal ini masuk antrian pemeriksaan.",
       "summary": "{{count}} rencana pemeriksaan aktif.",
       "stockNote": "Hasil pemeriksaan tidak memindahkan stok; retur, pengerjaan ulang, atau pemusnahan dicatat di modul terkait.",
-      "saved": "Pengaturan disimpan."
+      "saved": "Pengaturan disimpan.",
+      "hold": "Tahan stok yang belum lolos QC",
+      "holdHint": "Barang yang menunggu pemeriksaan dan kuantitas ditolak yang belum diberi tindak lanjut tidak bisa dikeluarkan (surat jalan, pemakaian produksi, gerakan keluar, transfer gudang). Penyesuaian stok opname tetap boleh."
     },
     "plans": {
       "title": "Rencana pemeriksaan",
@@ -216,6 +220,18 @@
       "delete": "Hapus rencana",
       "deleteConfirm": "Hapus rencana pemeriksaan ini?",
       "deleteHint": "Pemeriksaan yang sudah dicatat tidak terpengaruh."
+    }
+  },
+  "holds": {
+    "hint": "Kuantitas ditahan per item dan gudang. Selesaikan pemeriksaan atau beri tindak lanjut untuk melepasnya.",
+    "disabled": "Penahanan stok QC tidak aktif; stok yang belum diperiksa tetap bisa dikeluarkan.",
+    "empty": "Tidak ada stok yang ditahan.",
+    "cols": {
+      "item": "Item / gudang",
+      "stock": "Stok gudang",
+      "pending": "Belum diperiksa",
+      "rejected": "Ditolak",
+      "free": "Bebas dipakai"
     }
   }
 }

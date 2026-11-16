@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.9.0';
+export const APP_VERSION = '4.10.0';
 export const APP_BUILD_DATE = '2026-11-16';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,16 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.10.0',
+    date: '2026-11-16',
+    title: 'Penahanan Stok QC',
+    changes: [
+      'Penahanan stok QC (opsional, Mutu (QC) → Master → Pengaturan): barang yang menunggu pemeriksaan dan kuantitas ditolak yang belum diberi tindak lanjut tidak bisa dikeluarkan lewat surat jalan, pemakaian produksi, gerakan keluar, maupun transfer gudang; penyesuaian stok opname tetap boleh',
+      'Penahanan diperiksa terhadap stok akhir gudang untuk semua jalur pengeluaran; hasil lolos/diterima bersyarat atau pemberian tindak lanjut langsung melepasnya, dan pesan penolakan menyebut kuantitas yang ditahan',
+      'Tab baru Stok Ditahan: per item dan gudang menampilkan stok, kuantitas belum diperiksa, ditolak, dan stok bebas dipakai, dengan tautan ke antrian pemeriksaan',
+    ],
+  },
   {
     version: '4.9.0',
     date: '2026-11-16',
