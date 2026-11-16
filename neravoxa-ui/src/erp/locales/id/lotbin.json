@@ -275,7 +275,14 @@
       "location": "Lokasi",
       "quantity": "Kuantitas"
     },
-    "editAllocation": "Ubah alokasi"
+    "editAllocation": "Ubah alokasi",
+    "quality": "Pemeriksaan mutu",
+    "qcRejected": "ditolak {{qty}}",
+    "qcResults": {
+      "Passed": "Lolos",
+      "Failed": "Gagal",
+      "Conditional": "Diterima bersyarat"
+    }
   },
   "master": {
     "sectionsLabel": "Bagian master",

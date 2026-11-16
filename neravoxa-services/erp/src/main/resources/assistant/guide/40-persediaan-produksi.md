@@ -143,3 +143,19 @@
 - Di detail SPK, bahan bertanda "dibuat sendiri" yang kurang dibuatkan "SPK komponen" (selesai sebelum SPK induk
   mulai); "Buat SPP kekurangan" hanya berisi bahan beli.
 - BOM melingkar (komponen yang lewat BOM-nya memakai produk itu lagi) ditolak saat disimpan.
+
+## Mutu (QC)
+- Menu: Persediaan & Produksi → Mutu (QC). Tab: Perlu Diperiksa, Hasil Pemeriksaan, Laporan, Master. Hak akses modul
+  Mutu (role lama mewarisi hak Stok & Gudang).
+- Master → Pengaturan: aktifkan dan isi tanggal mulai. Master → Rencana pemeriksaan: satu rencana per item dan tahap
+  (penerimaan barang atau hasil produksi) berisi parameter angka (batas min/maks & satuan, mis. kadar air ≤ 14 %),
+  lolos/gagal (mis. bau apek), atau teks; tandai wajib/tidak dan tulis cara pengambilan sampel.
+- Perlu Diperiksa: STT dan hasil produksi sejak tanggal mulai untuk item ber-rencana. Klik untuk mengisi nilai;
+  centang hijau/merah menunjukkan sesuai/di luar spesifikasi. Hasil otomatis Lolos bila semua nilai sesuai, Gagal bila
+  ada yang di luar batas. Penguji boleh menetapkan Gagal walau semua sesuai, atau "Diterima bersyarat" untuk hasil gagal
+  — keduanya wajib catatan. Isi kuantitas ditolak bila sebagian ditolak; pilih lot bila Lot & Rak dipakai.
+- Hasil Pemeriksaan: hasil gagal/bersyarat diberi tindak lanjut (retur ke pemasok — khusus penerimaan, pengerjaan
+  ulang, dimusnahkan, dipakai apa adanya). Pemindahan barangnya dicatat lewat modul terkait (retur pembelian, gerakan
+  stok, data produksi). Pembatalan pemeriksaan (hak pembatalan dokumen) mengembalikan gerakan ke antrian.
+- Laporan: tingkat lolos dan kuantitas ditolak per pemasok dan per item (unduh Excel), serta riwayat nilai satu
+  parameter (min, rata-rata, maks, jumlah di luar spesifikasi). Hasil QC juga tampil di pelacakan lot.

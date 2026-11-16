@@ -37,6 +37,8 @@ interface TraceHistory {
 interface Trace extends Lot {
   locations: Array<{ warehouseName: string; binCode: string | null; quantity: Num }>;
   history: TraceHistory[];
+  inspections?: Array<{ id: string; inspectionNumber: string; stage: 'Receipt' | 'Production'; result: 'Passed' | 'Failed' | 'Conditional';
+    inspectedAt: string; acceptedQty: Num; rejectedQty: Num; disposition: string | null }>;
 }
 
 export default function TraceDialog({ lotId, canEdit, onClose, onOpenLot }: {
@@ -98,6 +100,23 @@ export default function TraceDialog({ lotId, canEdit, onClose, onOpenLot }: {
                   </ul>
                 )}
               </section>
+
+              {(data.inspections?.length ?? 0) > 0 && (
+                <section>
+                  <h3 className="mb-1.5 text-sm font-medium">{t('trace.quality')}</h3>
+                  <ul className="space-y-1 text-sm">
+                    {data.inspections!.map((q) => (
+                      <li key={q.id} className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{q.inspectionNumber}</span>
+                        <span className="text-xs text-muted-foreground">{formatDate(q.inspectedAt)}</span>
+                        <StatusBadge status={q.result} label={t(`trace.qcResults.${q.result}`)}
+                          tone={q.result === 'Passed' ? 'success' : q.result === 'Failed' ? 'danger' : 'warning'} />
+                        {Number(q.rejectedQty) > 0 && <span className="text-xs text-danger-text">{t('trace.qcRejected', { qty: qty(q.rejectedQty) })}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
               <section>
                 <h3 className="mb-1.5 text-sm font-medium">{t('trace.history')}</h3>

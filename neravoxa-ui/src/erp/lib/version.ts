@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.8.0';
+export const APP_VERSION = '4.9.0';
 export const APP_BUILD_DATE = '2026-11-16';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,20 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.9.0',
+    date: '2026-11-16',
+    title: 'Pemeriksaan Mutu (QC)',
+    changes: [
+      'Menu baru Persediaan & Produksi → Mutu (QC) dengan tab Perlu Diperiksa, Hasil Pemeriksaan, Laporan, dan Master; hak akses modul baru Mutu (role yang sudah ada mewarisi hak modul Stok & Gudang)',
+      'Rencana pemeriksaan per item dan tahap (penerimaan barang atau hasil produksi): parameter angka dengan batas minimal/maksimal dan satuan, lolos/gagal, atau teks, wajib/tidak, serta cara pengambilan sampel',
+      'Antrian pemeriksaan otomatis dari STT dan data produksi sejak tanggal mulai, untuk item yang punya rencana aktif',
+      'Form pemeriksaan mengevaluasi setiap nilai terhadap spesifikasi secara langsung; hasil Lolos/Gagal otomatis, bisa ditetapkan Gagal atau Diterima bersyarat dengan catatan, lengkap dengan kuantitas diterima/ditolak, jumlah sampel, dan lot',
+      'Tindak lanjut ketidaksesuaian untuk hasil gagal/bersyarat (retur ke pemasok, pengerjaan ulang, dimusnahkan, dipakai apa adanya); pembatalan pemeriksaan mengembalikan gerakannya ke antrian',
+      'Laporan mutu per pemasok dan per item (tingkat lolos, kuantitas ditolak, unduh Excel) dan riwayat nilai parameter; hasil QC juga tampil di pelacakan lot',
+      'Asisten AI mengingatkan barang yang menunggu pemeriksaan dan hasil QC yang belum diberi tindak lanjut',
+    ],
+  },
   {
     version: '4.8.0',
     date: '2026-11-16',

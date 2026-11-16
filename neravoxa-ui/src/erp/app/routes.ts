@@ -59,6 +59,7 @@ import {
   ClipboardPen,
   Layers,
   Cog,
+  BadgeCheck,
 } from 'lucide-react';
 import i18n from '@/i18n';
 import { LOCALE } from '@/lib/format';
@@ -205,6 +206,7 @@ export const ROUTES: readonly RouteEntry[] = [
   // Persediaan & Produksi
   r({ path: '/inventory', labelKey: 'nav.inventory', section: 'inventory', icon: Warehouse, module: 'inventory', keywords: ['stok', 'inventory', 'persediaan', 'produksi', 'barang', 'gudang'] }),
   r({ path: '/production-orders', labelKey: 'nav.productionOrders', shortLabel: 'SPK', section: 'inventory', icon: Cog, module: 'production', keywords: ['spk', 'surat perintah kerja', 'perintah produksi', 'production order', 'work order', 'bom', 'bill of materials', 'resep', 'formula', 'kebutuhan bahan', 'mrp', 'rencana produksi', 'jadwal produksi'] }),
+  r({ path: '/quality', labelKey: 'nav.quality', shortLabel: 'QC', section: 'inventory', icon: BadgeCheck, module: 'quality', keywords: ['qc', 'quality control', 'mutu', 'kualitas', 'pemeriksaan', 'inspeksi', 'inspection', 'uji', 'lab', 'spesifikasi', 'kadar air', 'reject', 'tolak', 'ncr', 'ketidaksesuaian', 'coa'] }),
   r({ path: '/lot-bin', labelKey: 'nav.lotBin', section: 'inventory', icon: Layers, module: 'inventory', keywords: ['lot', 'batch', 'nomor lot', 'kedaluwarsa', 'expired', 'expiry', 'fefo', 'fifo', 'rak', 'bin', 'lokasi rak', 'putaway', 'penyimpanan', 'picking', 'pengambilan', 'pindah rak', 'traceability', 'pelacakan lot', 'recall'] }),
   r({ path: '/bonded-zone', labelKey: 'nav.bondedZone', section: 'inventory', icon: ShieldHalf, module: 'bonded_zone', keywords: ['kawasan berikat', 'it inventory', 'bea cukai', 'kepabeanan', 'dokumen pabean', 'bc 2.3', 'bc 2.5', 'bc 2.7', 'bc 3.0', 'bc 4.0', 'bc 4.1', 'tpb', 'bonded zone', 'customs'] }),
   r({ path: '/toll-service', labelKey: 'nav.tollService', section: 'inventory', icon: Factory, module: 'toll_service', keywords: ['maklon', 'jasa maklon', 'titipan', 'stok titipan', 'repros', 'jasa giling', 'toll', 'toll processing', 'consignment'] }),

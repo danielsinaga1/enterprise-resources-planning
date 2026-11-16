@@ -178,6 +178,10 @@ public class ErpLotBinReportService {
             }
         }
         lot.put("history", history);
+        // Hasil pemeriksaan mutu (QC) lot ini.
+        lot.put("inspections", jdbc.queryForList("SELECT q.id, q.inspection_number AS \"inspectionNumber\", q.stage, q.result, "
+                + iso("q.inspected_at") + " AS \"inspectedAt\", q.accepted_qty AS \"acceptedQty\", q.rejected_qty AS \"rejectedQty\", "
+                + "q.disposition FROM qc_inspections q WHERE q.lot_id = :id AND q.is_cancelled = FALSE ORDER BY q.inspected_at", map("id", lotId)));
         return lot;
     }
 }

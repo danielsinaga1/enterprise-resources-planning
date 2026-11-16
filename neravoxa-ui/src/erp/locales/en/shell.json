@@ -43,6 +43,7 @@
     "bondedZone": "Bonded zone",
     "lotBin": "Lots & bins",
     "productionOrders": "Production orders & BOM",
+    "quality": "Quality control",
     "stockOpname": "Stock count",
     "stockTransfers": "Stock transfers",
     "warehouses": "Warehouses",

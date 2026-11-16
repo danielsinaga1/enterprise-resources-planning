@@ -8,6 +8,18 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.9.0': {
+    title: 'Quality Inspection (QC)',
+    changes: [
+      'New menu Inventory & Production → Quality control with To inspect, Inspection results, Reports and Master tabs; new Quality access module (existing roles inherit their Stock & Warehouse permissions)',
+      'Inspection plans per item and stage (goods receipt or production output): number parameters with minimum/maximum limits and unit, pass/fail, or text, required or optional, plus the sampling method',
+      'An automatic inspection queue from goods receipts and production runs since the start date, for items with an active plan',
+      'The inspection form checks every value against the specification as you type; the result is Passed/Failed automatically and can be set to Failed or Conditionally accepted with a note, with accepted/rejected quantities, sample size and lot',
+      'Non-conformance follow-up for failed/conditional results (return to supplier, rework, scrap, use as is); cancelling an inspection puts its movement back in the queue',
+      'Quality reports per supplier and per item (pass rate, rejected quantity, Excel download) and parameter value history; QC results also show in lot tracing',
+      'The AI assistant reminds about goods waiting for inspection and QC results without follow-up',
+    ],
+  },
   '4.8.0': {
     title: 'MRP & Multi-level BOMs',
     changes: [

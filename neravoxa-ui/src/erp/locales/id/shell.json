@@ -43,6 +43,7 @@
     "bondedZone": "Kawasan Berikat",
     "lotBin": "Lot & Rak",
     "productionOrders": "Perintah Produksi & BOM",
+    "quality": "Mutu (QC)",
     "stockOpname": "Stok Opname",
     "stockTransfers": "Transfer Stok",
     "warehouses": "Daftar Gudang",

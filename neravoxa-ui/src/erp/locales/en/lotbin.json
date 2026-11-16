@@ -277,7 +277,14 @@
       "location": "Location",
       "quantity": "Quantity"
     },
-    "editAllocation": "Edit allocation"
+    "editAllocation": "Edit allocation",
+    "quality": "Quality inspections",
+    "qcRejected": "rejected {{qty}}",
+    "qcResults": {
+      "Passed": "Passed",
+      "Failed": "Failed",
+      "Conditional": "Conditionally accepted"
+    }
   },
   "master": {
     "sectionsLabel": "Master sections",

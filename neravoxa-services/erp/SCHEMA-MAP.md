@@ -2697,3 +2697,12 @@ BOM default aktif, sisa `sales_order_items` (SO Submitted/PartiallyDelivered), s
 `production_order_lines`/`production_orders` terbuka, sisa `purchase_order_items` (PO Draft/Submitted belum ditutup), dan
 sisa `purchase_requisition_items` yang belum dipesan (`pr_po_links`). Urutan low-level dari graf BOM default (Kahn);
 item dalam siklus BOM dilaporkan dan tidak direncanakan. BOM aktif yang membentuk siklus ditolak saat disimpan.
+
+## Mutu / QC (tanpa entity JPA, `12_quality.sql`)
+
+Tabel `qc_settings` (satu baris `id = 'default'`), `qc_plans` (unik per item × tahap `Receipt`/`Production`),
+`qc_plan_params`, `qc_inspections`, `qc_inspection_results` diakses lewat SQL native di paket `erp.quality`. Antrian
+pemeriksaan dihitung dari `stock_movements` masuk (`reference_type` `GoodsReceipt` / `ProductionRun`, tidak batal, sejak
+tanggal mulai) untuk item yang punya rencana aktif di tahap itu dan belum punya pemeriksaan aktif (indeks unik parsial
+`qc_inspections_movement_active_idx`). Hasil per parameter menyalin spesifikasi saat diperiksa. QC tidak memindahkan stok.
+Modul RBAC baru `quality` disalin sekali dari hak modul `inventory`.

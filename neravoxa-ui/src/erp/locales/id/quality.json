@@ -1,0 +1,221 @@
+{
+  "page": {
+    "title": "Mutu (QC)",
+    "description": {
+      "pending": "Penerimaan barang (STT) dan hasil produksi yang menunggu pemeriksaan sesuai rencana pemeriksaan item.",
+      "inspections": "Hasil pemeriksaan per parameter, kuantitas diterima/ditolak, dan tindak lanjut ketidaksesuaian.",
+      "reports": "Tingkat lolos per pemasok dan per item, serta riwayat nilai parameter.",
+      "master": "Pengaturan pemeriksaan mutu dan rencana pemeriksaan per item & tahap."
+    },
+    "tabsLabel": "Bagian mutu",
+    "tabs": {
+      "pending": "Perlu Diperiksa",
+      "inspections": "Hasil Pemeriksaan",
+      "reports": "Laporan",
+      "master": "Master"
+    },
+    "notEnabled": "Pemeriksaan mutu belum aktif. Tentukan tanggal mulai dan aktifkan di tab Master.",
+    "openSettings": "Buka pengaturan"
+  },
+  "common": {
+    "cancel": "Batal",
+    "close": "Tutup",
+    "failed": "Gagal memproses. Coba lagi.",
+    "loading": "Memuat…",
+    "notes": "Catatan",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "search": "Cari",
+    "status": "Status"
+  },
+  "stages": {
+    "Receipt": "Penerimaan barang",
+    "Production": "Hasil produksi"
+  },
+  "kinds": {
+    "Numeric": "Angka",
+    "PassFail": "Lolos/gagal",
+    "Text": "Teks"
+  },
+  "results": {
+    "Passed": "Lolos",
+    "Failed": "Gagal",
+    "Conditional": "Diterima bersyarat"
+  },
+  "dispositions": {
+    "ReturnToSupplier": "Retur ke pemasok",
+    "Rework": "Pengerjaan ulang",
+    "Scrap": "Dimusnahkan",
+    "UseAsIs": "Dipakai apa adanya"
+  },
+  "inspect": {
+    "title": "Pemeriksaan {{item}}",
+    "saved": "{{number}} disimpan: {{result}}.",
+    "noPlan": "Item ini belum punya rencana pemeriksaan aktif untuk tahap ini.",
+    "alreadyInspected": "Gerakan ini sudah diperiksa ({{number}}). Batalkan pemeriksaan lama untuk memeriksa ulang.",
+    "sampling": "Pengambilan sampel",
+    "spec": "Spesifikasi",
+    "pass": "Lolos",
+    "fail": "Gagal",
+    "inSpec": "Sesuai spesifikasi",
+    "outOfSpec": "Di luar spesifikasi",
+    "autoResult": "Evaluasi otomatis",
+    "incomplete": "lengkapi nilai wajib",
+    "final": "Hasil",
+    "decision": "Keputusan",
+    "followAuto": "Ikuti evaluasi otomatis",
+    "sampleQty": "Jumlah sampel ({{unit}})",
+    "rejectedQty": "Ditolak ({{unit}})",
+    "acceptedHint": "Diterima {{qty}} {{unit}}",
+    "lot": "Lot",
+    "noLot": "Tanpa lot",
+    "notesRequired": "Wajib bila keputusan berbeda dari evaluasi otomatis.",
+    "save": "Simpan hasil"
+  },
+  "pending": {
+    "cols": {
+      "source": "Dokumen",
+      "date": "Tanggal",
+      "item": "Item / gudang",
+      "quantity": "Kuantitas"
+    },
+    "stageLabel": "Tahap pemeriksaan",
+    "searchPlaceholder": "No. STT / data produksi / item…",
+    "hint": {
+      "Receipt": "Penerimaan barang (STT) untuk item yang punya rencana pemeriksaan penerimaan.",
+      "Production": "Hasil produksi untuk item yang punya rencana pemeriksaan hasil produksi."
+    },
+    "tableLabel": "Gerakan yang menunggu pemeriksaan",
+    "disabled": "Pemeriksaan mutu belum aktif",
+    "empty": {
+      "title": "Tidak ada yang menunggu pemeriksaan",
+      "description": "Penerimaan dan hasil produksi baru untuk item ber-rencana akan muncul di sini."
+    }
+  },
+  "inspections": {
+    "cols": {
+      "number": "Pemeriksaan",
+      "date": "Tanggal",
+      "item": "Item",
+      "quantity": "Kuantitas",
+      "result": "Hasil"
+    },
+    "rejected": "ditolak {{qty}}",
+    "cancelled": "Batal",
+    "needsAction": "perlu tindak lanjut",
+    "searchPlaceholder": "No. QC / dokumen / item / lot…",
+    "allResults": "Semua hasil",
+    "dateRange": "Tanggal pemeriksaan",
+    "stage": "Tahap",
+    "allStages": "Semua tahap",
+    "openOnly": "Hanya yang perlu tindak lanjut",
+    "tableLabel": "Hasil pemeriksaan",
+    "itemLabel": "pemeriksaan",
+    "empty": "Belum ada pemeriksaan."
+  },
+  "detail": {
+    "dispositionSaved": "Tindak lanjut disimpan.",
+    "cancelledToast": "{{number}} dibatalkan.",
+    "sourceCancelled": "Dokumen sumbernya sudah dibatalkan.",
+    "inspectedAt": "Diperiksa",
+    "quantity": "Kuantitas",
+    "sample": "sampel {{qty}}",
+    "accepted": "Diterima",
+    "rejectedLabel": "Ditolak",
+    "lot": "Lot",
+    "warehouse": "Gudang",
+    "param": "Parameter",
+    "spec": "Spesifikasi",
+    "value": "Nilai",
+    "status": "Status",
+    "cancelReason": "Alasan pembatalan",
+    "disposition": "Tindak lanjut",
+    "changeDisposition": "Ubah tindak lanjut",
+    "setDisposition": "Tetapkan tindak lanjut",
+    "dispositionPlaceholder": "Pilih tindak lanjut…",
+    "dispositionNote": "Keterangan",
+    "dispositionHint": "Pemindahan barangnya (retur pemasok, pemusnahan, pengerjaan ulang) dicatat lewat modul terkait.",
+    "saveDisposition": "Simpan tindak lanjut",
+    "cancel": "Batalkan pemeriksaan",
+    "cancelConfirm": {
+      "title": "Batalkan {{number}}?",
+      "description": "Gerakannya kembali ke antrian pemeriksaan. Tulis alasannya."
+    }
+  },
+  "reports": {
+    "cols": {
+      "supplier": "Pemasok",
+      "inspections": "Pemeriksaan",
+      "breakdown": "Lolos / bersyarat / gagal",
+      "passRate": "Tingkat lolos",
+      "rejected": "Ditolak",
+      "item": "Item",
+      "stage": "Tahap",
+      "date": "Tanggal",
+      "inspection": "Pemeriksaan",
+      "spec": "Spesifikasi",
+      "value": "Nilai"
+    },
+    "exportSuppliers": "Unduh Excel pemasok",
+    "start": "Dari",
+    "end": "Sampai",
+    "suppliers": "Mutu per pemasok (penerimaan)",
+    "items": "Mutu per item",
+    "breakdown": "{{passed}} / {{conditional}} / {{failed}}",
+    "empty": "Belum ada pemeriksaan pada periode ini.",
+    "trend": "Riwayat nilai parameter",
+    "itemPlaceholder": "Pilih item…",
+    "param": "Parameter",
+    "paramPlaceholder": "Pilih parameter…",
+    "stats": "Minimum {{min}} · rata-rata {{avg}} · maksimum {{max}} dari {{count}} pemeriksaan; {{out}} di luar spesifikasi.",
+    "noTrend": "Belum ada nilai untuk parameter ini."
+  },
+  "master": {
+    "settings": {
+      "title": "Pengaturan",
+      "enabled": "Aktifkan pemeriksaan mutu",
+      "startDate": "Tanggal mulai",
+      "startDateHint": "Penerimaan & hasil produksi sejak tanggal ini masuk antrian pemeriksaan.",
+      "summary": "{{count}} rencana pemeriksaan aktif.",
+      "stockNote": "Hasil pemeriksaan tidak memindahkan stok; retur, pengerjaan ulang, atau pemusnahan dicatat di modul terkait.",
+      "saved": "Pengaturan disimpan."
+    },
+    "plans": {
+      "title": "Rencana pemeriksaan",
+      "description": "Parameter yang diperiksa per item dan tahap (penerimaan barang atau hasil produksi).",
+      "item": "Item",
+      "stage": "Tahap",
+      "params": "Parameter",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "searchPlaceholder": "Item / nama rencana…",
+      "create": "Rencana baru",
+      "editTitle": "Ubah rencana pemeriksaan",
+      "dialogDescription": "Satu rencana per item dan tahap. Pemeriksaan yang sudah ada menyimpan salinan spesifikasinya sendiri.",
+      "tableLabel": "Rencana pemeriksaan",
+      "itemLabel": "rencana",
+      "empty": {
+        "title": "Belum ada rencana pemeriksaan",
+        "description": "Buat rencana agar penerimaan atau hasil produksi item itu masuk antrian pemeriksaan."
+      },
+      "saved": "Rencana pemeriksaan disimpan.",
+      "deleted": "Rencana pemeriksaan dihapus.",
+      "itemPlaceholder": "Pilih item…",
+      "name": "Nama rencana",
+      "sampleNote": "Cara pengambilan sampel",
+      "sampleNoteHint": "mis. 3 titik per truk, 500 g per sampel.",
+      "paramName": "Parameter",
+      "paramPlaceholder": "mis. Kadar air",
+      "kind": "Jenis",
+      "min": "Min",
+      "max": "Maks",
+      "unit": "Satuan",
+      "required": "Wajib",
+      "removeParam": "Hapus parameter {{n}}",
+      "addParam": "Tambah parameter",
+      "delete": "Hapus rencana",
+      "deleteConfirm": "Hapus rencana pemeriksaan ini?",
+      "deleteHint": "Pemeriksaan yang sudah dicatat tidak terpengaruh."
+    }
+  }
+}

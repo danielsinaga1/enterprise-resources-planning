@@ -1,0 +1,221 @@
+{
+  "page": {
+    "title": "Quality control",
+    "description": {
+      "pending": "Goods receipts and production output waiting for inspection according to the item's inspection plan.",
+      "inspections": "Inspection results per parameter, accepted/rejected quantities and non-conformance follow-up.",
+      "reports": "Pass rates per supplier and per item, and parameter value history.",
+      "master": "Quality inspection settings and inspection plans per item & stage."
+    },
+    "tabsLabel": "Quality sections",
+    "tabs": {
+      "pending": "To inspect",
+      "inspections": "Inspection results",
+      "reports": "Reports",
+      "master": "Master"
+    },
+    "notEnabled": "Quality inspection is not active yet. Set a start date and enable it on the Master tab.",
+    "openSettings": "Open settings"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "Something went wrong. Please try again.",
+    "loading": "Loading…",
+    "notes": "Notes",
+    "save": "Save",
+    "saving": "Saving…",
+    "search": "Search",
+    "status": "Status"
+  },
+  "stages": {
+    "Receipt": "Goods receipt",
+    "Production": "Production output"
+  },
+  "kinds": {
+    "Numeric": "Number",
+    "PassFail": "Pass/fail",
+    "Text": "Text"
+  },
+  "results": {
+    "Passed": "Passed",
+    "Failed": "Failed",
+    "Conditional": "Conditionally accepted"
+  },
+  "dispositions": {
+    "ReturnToSupplier": "Return to supplier",
+    "Rework": "Rework",
+    "Scrap": "Scrap",
+    "UseAsIs": "Use as is"
+  },
+  "inspect": {
+    "title": "Inspect {{item}}",
+    "saved": "{{number}} saved: {{result}}.",
+    "noPlan": "This item has no active inspection plan for this stage.",
+    "alreadyInspected": "This movement was already inspected ({{number}}). Cancel the old inspection to inspect again.",
+    "sampling": "Sampling",
+    "spec": "Specification",
+    "pass": "Pass",
+    "fail": "Fail",
+    "inSpec": "Within specification",
+    "outOfSpec": "Out of specification",
+    "autoResult": "Automatic evaluation",
+    "incomplete": "fill in required values",
+    "final": "Result",
+    "decision": "Decision",
+    "followAuto": "Follow the automatic evaluation",
+    "sampleQty": "Sample size ({{unit}})",
+    "rejectedQty": "Rejected ({{unit}})",
+    "acceptedHint": "Accepted {{qty}} {{unit}}",
+    "lot": "Lot",
+    "noLot": "No lot",
+    "notesRequired": "Required when the decision differs from the automatic evaluation.",
+    "save": "Save result"
+  },
+  "pending": {
+    "cols": {
+      "source": "Document",
+      "date": "Date",
+      "item": "Item / warehouse",
+      "quantity": "Quantity"
+    },
+    "stageLabel": "Inspection stage",
+    "searchPlaceholder": "Receipt / production run / item…",
+    "hint": {
+      "Receipt": "Goods receipts for items with a receipt inspection plan.",
+      "Production": "Production output for items with a production inspection plan."
+    },
+    "tableLabel": "Movements waiting for inspection",
+    "disabled": "Quality inspection is not active",
+    "empty": {
+      "title": "Nothing waiting for inspection",
+      "description": "New receipts and production output for planned items will appear here."
+    }
+  },
+  "inspections": {
+    "cols": {
+      "number": "Inspection",
+      "date": "Date",
+      "item": "Item",
+      "quantity": "Quantity",
+      "result": "Result"
+    },
+    "rejected": "rejected {{qty}}",
+    "cancelled": "Cancelled",
+    "needsAction": "needs follow-up",
+    "searchPlaceholder": "QC no. / document / item / lot…",
+    "allResults": "All results",
+    "dateRange": "Inspection date",
+    "stage": "Stage",
+    "allStages": "All stages",
+    "openOnly": "Needs follow-up only",
+    "tableLabel": "Inspection results",
+    "itemLabel": "inspections",
+    "empty": "No inspections yet."
+  },
+  "detail": {
+    "dispositionSaved": "Follow-up saved.",
+    "cancelledToast": "{{number}} cancelled.",
+    "sourceCancelled": "The source document was cancelled.",
+    "inspectedAt": "Inspected",
+    "quantity": "Quantity",
+    "sample": "sample {{qty}}",
+    "accepted": "Accepted",
+    "rejectedLabel": "Rejected",
+    "lot": "Lot",
+    "warehouse": "Warehouse",
+    "param": "Parameter",
+    "spec": "Specification",
+    "value": "Value",
+    "status": "Status",
+    "cancelReason": "Cancellation reason",
+    "disposition": "Follow-up",
+    "changeDisposition": "Change follow-up",
+    "setDisposition": "Set follow-up",
+    "dispositionPlaceholder": "Choose follow-up…",
+    "dispositionNote": "Note",
+    "dispositionHint": "Moving the goods (supplier return, scrapping, rework) is recorded in the related module.",
+    "saveDisposition": "Save follow-up",
+    "cancel": "Cancel inspection",
+    "cancelConfirm": {
+      "title": "Cancel {{number}}?",
+      "description": "The movement goes back to the inspection queue. Write the reason."
+    }
+  },
+  "reports": {
+    "cols": {
+      "supplier": "Supplier",
+      "inspections": "Inspections",
+      "breakdown": "Passed / conditional / failed",
+      "passRate": "Pass rate",
+      "rejected": "Rejected",
+      "item": "Item",
+      "stage": "Stage",
+      "date": "Date",
+      "inspection": "Inspection",
+      "spec": "Specification",
+      "value": "Value"
+    },
+    "exportSuppliers": "Download supplier Excel",
+    "start": "From",
+    "end": "To",
+    "suppliers": "Quality per supplier (receipts)",
+    "items": "Quality per item",
+    "breakdown": "{{passed}} / {{conditional}} / {{failed}}",
+    "empty": "No inspections in this period.",
+    "trend": "Parameter value history",
+    "itemPlaceholder": "Choose item…",
+    "param": "Parameter",
+    "paramPlaceholder": "Choose parameter…",
+    "stats": "Minimum {{min}} · average {{avg}} · maximum {{max}} over {{count}} inspections; {{out}} out of specification.",
+    "noTrend": "No values for this parameter yet."
+  },
+  "master": {
+    "settings": {
+      "title": "Settings",
+      "enabled": "Enable quality inspection",
+      "startDate": "Start date",
+      "startDateHint": "Receipts & production output from this date join the inspection queue.",
+      "summary": "{{count}} active inspection plans.",
+      "stockNote": "Inspection results do not move stock; returns, rework or scrapping are recorded in the related modules.",
+      "saved": "Settings saved."
+    },
+    "plans": {
+      "title": "Inspection plans",
+      "description": "The parameters inspected per item and stage (goods receipt or production output).",
+      "item": "Item",
+      "stage": "Stage",
+      "params": "Parameters",
+      "active": "Active",
+      "inactive": "Inactive",
+      "searchPlaceholder": "Item / plan name…",
+      "create": "New plan",
+      "editTitle": "Edit inspection plan",
+      "dialogDescription": "One plan per item and stage. Existing inspections keep their own copy of the specification.",
+      "tableLabel": "Inspection plans",
+      "itemLabel": "plans",
+      "empty": {
+        "title": "No inspection plans yet",
+        "description": "Create a plan so the item's receipts or production output join the inspection queue."
+      },
+      "saved": "Inspection plan saved.",
+      "deleted": "Inspection plan deleted.",
+      "itemPlaceholder": "Choose item…",
+      "name": "Plan name",
+      "sampleNote": "Sampling method",
+      "sampleNoteHint": "e.g. 3 points per truck, 500 g per sample.",
+      "paramName": "Parameter",
+      "paramPlaceholder": "e.g. Moisture",
+      "kind": "Type",
+      "min": "Min",
+      "max": "Max",
+      "unit": "Unit",
+      "required": "Required",
+      "removeParam": "Remove parameter {{n}}",
+      "addParam": "Add parameter",
+      "delete": "Delete plan",
+      "deleteConfirm": "Delete this inspection plan?",
+      "deleteHint": "Recorded inspections are not affected."
+    }
+  }
+}

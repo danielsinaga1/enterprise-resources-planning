@@ -249,6 +249,29 @@ public class NextStepAdvisor {
                     "%d SPK yang sudah dirilis kekurangan bahan di gudang produksi; buat SPP dari kekurangannya.",
                     "/production-orders?status=Released", List.of("/", "/production-orders", "/purchase-requisitions")));
         }
+        if (access.can("quality", "view")) {
+            // QC aktif: penerimaan STT & hasil produksi (sejak tanggal mulai) untuk item ber-rencana yang belum diperiksa.
+            add(out, () -> {
+                List<java.sql.Date> starts = jdbc.queryForList("SELECT start_date FROM qc_settings WHERE id = 'default' AND is_enabled = TRUE "
+                        + "AND start_date IS NOT NULL", java.sql.Date.class);
+                if (starts.isEmpty()) {
+                    return null;
+                }
+                LocalDateTime from = utc(ErpDates.businessStartOfDay(starts.get(0).toLocalDate().toString()));
+                return simple("qcPending",
+                        "SELECT COUNT(*) FROM stock_movements m JOIN qc_plans p ON p.item_id = m.item_id AND p.is_active = TRUE "
+                                + "AND p.stage = CASE m.reference_type WHEN 'GoodsReceipt' THEN 'Receipt' ELSE 'Production' END "
+                                + "WHERE m.movement_type = 'In' AND m.reference_type IN ('GoodsReceipt', 'ProductionRun') AND m.is_cancelled = FALSE "
+                                + "AND m.date >= ? AND NOT EXISTS (SELECT 1 FROM qc_inspections q WHERE q.stock_movement_id = m.id AND q.is_cancelled = FALSE)",
+                        "%d penerimaan/hasil produksi menunggu pemeriksaan mutu (QC).", "/quality",
+                        List.of("/", "/quality", "/goods-receipts", "/inventory"), from);
+            });
+            // Hasil QC gagal / diterima bersyarat yang belum diberi tindak lanjut.
+            add(out, () -> simple("qcOpenNonconformance",
+                    "SELECT COUNT(*) FROM qc_inspections WHERE is_cancelled = FALSE AND result IN ('Failed', 'Conditional') AND disposition IS NULL",
+                    "%d hasil QC gagal/bersyarat belum diberi tindak lanjut (retur, pengerjaan ulang, musnah, atau dipakai).",
+                    "/quality?tab=inspections&open=true", List.of("/", "/quality")));
+        }
         if (access.can("tax", "view")) {
             // Hanya untuk PKP: invoice penjualan ber-PPN (sejak awal bulan lalu) yang belum dibuatkan faktur pajak.
             add(out, () -> simple("salesInvoicesWithoutFaktur",
