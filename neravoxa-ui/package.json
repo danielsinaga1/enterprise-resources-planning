@@ -15,7 +15,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "erp:css": "node scripts/build-erp-css.mjs",
-    "erp:css:watch": "node scripts/build-erp-css.mjs --watch"
+    "erp:css:watch": "node scripts/build-erp-css.mjs --watch",
+    "erp:preview": "npm run erp:css && vite --config vite.erp-preview.config.js"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

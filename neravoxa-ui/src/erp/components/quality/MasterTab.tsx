@@ -96,7 +96,7 @@ function PlansSection({ canEdit }: { canEdit: boolean }) {
         header: t('master.plans.item'),
         cell: ({ row }) => (
           <div className="flex min-w-0 flex-col items-start gap-0.5">
-            {canEdit ? <DocumentLink onClick={() => setEditing({ open: true, id: row.original.id })}>{row.original.itemName}</DocumentLink>
+            {canEdit ? <DocumentLink className="font-sans text-sm" onClick={() => setEditing({ open: true, id: row.original.id })}>{row.original.itemName}</DocumentLink>
               : <span className="font-medium">{row.original.itemName}</span>}
             <span className="text-xs text-muted-foreground">{row.original.itemCode}{row.original.name ? ` · ${row.original.name}` : ''}</span>
           </div>
@@ -238,11 +238,11 @@ function PlanModal({ id, onClose }: { id: string | null; onClose: () => void }) 
           <div className="space-y-2">
             <p className="text-sm font-medium">{t('master.plans.params')}</p>
             {params.map((p, idx) => (
-              <div key={p.key} className="grid items-end gap-3 rounded-md border border-border p-3 sm:grid-cols-12">
-                <Field label={t('master.plans.paramName')} required className="sm:col-span-3">
+              <div key={p.key} className="grid items-end gap-3 rounded-md border border-border p-3 sm:grid-cols-[minmax(0,3fr)_minmax(0,2.6fr)_minmax(0,1.6fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_auto_auto]">
+                <Field label={t('master.plans.paramName')} required>
                   <Input value={p.name} onChange={(e) => setParam(p.key, { name: e.target.value })} placeholder={t('master.plans.paramPlaceholder')} />
                 </Field>
-                <Field label={t('master.plans.kind')} className="sm:col-span-2">
+                <Field label={t('master.plans.kind')}>
                   {(control) => (
                     <Select value={p.kind} onValueChange={(v) => setParam(p.key, { kind: v as Kind })}>
                       <SelectTrigger {...control}><SelectValue /></SelectTrigger>
@@ -252,23 +252,23 @@ function PlanModal({ id, onClose }: { id: string | null; onClose: () => void }) 
                 </Field>
                 {p.kind === 'Numeric' ? (
                   <>
-                    <Field label={t('master.plans.min')} className="sm:col-span-2">
+                    <Field label={t('master.plans.min')}>
                       <NumberInput step="any" value={p.minValue} onChange={(e) => setParam(p.key, { minValue: e.target.value })} />
                     </Field>
-                    <Field label={t('master.plans.max')} className="sm:col-span-2">
+                    <Field label={t('master.plans.max')}>
                       <NumberInput step="any" value={p.maxValue} onChange={(e) => setParam(p.key, { maxValue: e.target.value })} />
                     </Field>
-                    <Field label={t('master.plans.unit')} className="sm:col-span-1"><Input value={p.unit} onChange={(e) => setParam(p.key, { unit: e.target.value })} /></Field>
+                    <Field label={t('master.plans.unit')}><Input value={p.unit} onChange={(e) => setParam(p.key, { unit: e.target.value })} /></Field>
                   </>
-                ) : <div className="hidden sm:col-span-5 sm:block" />}
-                <label className="flex items-center gap-2 pb-2 text-sm sm:col-span-1">
+                ) : <div className="hidden sm:col-span-3 sm:block" />}
+                <label className="flex items-center gap-2 pb-2 text-sm">
                   <Checkbox checked={p.isRequired} onCheckedChange={(v: boolean) => setParam(p.key, { isRequired: v })} />{t('master.plans.required')}
                 </label>
-                <div className="flex justify-end sm:col-span-1">
+                <div className="flex justify-end">
                   <Button variant="ghost" size="icon" aria-label={t('master.plans.removeParam', { n: idx + 1 })} disabled={params.length <= 1}
                     onClick={() => setParams((prev) => prev.filter((x) => x.key !== p.key))}><Trash2 aria-hidden /></Button>
                 </div>
-                {p.kind === 'Numeric' && specLabel(p) && <p className="text-xs text-muted-foreground sm:col-span-12">{t('inspect.spec')}: {specLabel(p)}</p>}
+                {p.kind === 'Numeric' && specLabel(p) && <p className="text-xs text-muted-foreground sm:col-span-full">{t('inspect.spec')}: {specLabel(p)}</p>}
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={() => setParams((prev) => [...prev, newParam()])}><Plus aria-hidden />{t('master.plans.addParam')}</Button>

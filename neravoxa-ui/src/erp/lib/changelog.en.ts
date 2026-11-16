@@ -8,6 +8,14 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.12.1': {
+    title: 'Display Fixes',
+    changes: [
+      'Column layouts on ERP pages and dialogs no longer spill outside their container: dialog content now lines up with its title and summary cards line up with the table',
+      'The AI Assistant button and panel now show their shadow as intended',
+      'Quality inspection plan form: the parameter type choice is no longer cut off; item names in the plan list and the BOM list use the regular typeface; quantity labels no longer show empty brackets before an item is chosen',
+    ],
+  },
   '4.12.0': {
     title: 'MRP Action Messages',
     changes: [

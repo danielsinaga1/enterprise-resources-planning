@@ -107,6 +107,16 @@ processResources {
     }
 }
 
+// Server pratinjau lokal (PostgreSQL embedded + super-admin otomatis, hanya 127.0.0.1:8091) untuk mencoba UI di
+// browser tanpa database/login — lihat ErpPreviewServer. Kelasnya ada di source set test, tidak ikut dikemas.
+tasks.register('previewServer', JavaExec) {
+    description = 'Menjalankan server pratinjau ERP lokal (database embedded, data sementara).'
+    group = 'application'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'id.neravoxa.erp.support.ErpPreviewServer'
+    maxHeapSize = '1g'
+}
+
 // Laporan & health-check memeriksa invarian GLOBAL (neraca seimbang, tidak ada data yatim), sedangkan
 // tes paket lain sengaja membuat data tidak konsisten (impor saldo awal, injeksi data yatim) di DB
 // bersama — jadi paket report dijalankan di JVM + PostgreSQL embedded tersendiri.

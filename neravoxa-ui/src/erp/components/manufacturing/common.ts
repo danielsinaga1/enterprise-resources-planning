@@ -155,6 +155,9 @@ export const num = (v: Num) => toNumber(v) ?? 0;
 export const qty = (v: Num) => formatNumber(num(v), { maxDecimals: 3 });
 export const money = (v: Num) => formatRupiah(num(v));
 
+/** Label "… ({{unit}})" sebelum item dipilih (satuan masih kosong): buang kurung kosongnya. */
+export const unitLabel = (label: string) => label.replace(/\s*\(\s*\)\s*$/, '');
+
 export function errorMessage(err: unknown, fallback: string): string {
   const data = (err as { response?: { data?: { error?: unknown } } })?.response?.data;
   return typeof data?.error === 'string' ? data.error : fallback;

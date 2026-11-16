@@ -48,23 +48,30 @@ function compileTailwind() {
   }
 }
 
-/** Satu selector → bentuk ber-scope. */
+/**
+ * Satu selector → daftar selector ber-scope.
+ *
+ * Mengembalikan array (bukan string yang dipecah lagi dengan `split(',')`): nama kelas arbitrer Tailwind
+ * memuat koma ter-escape — `.grid-cols-\[minmax\(0\,1fr\)_minmax\(0\,1fr\)\]` — sehingga memecah di
+ * koma lalu membuang duplikat akan merusak selector yang punya segmen berulang (kelasnya jadi tidak
+ * pernah cocok, tanpa pesan error apa pun).
+ */
 function scopeSelector(sel) {
   const s = sel.trim();
-  if (!s) return s;
-  if (s === ':root' || s === ':host' || s === 'html' || s === 'body' || s === ':root,:host') return SCOPE;
+  if (!s) return [];
+  if (s === ':root' || s === ':host' || s === 'html' || s === 'body' || s === ':root,:host') return [SCOPE];
   // Tema: .dark/.light dipasang ThemeContext di <html> → token berlaku untuk wrapper di bawahnya.
-  if (s === '.dark') return `.dark ${SCOPE},${SCOPE} .dark,${SCOPE}.dark`;
-  if (s === '.light') return `.light ${SCOPE},${SCOPE} .light,${SCOPE}.light`;
+  if (s === '.dark') return [`.dark ${SCOPE}`, `${SCOPE} .dark`, `${SCOPE}.dark`];
+  if (s === '.light') return [`.light ${SCOPE}`, `${SCOPE} .light`, `${SCOPE}.light`];
   // :root[data-motion=…] .x — atribut tetap di <html>, sisanya di dalam wrapper.
   const rootAttr = /^:root((?:\[[^\]]+\]|\.[\w-]+)+)\s+(.*)$/.exec(s);
-  if (rootAttr) return `:root${rootAttr[1]} ${SCOPE} ${rootAttr[2]}`;
-  if (/^:root((?:\[[^\]]+\])+)$/.test(s)) return `${s} ${SCOPE}`;
-  if (s.startsWith('html ') || s.startsWith('body ')) return `${SCOPE} ${s.slice(5)}`;
+  if (rootAttr) return [`:root${rootAttr[1]} ${SCOPE} ${rootAttr[2]}`];
+  if (/^:root((?:\[[^\]]+\])+)$/.test(s)) return [`${s} ${SCOPE}`];
+  if (s.startsWith('html ') || s.startsWith('body ')) return [`${SCOPE} ${s.slice(5)}`];
   // Universal (preflight): sertakan wrapper itu sendiri.
-  if (s === '*') return `${SCOPE},${SCOPE} *`;
-  if (s.startsWith('::')) return `${SCOPE}${s},${SCOPE} ${s}`;
-  return `${SCOPE} ${s}`;
+  if (s === '*') return [SCOPE, `${SCOPE} *`];
+  if (s.startsWith('::')) return [`${SCOPE}${s}`, `${SCOPE} ${s}`];
+  return [`${SCOPE} ${s}`];
 }
 
 const scopePlugin = {
@@ -82,7 +89,7 @@ const scopePlugin = {
         if (p.type === 'atrule' && /keyframes$/i.test(p.name)) return;
         p = p.parent;
       }
-      rule.selectors = [...new Set(rule.selectors.flatMap((sel) => scopeSelector(sel).split(',')))];
+      rule.selectors = [...new Set(rule.selectors.flatMap(scopeSelector))];
     });
   },
 };

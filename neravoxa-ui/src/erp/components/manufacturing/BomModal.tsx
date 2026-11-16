@@ -20,7 +20,7 @@ import { ComboboxField } from '../overlays/ComboboxField';
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader } from '../sales/dialog-parts-b';
 import { dialogShellClass } from '../sales/dialog-classes-b';
 import { useInventoryItemOptions } from '../toll/common';
-import { BOM_BASE, errorMessage, num, useProcessOptions, type BomDetail } from './common';
+import { BOM_BASE, errorMessage, num, unitLabel, useProcessOptions, type BomDetail } from './common';
 
 interface LineForm {
   key: string;
@@ -107,7 +107,7 @@ export default function BomModal({ bom, onClose, onSaved }: { bom: BomDetail | n
                 onChange={(v) => setF({ ...f, itemId: v })} placeholder={t('bom.productPlaceholder')} />
             </div>
             <Field label={t('bom.version')} required><Input value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} /></Field>
-            <Field label={t('bom.outputQty', { unit: productUnit })} required hint={t('bom.outputQtyHint')}>
+            <Field label={unitLabel(t('bom.outputQty', { unit: productUnit }))} required hint={t('bom.outputQtyHint')}>
               <NumberInput min={0} step="any" value={f.outputQty} onChange={(e) => setF({ ...f, outputQty: e.target.value })} />
             </Field>
             <Field label={t('bom.name')} className="sm:col-span-2"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
@@ -140,7 +140,7 @@ export default function BomModal({ bom, onClose, onSaved }: { bom: BomDetail | n
                   <ComboboxField label={t('bom.item')} required value={l.itemId} options={itemOptions.filter((o) => o.value !== f.itemId)}
                     onChange={(v) => setLine(l.key, { itemId: v })} placeholder={t('bom.itemPlaceholder')} />
                 </div>
-                <Field label={t('bom.quantity', { unit: unitOf(l.itemId) })} required className="sm:col-span-2">
+                <Field label={unitLabel(t('bom.quantity', { unit: unitOf(l.itemId) }))} required className="sm:col-span-2">
                   <NumberInput min={0} step="any" value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} />
                 </Field>
                 {l.lineType === 'Input' ? (

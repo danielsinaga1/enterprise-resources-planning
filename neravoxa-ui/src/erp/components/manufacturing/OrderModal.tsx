@@ -17,7 +17,7 @@ import { ComboboxField } from '../overlays/ComboboxField';
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader } from '../sales/dialog-parts-b';
 import { dialogShellClass, NONE_VALUE } from '../sales/dialog-classes-b';
 import { useInventoryItemOptions, useWarehouseOptions } from '../toll/common';
-import { BOM_BASE, SPK_BASE, errorMessage, num, qty, todayIso, useBomOptions, type BomDetail, type OrderDetail } from './common';
+import { BOM_BASE, SPK_BASE, errorMessage, num, qty, todayIso, unitLabel, useBomOptions, type BomDetail, type OrderDetail } from './common';
 
 interface SalesOrderOption {
   id: string;
@@ -134,7 +134,7 @@ export default function OrderModal({ order, onClose, onSaved }: { order: OrderDe
                 </Select>
               )}
             </Field>
-            <Field label={t('order.plannedQty', { unit })} required>
+            <Field label={unitLabel(t('order.plannedQty', { unit }))} required>
               <NumberInput min={0} step="any" value={f.plannedQty} disabled={!draft} onChange={(e) => setF({ ...f, plannedQty: e.target.value })} />
             </Field>
             <Field label={t('order.warehouse')} required hint={t('order.warehouseHint')}>

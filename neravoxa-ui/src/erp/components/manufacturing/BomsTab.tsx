@@ -39,7 +39,7 @@ export default function BomsTab({ canEdit }: { canEdit: boolean }) {
         header: t('bom.cols.product'),
         cell: ({ row }) => (
           <div className="flex min-w-0 flex-col items-start gap-0.5">
-            <DocumentLink onClick={() => setOpenId(row.original.id)}>{row.original.itemName}</DocumentLink>
+            <DocumentLink className="font-sans text-sm" onClick={() => setOpenId(row.original.id)}>{row.original.itemName}</DocumentLink>
             <span className="text-xs text-muted-foreground">{row.original.itemCode} · {row.original.bomNumber}</span>
           </div>
         ),

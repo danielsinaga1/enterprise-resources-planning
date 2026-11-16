@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.12.0';
-export const APP_BUILD_DATE = '2026-11-16';
+export const APP_VERSION = '4.12.1';
+export const APP_BUILD_DATE = '2026-11-17';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,16 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.12.1',
+    date: '2026-11-17',
+    title: 'Perbaikan Tampilan',
+    changes: [
+      'Susunan kolom di halaman dan dialog ERP tidak lagi melebar keluar dari wadahnya: isi dialog kini sejajar dengan judulnya dan kartu ringkasan sejajar dengan tabel',
+      'Bayangan tombol dan panel Asisten AI kini tampil sebagaimana mestinya',
+      'Form rencana pemeriksaan mutu: pilihan jenis parameter tidak lagi terpotong; nama item di daftar rencana dan daftar BOM memakai huruf biasa; label kuantitas tidak lagi menampilkan kurung kosong sebelum item dipilih',
+    ],
+  },
   {
     version: '4.12.0',
     date: '2026-11-16',
