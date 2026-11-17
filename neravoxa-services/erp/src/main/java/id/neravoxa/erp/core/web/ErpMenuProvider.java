@@ -48,6 +48,7 @@ public class ErpMenuProvider {
             new Group("Pembelian", "pi pi-shopping-bag", List.of(
                     i("Permintaan Pembelian", "/purchase-requisitions", "purchase_requisition"),
                     i("Purchase Order", "/purchase-orders", "purchase_order"),
+                    i("Pemasok Disetujui", "/approved-suppliers", "purchase_order"),
                     i("Penerimaan Barang", "/goods-receipts", "goods_receipt"),
                     i("Invoice Pembelian", "/purchase", "purchase_invoice"),
                     i("Uang Muka Supplier", "/vendor-deposits", "vendor_deposit"))),

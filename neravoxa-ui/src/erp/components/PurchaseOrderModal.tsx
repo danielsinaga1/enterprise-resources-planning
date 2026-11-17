@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { OptionPicker, type PickerOption as SelectOption } from './purchase-cash/OptionPicker';
+import SupplierApprovalNote from './supplier/SupplierApprovalNote';
 import { FormDialog } from './purchase-cash/FormDialog';
 import { Callout, ErrorAlert } from './purchase-cash/ErrorAlert';
 import { Field, DateInput } from '@/components/shared';
@@ -228,6 +229,8 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
     },
     onSuccess: (po: SavedPo | null, { intent }) => {
       const number = po?.poNumber ?? source?.poNumber ?? '';
+      const supplierWarnings = (po as { supplierWarnings?: string[] } | null)?.supplierWarnings;
+      if (supplierWarnings?.length) toast.warning(supplierWarnings.join(' '), { duration: 10_000 });
       if (intent === 'draft' || !isDraftFlow) {
         afterSave(isEdit ? t('poForm.toastSaved', { number }) : t('poForm.toastDraftSaved', { number }));
       } else if (po?.approvalRequestId) {
@@ -400,6 +403,7 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
           <Input type="text" value={supplierQuoteRef} onChange={(e) => setSupplierQuoteRef(e.target.value)} maxLength={100} placeholder={t('poForm.supplierQuoteRefPlaceholder')} />
         </Field>
       </div>
+      {!isUmum && <SupplierApprovalNote partyId={partyId || null} itemIds={items.map((it) => it.inventoryItemId)} date={date} />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field

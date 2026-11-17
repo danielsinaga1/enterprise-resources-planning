@@ -57,3 +57,12 @@ Purchase Order → (persetujuan bila melewati batas) → Penerimaan Barang (STT/
 - RFQ: Catat penawaran tiap pemasok (harga satuan per barang, PPN, waktu kirim, termin, masa berlaku) atau tandai menolak;
   harga terendah per barang ditandai hijau; pilih pemenang per baris atau Pilih termurah; Buat PO → satu PO per pemasok
   pemenang dengan harga & termin dari penawarannya.
+
+## Pemasok Disetujui (ASL)
+- Menu: Pembelian → Pemasok Disetujui. Daftar pemasok per barang dengan status Disetujui, Bersyarat, atau Diblokir,
+  masa berlaku, kode barang di pemasok, dan lead time.
+- Barang yang punya minimal satu baris ASL hanya boleh dibeli dari pemasok Disetujui/Bersyarat yang berlaku pada tanggal PO;
+  barang lain bebas pemasok.
+- Pengaturan pemeriksaan saat PO diajukan: Nonaktif, Peringatan (PO tetap diajukan), atau Tolak. Pemasok Bersyarat selalu
+  boleh dengan peringatan; pemasok Diblokir wajib diberi alasan. Form PO menampilkan peringatan begitu pemasok & barang dipilih.
+- PO draf tidak diperiksa sampai diajukan.

@@ -8,6 +8,15 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.15.0': {
+    title: 'Approved Suppliers (ASL)',
+    changes: [
+      'New Purchasing → Approved Suppliers menu: suppliers per item with an approved, conditional, or blocked status, validity period, supplier item code, and lead time',
+      'Items with a supplier list can only be bought from approved, currently valid suppliers; other items can still use any supplier',
+      'Check when a PO is submitted: off, warn, or block; conditional suppliers are always allowed with a warning',
+      'The PO form shows a warning as soon as the supplier and items are chosen, and supplier warnings appear after the PO is submitted',
+    ],
+  },
   '4.14.0': {
     title: 'Stock Reservations & Pick Lists',
     changes: [

@@ -107,6 +107,7 @@ public class ErpRouteGuard implements HandlerInterceptor {
             perm("purchase-orders", "purchase_order"),
             perm("purchase-requisitions", "purchase_requisition"),
             perm("rfqs", "purchase_requisition"),
+            perm("approved-suppliers", "purchase_order"),
             write("approval-matrix", "settings"),
             perm("cogs-backfill", "journal"),
             perm("approvals", "approvals"),

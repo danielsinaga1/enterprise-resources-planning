@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.14.0';
+export const APP_VERSION = '4.15.0';
 export const APP_BUILD_DATE = '2026-11-18';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,17 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.15.0',
+    date: '2026-11-18',
+    title: 'Pemasok Disetujui (ASL)',
+    changes: [
+      'Menu baru Pembelian → Pemasok Disetujui: pemasok per barang dengan status disetujui, bersyarat, atau diblokir, masa berlaku, kode barang di pemasok, dan lead time',
+      'Barang yang punya daftar pemasok hanya boleh dibeli dari pemasok yang disetujui dan masih berlaku; barang lain tetap bebas pemasok',
+      'Pemeriksaan saat PO diajukan: nonaktif, peringatan, atau tolak; pemasok bersyarat selalu boleh dengan peringatan',
+      'Form PO langsung menampilkan peringatan begitu pemasok dan barang dipilih, dan peringatan pemasok tampil setelah PO diajukan',
+    ],
+  },
   {
     version: '4.14.0',
     date: '2026-11-18',

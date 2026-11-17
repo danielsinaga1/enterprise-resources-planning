@@ -79,6 +79,7 @@ public class ErpBootstrap {
                 runScript("db/erp/12_quality.sql");
                 runScript("db/erp/13_sales_pricing.sql");
                 runScript("db/erp/14_stock_reservation.sql");
+                runScript("db/erp/15_supplier_approval.sql");
             }
             if (!tableExists("roles")) {
                 log.warn("ERP: tabel db_erp belum ada. Jalankan sql/erp_service/01_schema.sql & 02_seed.sql.");

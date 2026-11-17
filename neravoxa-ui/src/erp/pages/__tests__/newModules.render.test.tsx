@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -23,6 +23,7 @@ import ProductionOrders from '../ProductionOrders';
 import Quality from '../Quality';
 import SalesPricing from '../SalesPricing';
 import StockReservations from '../StockReservations';
+import ApprovedSuppliers from '../ApprovedSuppliers';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -31,6 +32,7 @@ import idManufacturing from '@/locales/id/manufacturing.json';
 import idQuality from '@/locales/id/quality.json';
 import idPricing from '@/locales/id/pricing.json';
 import idReservation from '@/locales/id/reservation.json';
+import idSupplier from '@/locales/id/supplier.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -228,6 +230,16 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
     quantity: 50, openQty: 50, notes: null, isReleased: false, releaseReason: null, releasedAt: null, createdAt: '2026-11-17T01:00:00.000Z',
     createdByName: 'Admin', status: 'Open' }])],
   [/\/pick-lists$/, () => page([PICK])],
+  // Pemasok Disetujui
+  [/\/approved-suppliers\/settings$/, () => ({ mode: 'Block', controlledItems: 1, entries: 2 })],
+  [/\/approved-suppliers$/, () => page([
+    { id: 'as-1', itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, partyId: 's1', partyName: 'PT Pemasok Resmi', status: 'Approved',
+      validFrom: null, validTo: '2026-06-30', supplierItemCode: 'CAT-77', leadTimeDays: 14, notes: null, approvedByName: 'Admin',
+      updatedAt: '2026-11-17T01:00:00.000Z', effectiveStatus: 'Expired' },
+    { id: 'as-2', itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, partyId: 's2', partyName: 'PT Pemasok Hitam', status: 'Blocked',
+      validFrom: null, validTo: null, supplierItemCode: null, leadTimeDays: null, notes: 'Mutu tidak konsisten', approvedByName: 'Admin',
+      updatedAt: '2026-11-17T01:00:00.000Z', effectiveStatus: 'Blocked' },
+  ])],
   [/\/pick-lists\/pl-9$/, () => ({ ...PICK, lines: [{ id: 'pll-1', lineNo: 1, salesOrderItemId: 'soi-1', itemId: ITEM.id, itemCode: ITEM.code,
     itemName: ITEM.name, unit: 'kg', quantity: 50, pickedQty: null, locationHint: 'A-01 · L-001 (50)', soRemaining: 50, reservedQty: 50 }] })],
   [/\/quality\/plans$/, () => page([{ id: 'plan-1', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', stage: 'Receipt', name: 'Penerimaan gabah',
@@ -302,6 +314,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Perintah Produksi & BOM', path: '/production-orders', element: <ProductionOrders />, title: idManufacturing.page.title, tabs: ['orders', 'mrp', 'boms'] },
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
+  { name: 'Pemasok Disetujui', path: '/approved-suppliers', element: <ApprovedSuppliers />, title: idSupplier.page.title, tabs: ['list', 'settings'] },
   { name: 'Reservasi & Pick List', path: '/stock-reservations', element: <StockReservations />, title: idReservation.page.title,
     tabs: ['availability', 'reservations', 'pick-lists', 'settings'] },
 ];
@@ -428,6 +441,19 @@ describe('halaman modul baru tampil tanpa error', () => {
       await settled(idQuality.page.title);
       await user.click((await screen.findAllByRole('button', { name: idQuality.master.plans.create }))[0]!);
       expect(await screen.findByText(idQuality.master.plans.dialogDescription)).toBeInTheDocument();
+      noErrors();
+    });
+
+    it('Pemasok Disetujui: status efektif & dialog ubah dengan catatan wajib untuk pemasok diblokir', async () => {
+      const user = userEvent.setup();
+      renderAt('/approved-suppliers', <ApprovedSuppliers />);
+      await settled(idSupplier.page.title);
+      expect(screen.getByText(idSupplier.status.Expired)).toBeInTheDocument();
+      expect(screen.getByText('Mutu tidak konsisten')).toBeInTheDocument();
+      await user.click(screen.getAllByRole('button', { name: ITEM.name })[1]!);
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(idSupplier.dialog.notesHint.Blocked)).toBeInTheDocument();
+      expect(within(dialog).getByDisplayValue('Mutu tidak konsisten')).toBeInTheDocument();
       noErrors();
     });
 
