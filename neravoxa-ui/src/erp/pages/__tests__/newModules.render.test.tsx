@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -22,6 +22,7 @@ import LotBin from '../LotBin';
 import ProductionOrders from '../ProductionOrders';
 import Quality from '../Quality';
 import SalesPricing from '../SalesPricing';
+import StockReservations from '../StockReservations';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -29,6 +30,7 @@ import idLotbin from '@/locales/id/lotbin.json';
 import idManufacturing from '@/locales/id/manufacturing.json';
 import idQuality from '@/locales/id/quality.json';
 import idPricing from '@/locales/id/pricing.json';
+import idReservation from '@/locales/id/reservation.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -93,6 +95,12 @@ const CREDIT = {
 const PRICE_LIST = {
   id: 'pl-1', code: 'VIP', name: 'Harga VIP', validFrom: '2026-01-01', validTo: null, isActive: true, isDefault: false, notes: null, status: 'Active',
   itemCount: 2, customerCount: 1, updatedAt: '2026-11-16T01:00:00.000Z',
+};
+
+const PICK = {
+  id: 'pl-9', pickNumber: 'PL-202611-0001', date: '2026-11-17', status: 'Open', warehouseId: WH.id, warehouseName: WH.name, salesOrderId: 'so-1',
+  soNumber: 'PSN-202611-0001', customerName: 'PT Pelanggan Uji', notes: null, deliveryOrderId: null, doNumber: null, doStatus: null, pickedAt: null,
+  pickedByName: null, cancelReason: null, createdAt: '2026-11-17T01:00:00.000Z', createdByName: 'Admin', lineCount: 1,
 };
 
 /** Respons tiruan per endpoint GET; yang tidak terdaftar menjawab daftar kosong berhalaman dan dicatat. */
@@ -211,6 +219,17 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
     { id: 'pi2', inventoryItemId: ITEM.id, serviceItemId: null, code: ITEM.code, name: ITEM.name, unit: 'kg', minQty: 100, price: 11500, discountPct: 2 },
   ] })],
   [/\/service-items$/, () => ({ data: [] })],
+  // Reservasi & Pick List
+  [/\/stock-reservations\/settings$/, () => ({ isEnabled: true, activeReservations: 1, openPickLists: 1 })],
+  [/\/stock-reservations\/availability$/, () => page([{ itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg', warehouseId: WH.id,
+    warehouseName: WH.name, stock: 40, qcHeld: 0, reserved: 50, available: -10 }])],
+  [/\/stock-reservations$/, () => page([{ id: 'rs-1', itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg', warehouseId: WH.id,
+    warehouseName: WH.name, sourceType: 'SalesOrder', sourceId: 'so-1', sourceLineId: 'soi-1', sourceNumber: 'PSN-202611-0001', sourceParty: 'PT Pelanggan Uji',
+    quantity: 50, openQty: 50, notes: null, isReleased: false, releaseReason: null, releasedAt: null, createdAt: '2026-11-17T01:00:00.000Z',
+    createdByName: 'Admin', status: 'Open' }])],
+  [/\/pick-lists$/, () => page([PICK])],
+  [/\/pick-lists\/pl-9$/, () => ({ ...PICK, lines: [{ id: 'pll-1', lineNo: 1, salesOrderItemId: 'soi-1', itemId: ITEM.id, itemCode: ITEM.code,
+    itemName: ITEM.name, unit: 'kg', quantity: 50, pickedQty: null, locationHint: 'A-01 · L-001 (50)', soRemaining: 50, reservedQty: 50 }] })],
   [/\/quality\/plans$/, () => page([{ id: 'plan-1', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', stage: 'Receipt', name: 'Penerimaan gabah',
     sampleNote: null, isActive: true, paramCount: 4, updatedAt: '2026-11-16T01:00:00.000Z' }])],
 ];
@@ -283,6 +302,8 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Perintah Produksi & BOM', path: '/production-orders', element: <ProductionOrders />, title: idManufacturing.page.title, tabs: ['orders', 'mrp', 'boms'] },
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
+  { name: 'Reservasi & Pick List', path: '/stock-reservations', element: <StockReservations />, title: idReservation.page.title,
+    tabs: ['availability', 'reservations', 'pick-lists', 'settings'] },
 ];
 
 describe('halaman modul baru tampil tanpa error', () => {
@@ -334,7 +355,8 @@ describe('halaman modul baru tampil tanpa error', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  describe('form & dialog utama terbuka', () => {
+  // Dialog bertahap (klik → muat → isi) bisa melewati batas bawaan 5 detik di mesin yang sedang sibuk.
+  describe('form & dialog utama terbuka', { timeout: 20_000 }, () => {
     const noErrors = () => expect(errors, errors.join('\n')).toEqual([]);
 
     it('Lot & Rak: dialog alokasi penyimpanan, saldo awal, dan pindah rak', async () => {
@@ -407,6 +429,20 @@ describe('halaman modul baru tampil tanpa error', () => {
       await user.click((await screen.findAllByRole('button', { name: idQuality.master.plans.create }))[0]!);
       expect(await screen.findByText(idQuality.master.plans.dialogDescription)).toBeInTheDocument();
       noErrors();
+    });
+
+    it('Reservasi & Pick List: ketersediaan negatif ditandai dan pick list menampilkan saran lokasi', async () => {
+      renderAt('/stock-reservations', <StockReservations />);
+      await settled(idReservation.page.title);
+      expect(await screen.findByText('-10')).toBeInTheDocument();
+      noErrors();
+      const view = renderAt('/stock-reservations?tab=pick-lists&pl=pl-9', <StockReservations />);
+      await settled(idReservation.page.title);
+      expect(await screen.findByText('A-01 · L-001 (50)')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: idReservation.pick.savePicked })).toBeInTheDocument();
+      expect(screen.getByRole('spinbutton', { name: /Kuantitas terambil/ })).toHaveValue(50);
+      noErrors();
+      view.unmount();
     });
 
     it('Harga & Batas Kredit: status kredit, dialog syarat pelanggan, dan form daftar harga bertingkat', async () => {

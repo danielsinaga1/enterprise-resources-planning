@@ -203,6 +203,7 @@
     "edit": "Edit",
     "release": "Release",
     "createRun": "Create production run",
+    "reserve": "Reserve materials",
     "createRequisition": "Requisition shortages",
     "complete": "Complete",
     "reopen": "Reopen",

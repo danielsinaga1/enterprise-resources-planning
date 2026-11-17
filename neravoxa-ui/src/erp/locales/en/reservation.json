@@ -1,0 +1,191 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "failed": "Something went wrong. Try again.",
+    "save": "Save",
+    "saving": "Saving…",
+    "search": "Search",
+    "status": "Status"
+  },
+  "page": {
+    "title": "Reservations & Pick Lists",
+    "tabsLabel": "Stock reservation and pick list sections",
+    "tabs": {
+      "availability": "Availability",
+      "reservations": "Reservations",
+      "pick-lists": "Pick lists",
+      "settings": "Settings"
+    },
+    "description": {
+      "availability": "Stock you can actually promise: warehouse stock minus QC holds and existing reservations.",
+      "reservations": "Stock set aside for specific sales orders and production orders.",
+      "pick-lists": "Warehouse picking lists from sales orders, through to delivery orders.",
+      "settings": "Turn on protection for reserved stock."
+    },
+    "notEnabled": "Stock reservation is off: reservations can't be made and stock isn't protected.",
+    "openSettings": "Open settings"
+  },
+  "sourceTypes": {
+    "SalesOrder": "Sales order",
+    "ProductionOrder": "Production order"
+  },
+  "availability": {
+    "hint": "Available = stock − QC hold − reserved. Red means reservations exceed the stock on hand.",
+    "searchPlaceholder": "Search item code or name",
+    "tableLabel": "Stock availability",
+    "itemLabel": "rows",
+    "filter": "Show",
+    "all": "All stock",
+    "onlyReserved": "Reserved only",
+    "cols": {
+      "item": "Item · warehouse",
+      "stock": "Stock",
+      "qcHeld": "QC hold",
+      "reserved": "Reserved",
+      "available": "Available"
+    },
+    "empty": {
+      "title": "No stock",
+      "description": "Change the search or filter."
+    }
+  },
+  "reservations": {
+    "searchPlaceholder": "Search item, SO/production order number, or customer",
+    "tableLabel": "Stock reservations",
+    "itemLabel": "reservations",
+    "filter": "Show",
+    "openOnly": "Open only",
+    "all": "All (including fulfilled & released)",
+    "cols": {
+      "item": "Item · warehouse",
+      "source": "Document",
+      "quantity": "Reserved",
+      "open": "Open",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "status": {
+      "Open": "Open",
+      "Fulfilled": "Fulfilled",
+      "Released": "Released"
+    },
+    "release": "Release",
+    "releaseTitle": "Release reservation?",
+    "releaseDescription": "{{qty}} {{unit}} of {{item}} for {{source}} becomes free stock again.",
+    "reason": "Reason (optional)",
+    "empty": {
+      "title": "No reservations yet",
+      "description": "Reservations are made from the sales order or production order detail."
+    }
+  },
+  "reserve": {
+    "button": "Reserve stock",
+    "title": "Reserve stock {{number}}",
+    "description": "Set aside warehouse stock for this document. Reserved stock can't be used by other delivery orders, production, or transfers.",
+    "warehouse": "Warehouse",
+    "warehousePlaceholder": "Select warehouse",
+    "tableLabel": "Lines that can be reserved",
+    "cols": {
+      "item": "Item",
+      "remaining": {
+        "SalesOrder": "Not yet delivered",
+        "ProductionOrder": "Not yet consumed"
+      },
+      "reserved": "Already reserved",
+      "available": "Available in warehouse",
+      "quantity": "Reserve in this warehouse"
+    },
+    "stockOf": "stock {{stock}}",
+    "qtyFor": "Reservation quantity for {{name}}",
+    "otherWarehouses": "In other warehouses: {{list}}",
+    "noLines": "This document has no item lines.",
+    "hint": "Leave empty or enter 0 to release a line's reservation in this warehouse. Reservations shrink by themselves as items are delivered/consumed.",
+    "all": "Reserve everything available",
+    "releaseAll": "Release all reservations",
+    "releaseReason": "Released from the reservation dialog",
+    "saved": "Reservations saved ({{count}} lines changed).",
+    "released": "Reservation released.",
+    "shortfall": "Not enough stock for some lines: {{items}}.",
+    "disabled": "Stock reservation is off. Turn it on in Reservations & Pick Lists → Settings.",
+    "notReservable": {
+      "SalesOrder": "Only submitted sales orders that aren't fully delivered can be reserved.",
+      "ProductionOrder": "Only released or in-progress production orders can be reserved."
+    }
+  },
+  "pick": {
+    "hint": "A pick list is made from a sales order's undelivered items in one warehouse, with bin/lot suggestions when Lots & Bins is on. Once picked, turn it into a delivery order.",
+    "searchPlaceholder": "Search pick list, SO number, or customer",
+    "tableLabel": "Pick lists",
+    "itemLabel": "pick lists",
+    "allStatuses": "All statuses",
+    "active": "Active (open & picked)",
+    "create": "Create pick list",
+    "createDescription": "Lines come from the sales order's undelivered items.",
+    "soPlaceholder": "Select sales order",
+    "date": "Date",
+    "notes": "Notes",
+    "loading": "Loading…",
+    "created": "Pick list {{number}} created.",
+    "pickedSaved": "Picked quantities saved.",
+    "cancelled": "Pick list cancelled.",
+    "delivered": "Delivery order {{number}} created.",
+    "doLinked": "Already turned into delivery order {{number}}.",
+    "cancelReason": "Cancelled: {{reason}}",
+    "cols": {
+      "number": "Number",
+      "salesOrder": "Sales order",
+      "warehouse": "Warehouse",
+      "lines": "Lines"
+    },
+    "status": {
+      "Open": "Open",
+      "Picked": "Picked",
+      "Delivered": "Delivered",
+      "Cancelled": "Cancelled"
+    },
+    "lines": {
+      "label": "Pick list lines",
+      "item": "Item",
+      "location": "Pick from",
+      "quantity": "Requested",
+      "reserved": "Reserved",
+      "picked": "Picked",
+      "pickedFor": "Picked quantity for {{name}}",
+      "noLocation": "Any location"
+    },
+    "savePicked": "Save picked",
+    "reopen": "Reopen",
+    "deliver": "Create delivery order",
+    "deliverTitle": "Delivery order details",
+    "deliverConfirm": "Create delivery order",
+    "vehicle": "Vehicle no.",
+    "driver": "Driver",
+    "recipient": "Recipient",
+    "cancel": "Cancel pick list",
+    "cancelConfirm": "Cancel it",
+    "cancelReasonLabel": "Cancellation reason",
+    "print": {
+      "button": "Print",
+      "title": "Pick List",
+      "code": "Code",
+      "picker": "Picked by",
+      "checker": "Checked by"
+    },
+    "fromSo": "Create pick list",
+    "empty": {
+      "title": "No pick lists yet",
+      "description": "Create a pick list from a sales order that's ready to ship."
+    }
+  },
+  "settings": {
+    "title": "Stock reservation",
+    "enabled": "Turn on stock reservation",
+    "point1": "Reservations are made per sales order line or production order material, in a specific warehouse.",
+    "point2": "When on, outgoing stock (delivery orders, production consumption, transfers, manual issues) that uses another document's reserved stock is rejected.",
+    "point3": "Reservations shrink by themselves as items are delivered/consumed, and end when the SO/production order is completed or cancelled.",
+    "summary": "{{reservations}} open reservations, {{pickLists}} active pick lists.",
+    "saved": "Reservation settings saved."
+  }
+}

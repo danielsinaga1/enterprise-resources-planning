@@ -187,7 +187,7 @@ BEGIN
     SELECT name INTO v_item FROM inventory_items WHERE id = NEW.item_id;
     SELECT name INTO v_wh FROM warehouses WHERE id = NEW.warehouse_id;
     RAISE EXCEPTION 'Stok % di % tinggal % setelah gerakan %, sedangkan % masih ditahan QC (belum diperiksa atau ditolak tanpa tindak lanjut). Selesaikan pemeriksaannya di menu Mutu (QC) dulu.',
-      v_item, v_wh, round(COALESCE(v_stock, 0), 3), NEW.movement_number, round(v_held, 3)
+      v_item, v_wh, erp_qty_text(v_stock), NEW.movement_number, erp_qty_text(v_held)
       USING ERRCODE = 'P0QC1';
   END IF;
   RETURN NULL;

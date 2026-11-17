@@ -189,7 +189,7 @@ public class ErpLotBinAllocationService {
     }
 
     /** Saldo tersedia (> 0) item × gudang, urutan FEFO: kedaluwarsa terdekat, lot lebih lama, lalu urutan rak. */
-    List<Map<String, Object>> available(String itemId, String warehouseId) {
+    public List<Map<String, Object>> available(String itemId, String warehouseId) {
         List<Map<String, Object>> rows = jdbc.queryForList("SELECT x.bin_id AS \"binId\", b.code AS \"binCode\", x.lot_id AS \"lotId\", "
                 + "l.lot_number AS \"lotNumber\", " + day("l.expiry_date") + " AS \"expiryDate\", x.qty AS \"quantity\" FROM (SELECT a.bin_id, a.lot_id, "
                 + "SUM(" + LbSql.SIGNED + ") AS qty" + LbSql.ALLOC_FROM + "WHERE a.item_id = :i AND a.warehouse_id = :w AND" + LbSql.ALLOC_ACTIVE

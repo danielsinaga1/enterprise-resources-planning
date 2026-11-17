@@ -151,6 +151,11 @@ END $$;
 -- Diperiksa saat commit (DEFERRABLE INITIALLY DEFERRED) supaya pembatalan berpasangan dalam satu transaksi (mis. bahan
 -- & hasil produksi) dinilai setelah semuanya diterapkan. ERRCODE P0LB1 dipetakan ke HTTP 400 dengan pesan ini.
 -- ------------------------------------------------------------
+-- Kuantitas untuk pesan error: tanpa nol di belakang, koma desimal (65 / 65,5 — bukan "65.000" yang terbaca enam puluh lima ribu).
+CREATE OR REPLACE FUNCTION erp_qty_text(p NUMERIC) RETURNS TEXT AS $$
+  SELECT replace(rtrim(rtrim(round(COALESCE(p, 0), 3)::text, '0'), '.'), '.', ',');
+$$ LANGUAGE sql IMMUTABLE;
+
 CREATE OR REPLACE FUNCTION lot_bin_check_movement_cancel() RETURNS trigger AS $$
 DECLARE
   r RECORD;
@@ -173,7 +178,7 @@ BEGIN
       v_place := COALESCE('rak ' || (SELECT code FROM warehouse_bins WHERE id = r.bin_id), 'tanpa rak')
               || COALESCE(' / lot ' || (SELECT lot_number FROM inventory_lots WHERE id = r.lot_id), '');
       RAISE EXCEPTION 'Gerakan stok % tidak bisa dibatalkan: isi % sudah diambil atau dipindah (saldo akan menjadi %). Ubah dulu alokasi pengambilannya di menu Lot & Rak.',
-        NEW.movement_number, v_place, round(v_balance, 3)
+        NEW.movement_number, v_place, erp_qty_text(v_balance)
         USING ERRCODE = 'P0LB1';
     END IF;
   END LOOP;

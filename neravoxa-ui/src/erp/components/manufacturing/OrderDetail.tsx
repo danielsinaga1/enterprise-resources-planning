@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ClipboardPen, Factory, Layers, Pencil, Play, RotateCcw, Send, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle2, ClipboardPen, Factory, Layers, PackageOpen, Pencil, Play, RotateCcw, Send, Trash2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -20,6 +20,7 @@ import { ConfirmDialog, DateInput, Field, StatusBadge } from '@/components/share
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader } from '../sales/dialog-parts-b';
 import { dialogShellClass } from '../sales/dialog-classes-b';
 import OrderModal from './OrderModal';
+import ReserveDialog from '../reservation/ReserveDialog';
 import { SPK_BASE, STATUS_TONE, errorMessage, money, num, qty, todayIso, type OrderDetail as Detail } from './common';
 
 type Confirm = 'release' | 'delete' | 'cancel' | 'complete' | 'reopen' | null;
@@ -40,6 +41,7 @@ export default function OrderDetail({ id, canEdit, canRequisition, onClose }: {
   const [runOpen, setRunOpen] = useState(false);
   const [prOpen, setPrOpen] = useState(false);
   const [subOpen, setSubOpen] = useState(false);
+  const [reserveOpen, setReserveOpen] = useState(false);
 
   const applied = (d: Detail, message: string) => {
     toast.success(message);
@@ -241,6 +243,7 @@ export default function OrderDetail({ id, canEdit, canRequisition, onClose }: {
               {open && <Button variant="outline" onClick={() => setEditing(true)}><Pencil aria-hidden />{t('order.edit')}</Button>}
               {status === 'Draft' && <Button onClick={() => setConfirm('release')}><Send aria-hidden />{t('order.release')}</Button>}
               {workable && <Button onClick={() => setRunOpen(true)}><Play aria-hidden />{t('order.createRun')}</Button>}
+              {workable && <Button variant="outline" onClick={() => setReserveOpen(true)}><PackageOpen aria-hidden />{t('order.reserve')}</Button>}
               {open && canRequisition && inputs.some((l) => !l.manufactured && num(l.shortageAll) > 0) && (
                 <Button variant="outline" onClick={() => setPrOpen(true)}><ClipboardPen aria-hidden />{t('order.createRequisition')}</Button>
               )}
@@ -272,6 +275,7 @@ export default function OrderDetail({ id, canEdit, canRequisition, onClose }: {
             onConfirm={(reason) => act.mutate({ action: confirm, note: reason })}
           />
         )}
+        {o && reserveOpen && <ReserveDialog sourceType="ProductionOrder" sourceId={o.id} onClose={() => setReserveOpen(false)} />}
         {o && runOpen && <RunDialog order={o} onClose={() => setRunOpen(false)} onCreated={(draftId) => {
           setRunOpen(false);
           navigate(`/inventory?tab=production&view=draft&draft=${draftId}`);

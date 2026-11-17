@@ -173,3 +173,14 @@
 - Pesan tindakan MRP: bila SPK, PO, atau SPP datang setelah dibutuhkan, MRP menyarankan "Majukan dari tanggal X ke
   tanggal Y" untuk dokumen itu (bukan pesanan baru) — hubungi pemasok/atur ulang jadwal SPK-nya. Pasokan yang tidak
   dibutuhkan ditandai "Berlebih" dan bisa ditunda atau dibatalkan.
+
+## Reservasi Stok & Pick List
+- Menu: Persediaan & Produksi → Reservasi & Pick List. Tab: Ketersediaan, Reservasi, Pick list, Pengaturan.
+- Aktifkan dulu di tab Pengaturan. Saat aktif, stok yang direservasi tidak bisa dikeluarkan untuk dokumen lain
+  (Surat Jalan, pemakaian produksi, transfer, keluar manual) — dijaga database, pesan errornya menyebut stok & reservasinya.
+- Reservasi dibuat dari detail Sales Order (tombol Reservasi stok) atau detail SPK (tombol Reservasi bahan), per gudang:
+  isi kuantitas per baris, atau Reservasi semua yang tersedia (kekurangan dilaporkan).
+- Reservasi menyusut sendiri saat barang dikirim/dipakai dan habis saat SO/SPK selesai atau dibatalkan; bisa dilepas manual.
+- Ketersediaan = stok − ditahan QC − direservasi, per barang × gudang. Angka negatif berarti reservasi melebihi stok.
+- Pick list: dari detail SO (Buat pick list) atau tab Pick list. Baris = sisa barang SO di satu gudang, dengan saran rak/lot
+  FEFO bila Lot & Rak aktif. Alur: Terbuka → isi kuantitas terambil (Terambil) → Buat Surat Jalan. Bisa dicetak.

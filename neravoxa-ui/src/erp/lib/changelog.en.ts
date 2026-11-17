@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.14.0': {
+    title: 'Stock Reservations & Pick Lists',
+    changes: [
+      'New Inventory & Production → Reservations & Pick Lists menu: stock availability per item × warehouse (stock − QC hold − reserved), reservation list, pick lists, and settings',
+      'Reserve stock from the sales order and production order detail, per warehouse: per line or "reserve everything available" with a shortfall report; reservations shrink by themselves as items are delivered/consumed',
+      'With reservations on, reserved stock can\'t be issued for another document\'s delivery order, production, or transfer',
+      'Pick lists from sales orders with bin/lot suggestions (when Lots & Bins is on): confirm picked quantities, print, then turn into a delivery order',
+      'Stock rejection messages (reservations, QC holds, Lots & Bins) now write quantities without trailing decimal zeros, e.g. "65" instead of "65.000"',
+    ],
+  },
   '4.13.0': {
     title: 'Selling Prices & Credit Limits',
     changes: [

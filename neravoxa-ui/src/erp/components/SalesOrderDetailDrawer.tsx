@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { Pencil, Send, Ban, Truck, CheckCircle2, Download, Receipt } from 'lucide-react';
+import { Pencil, Send, Ban, Truck, CheckCircle2, Download, Receipt, PackageOpen, ListChecks } from 'lucide-react';
 import SalesInvoiceModal from './SalesInvoiceModal';
 import { LOCALE, formatRupiah, formatDate } from '@/lib/format';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,9 @@ import { useCompanyPDF } from '../lib/pdf/useCompanyPDF';
 import { mergeInvoicePdfWithAttachments } from '../lib/pdf/mergePdfWithAttachments';
 import type { AttachmentRef } from '../lib/pdf/mergePdfWithAttachments';
 import CreditStatusNote from './pricing/CreditStatusNote';
+import ReserveDialog from './reservation/ReserveDialog';
+import { useNavigate } from '@/lib/router';
+import { can } from '@/lib/permissions';
 import { CREDIT_MANAGE_CAP, errorCode } from './pricing/common';
 
 interface Props {
@@ -43,6 +46,9 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
   const company = useCompanyPDF();
   // Sales Order di atas batas kredit: pesan penolakan, menunggu persetujuan pengelola kredit.
   const [creditOverrideMsg, setCreditOverrideMsg] = useState('');
+  const [reserveOpen, setReserveOpen] = useState(false);
+  const navigate = useNavigate();
+  const { t: tr } = useTranslation('reservation');
   const [genDOOpen, setGenDOOpen] = useState(false);
   const [genItems, setGenItems] = useState<Record<string, number>>({});
   const [genWarehouseId, setGenWarehouseId] = useState('');
@@ -636,6 +642,16 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
                     <Receipt aria-hidden /> {t('salesOrderDetailDrawer.invoiceServices')}
                   </Button>
                 )}
+                {canGenerateDO && !genDOOpen && (can('inventory', 'edit') || can('sales_order', 'edit')) && (
+                  <Button variant="outline" className="max-sm:h-11" onClick={() => setReserveOpen(true)}>
+                    <PackageOpen aria-hidden /> {tr('reserve.button')}
+                  </Button>
+                )}
+                {canGenerateDO && !genDOOpen && (can('inventory', 'edit') || can('delivery_order', 'edit')) && (
+                  <Button variant="outline" className="max-sm:h-11" onClick={() => navigate(`/stock-reservations?tab=pick-lists&newPick=${so.id}`)}>
+                    <ListChecks aria-hidden /> {tr('pick.fromSo')}
+                  </Button>
+                )}
                 {canGenerateDO && !genDOOpen && (
                   <Button className="max-sm:h-11" onClick={() => setGenDOOpen(true)}>
                     <Truck aria-hidden /> {t('salesOrderDetailDrawer.generateDo.title')}
@@ -657,6 +673,8 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
           }}
         />
       )}
+
+      {so && reserveOpen && <ReserveDialog sourceType="SalesOrder" sourceId={so.id} onClose={() => setReserveOpen(false)} />}
 
       <ConfirmDialog
         open={!!creditOverrideMsg}

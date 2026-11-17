@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.13.0';
-export const APP_BUILD_DATE = '2026-11-17';
+export const APP_VERSION = '4.14.0';
+export const APP_BUILD_DATE = '2026-11-18';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.14.0',
+    date: '2026-11-18',
+    title: 'Reservasi Stok & Pick List',
+    changes: [
+      'Menu baru Persediaan & Produksi → Reservasi & Pick List: ketersediaan stok per barang × gudang (stok − ditahan QC − direservasi), daftar reservasi, pick list, dan pengaturan',
+      'Reservasi stok dari detail Sales Order dan SPK, per gudang: per baris atau "reservasi semua yang tersedia" dengan laporan kekurangan; reservasi menyusut sendiri saat barang dikirim/dipakai',
+      'Saat reservasi aktif, stok yang sudah direservasi tidak bisa dikeluarkan untuk Surat Jalan, produksi, atau transfer dokumen lain',
+      'Pick list dari Sales Order dengan saran rak/lot (bila Lot & Rak aktif): konfirmasi kuantitas terambil, cetak, lalu jadikan Surat Jalan',
+      'Pesan penolakan stok (reservasi, penahanan QC, Lot & Rak) kini menulis kuantitas tanpa nol desimal, mis. "65" bukan "65.000"',
+    ],
+  },
   {
     version: '4.13.0',
     date: '2026-11-17',
