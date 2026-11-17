@@ -111,7 +111,8 @@ const AttachmentUpload: React.FC<AttachmentUploadProps> = ({ referenceType, refe
           <span className="flex items-center justify-center gap-2 py-1">
             <Upload size={16} className="text-muted-foreground" aria-hidden />
             <span className="text-xs text-muted-foreground">
-              {t('attachmentUpload.dropzone')}
+              {/* "Bukti transfer" hanya untuk pembayaran; dokumen lain memakai teks lampiran umum. */}
+              {t(referenceType === 'payment' ? 'attachmentUpload.dropzone' : 'attachmentUpload.dropzoneGeneric')}
             </span>
           </span>
         )}

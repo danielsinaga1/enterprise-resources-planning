@@ -15,6 +15,7 @@ export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
       'The AI Assistant button and panel now show their shadow as intended',
       'Quality inspection plan form: the parameter type choice is no longer cut off; item names in the plan list and the BOM list use the regular typeface; quantity labels no longer show empty brackets before an item is chosen',
       'MRP action messages: document numbers are no longer written twice (e.g. "PO PO-…") and the excess-supply sentence is clearer',
+      'Attachment upload boxes outside payments (tax invoices, withholding slips, delivery notes, goods receipts, sales orders, journals) no longer say "proof of transfer"',
     ],
   },
   '4.12.0': {

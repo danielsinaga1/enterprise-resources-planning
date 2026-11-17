@@ -341,6 +341,7 @@
     "tooMany": "Up to {{max}} files at once.",
     "uploading": "Uploading...",
     "dropzone": "Drag files here or click to upload proof of transfer",
+    "dropzoneGeneric": "Drag files here or click to upload an attachment",
     "hint": "JPG, PNG, PDF (max {{size}}, up to {{max}} files)",
     "choose": "Choose attachment files",
     "dismiss": "Dismiss message"

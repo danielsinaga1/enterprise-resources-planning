@@ -34,6 +34,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Bayangan tombol dan panel Asisten AI kini tampil sebagaimana mestinya',
       'Form rencana pemeriksaan mutu: pilihan jenis parameter tidak lagi terpotong; nama item di daftar rencana dan daftar BOM memakai huruf biasa; label kuantitas tidak lagi menampilkan kurung kosong sebelum item dipilih',
       'Pesan tindakan MRP: nomor dokumen tidak lagi ditulis ganda (mis. "PO PO-…") dan kalimat pasokan berlebih diperjelas',
+      'Kotak unggah lampiran di luar pembayaran (faktur pajak, bukti potong, surat jalan, STT, SO, jurnal) tidak lagi bertuliskan "bukti transfer"',
     ],
   },
   {

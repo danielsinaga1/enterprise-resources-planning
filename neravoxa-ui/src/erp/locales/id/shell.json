@@ -341,6 +341,7 @@
     "tooMany": "Maksimal {{max}} file sekaligus.",
     "uploading": "Mengupload...",
     "dropzone": "Seret file atau klik untuk upload bukti transfer",
+    "dropzoneGeneric": "Seret file atau klik untuk upload lampiran",
     "hint": "JPG, PNG, PDF (maks {{size}}, maks {{max}} file)",
     "choose": "Pilih file lampiran",
     "dismiss": "Tutup pesan"
