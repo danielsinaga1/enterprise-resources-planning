@@ -2,6 +2,7 @@ package id.neravoxa.erp.support;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.boot.SpringApplication;
@@ -16,8 +17,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Server pratinjau lokal modul ERP — <b>hanya untuk pengembangan</b>, tidak ikut dikemas ke aplikasi.
@@ -25,7 +31,9 @@ import java.util.Map;
  * <p>Menjalankan konteks uji ({@link ErpTestApplication}: PostgreSQL embedded berisi skema + seed) sebagai
  * server HTTP sungguhan di {@code 127.0.0.1:8091}, sehingga UI bisa dicoba di browser tanpa database,
  * kata sandi, maupun login platform. Setiap permintaan dijalankan sebagai super-admin
- * {@code erp.preview@test.local}. Data hilang saat server dimatikan.
+ * {@code erp.preview@test.local}, kecuali browser mengirim cookie {@value #AS_COOKIE} berisi
+ * {@code email|ROLE,ROLE} (di-URL-encode) — dipakai pemilih pengguna di UI pratinjau untuk mencoba alur
+ * multi-pengguna (persetujuan berjenjang) dan tampilan per-role. Data hilang saat server dimatikan.
  *
  * <pre>
  *   neravoxa-services&gt; ./gradlew :erp:previewServer
@@ -34,7 +42,36 @@ import java.util.Map;
  */
 public final class ErpPreviewServer {
 
+    /** Cookie penyamaran pengguna pratinjau: {@code email|ROLE,ROLE}. */
+    static final String AS_COOKIE = "erp_preview_as";
+    private static final Pattern AS_VALUE = Pattern.compile("([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+)\\|([A-Z_]+(?:,[A-Z_]+)*)");
+
     private ErpPreviewServer() {
+    }
+
+    /** Autentikasi untuk permintaan ini: dari cookie pratinjau bila sah, selain itu super-admin bawaan. */
+    static UsernamePasswordAuthenticationToken authenticationFor(HttpServletRequest request) {
+        String email = "erp.preview@test.local";
+        List<String> roles = List.of("SUPER_ADMIN");
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if (!AS_COOKIE.equals(cookie.getName())) {
+                    continue;
+                }
+                try {
+                    Matcher m = AS_VALUE.matcher(URLDecoder.decode(cookie.getValue(), StandardCharsets.UTF_8));
+                    if (m.matches()) {
+                        email = m.group(1);
+                        roles = Arrays.asList(m.group(2).split(","));
+                    }
+                } catch (IllegalArgumentException ignored) {
+                    // Nilai cookie rusak: tetap sebagai super-admin bawaan.
+                }
+            }
+        }
+        return new UsernamePasswordAuthenticationToken(email, null,
+                roles.stream().map(r -> new SimpleGrantedAuthority("ROLE_" + r)).toList());
     }
 
     public static void main(String[] args) {
@@ -52,13 +89,11 @@ public final class ErpPreviewServer {
 
         @Bean
         FilterRegistrationBean<OncePerRequestFilter> erpPreviewAdminFilter() {
-            var auth = new UsernamePasswordAuthenticationToken("erp.preview@test.local", null,
-                    List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")));
             var registration = new FilterRegistrationBean<OncePerRequestFilter>(new OncePerRequestFilter() {
                 @Override
                 protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                                 FilterChain chain) throws ServletException, IOException {
-                    SecurityContextHolder.getContext().setAuthentication(auth);
+                    SecurityContextHolder.getContext().setAuthentication(authenticationFor(request));
                     try {
                         chain.doFilter(request, response);
                     } finally {

@@ -100,7 +100,7 @@ export default function MatrixTab({ canAdmin }: { canAdmin: boolean }) {
                       {canAdmin ? <NumberInput aria-label={t('matrix.minAmount')} min={0} step="any" value={r.minAmount} onChange={(e) => update(r.key, { minAmount: e.target.value })} />
                         : <span className="num">≥ {money(r.minAmount)}</span>}
                     </td>
-                    <td className="px-2 py-1"><Switch checked={r.isActive} disabled={!canAdmin} onCheckedChange={(v: boolean) => update(r.key, { isActive: v })} /></td>
+                    <td className="px-2 py-1"><Switch aria-label={`${t('matrix.active')} — L${i + 1}`} checked={r.isActive} disabled={!canAdmin} onCheckedChange={(v: boolean) => update(r.key, { isActive: v })} /></td>
                     <td className="px-2 py-1 text-right">
                       {canAdmin && (
                         <Button variant="ghost" size="icon" aria-label={t('matrix.removeLevel', { n: i + 1 })}

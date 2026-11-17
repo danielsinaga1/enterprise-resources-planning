@@ -40,6 +40,11 @@ master data lewat UI atau API. Entri pratinjau (`src/erp/preview/main.tsx`) memu
 dengan aplikasi sungguhan, tetapi tanpa sidebar/topbar platform — pindah halaman lewat Ctrl+K. Tidak
 ikut ke `npm run build`.
 
+Pemilih **Sebagai** di bilah pratinjau mengganti pengguna/role (super admin, Admin ERP, Akuntan, Staff
+Produksi, Viewer) untuk mencoba alur multi-pengguna — mis. pengaju vs penyetuju SPP — dan tampilan
+per-role. Pengguna baru tercatat di ERP saat pertama kali dipilih, jadi pilih dulu sekali sebelum
+menjadikannya pemegang jabatan.
+
 ## Pemeriksaan
 
 ```bash

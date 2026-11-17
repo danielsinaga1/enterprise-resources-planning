@@ -33,6 +33,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Susunan kolom di halaman dan dialog ERP tidak lagi melebar keluar dari wadahnya: isi dialog kini sejajar dengan judulnya dan kartu ringkasan sejajar dengan tabel',
       'Bayangan tombol dan panel Asisten AI kini tampil sebagaimana mestinya',
       'Form rencana pemeriksaan mutu: pilihan jenis parameter tidak lagi terpotong; nama item di daftar rencana dan daftar BOM memakai huruf biasa; label kuantitas tidak lagi menampilkan kurung kosong sebelum item dipilih',
+      'Pesan tindakan MRP: nomor dokumen tidak lagi ditulis ganda (mis. "PO PO-…") dan kalimat pasokan berlebih diperjelas',
     ],
   },
   {

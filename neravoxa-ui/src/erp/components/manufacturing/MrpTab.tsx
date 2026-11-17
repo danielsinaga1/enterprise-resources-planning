@@ -263,7 +263,8 @@ export default function MrpTab({ canEdit, canRequisition }: { canEdit: boolean; 
 function RefLink({ message }: { message: MrpMessage }) {
   const { t } = useTranslation('manufacturing');
   const navigate = useNavigate();
-  const label = `${t(`mrp.sources.${message.source}`)} ${message.refNumber ?? ''}`.trim();
+  // Nomor dokumen sudah memuat awalannya (SPK-…, PO-…, SPP-…); jenis sumber hanya dipakai bila nomornya tidak ada.
+  const label = message.refNumber || t(`mrp.sources.${message.source}`);
   const to = message.source === 'PRODUCTION' ? `/production-orders?spk=${message.refId}`
     : message.source === 'REQUISITION' ? `/purchase-requisitions?pr=${message.refId}` : null;
   if (!to || !message.refId) return <span className="font-medium">{label}</span>;

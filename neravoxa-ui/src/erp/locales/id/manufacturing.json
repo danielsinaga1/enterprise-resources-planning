@@ -333,7 +333,7 @@
     "buyValueHint": "≈ {{value}}",
     "msg": {
       "rescheduleIn": "Majukan dari {{from}} ke {{to}} ({{qty}}):",
-      "excess": "Berlebih {{qty}} (perlu {{from}} tidak dibutuhkan):"
+      "excess": "Berlebih {{qty}} (jadwal {{from}}, tidak dibutuhkan):"
     },
     "sources": {
       "PRODUCTION": "SPK",
