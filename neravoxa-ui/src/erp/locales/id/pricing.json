@@ -1,0 +1,173 @@
+{
+  "common": {
+    "cancel": "Batal",
+    "failed": "Gagal memproses. Coba lagi.",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "search": "Cari",
+    "status": "Status"
+  },
+  "page": {
+    "title": "Harga & Batas Kredit",
+    "tabsLabel": "Bagian harga & batas kredit",
+    "tabs": {
+      "credit": "Batas kredit",
+      "lists": "Daftar harga",
+      "settings": "Pengaturan"
+    },
+    "description": {
+      "credit": "Pemakaian kredit tiap pelanggan: piutang ditambah Sales Order yang belum ditagih.",
+      "lists": "Harga jual per barang dan jasa, untuk pelanggan tertentu atau sebagai harga bawaan.",
+      "settings": "Cara batas kredit diberlakukan saat Sales Order diajukan."
+    }
+  },
+  "credit": {
+    "hint": "Klik pelanggan untuk mengatur batas kredit, penahanan kredit, dan daftar harganya. Pelanggan tanpa batas tidak diperiksa.",
+    "searchPlaceholder": "Cari nama pelanggan",
+    "tableLabel": "Batas kredit pelanggan",
+    "itemLabel": "pelanggan",
+    "priceList": "Daftar harga {{code}}",
+    "usage": "terpakai {{pct}}%",
+    "saved": "Syarat penjualan pelanggan disimpan.",
+    "cols": {
+      "customer": "Pelanggan",
+      "limit": "Batas kredit",
+      "ar": "Piutang",
+      "openOrders": "SO belum ditagih",
+      "exposure": "Pemakaian",
+      "available": "Sisa",
+      "status": "Status"
+    },
+    "status": {
+      "hold": "Ditahan",
+      "unlimited": "Tanpa batas",
+      "over": "Melebihi batas",
+      "ok": "Dalam batas"
+    },
+    "filter": {
+      "label": "Tampilkan",
+      "all": "Semua",
+      "limited": "Yang punya batas",
+      "over": "Melebihi batas",
+      "hold": "Kredit ditahan"
+    },
+    "empty": {
+      "title": "Tidak ada pelanggan",
+      "description": "Ubah pencarian atau filter."
+    },
+    "dialog": {
+      "description": "Batas kredit, penahanan kredit, dan daftar harga pelanggan ini.",
+      "limit": "Batas kredit (Rp)",
+      "limitHint": "Kosongkan untuk tanpa batas.",
+      "hold": "Tahan kredit pelanggan ini",
+      "holdReason": "Alasan penahanan",
+      "holdReasonPlaceholder": "Mis. giro ditolak, piutang lewat 90 hari",
+      "noCap": "Batas dan penahanan kredit hanya bisa diubah pengelola kredit.",
+      "priceList": "Daftar harga",
+      "priceListHint": "Dipakai untuk harga usulan di Sales Order dan Penawaran.",
+      "defaultList": "Ikuti daftar harga bawaan"
+    }
+  },
+  "lists": {
+    "hint": "Harga usulan diambil dari daftar harga pelanggan; bila tidak ada, dari daftar bawaan. Pengguna tetap bisa mengubah harga di form.",
+    "searchPlaceholder": "Cari kode atau nama daftar",
+    "tableLabel": "Daftar harga",
+    "itemLabel": "daftar harga",
+    "create": "Daftar harga baru",
+    "editTitle": "Ubah daftar harga",
+    "dialogDescription": "Harga per barang atau jasa. Tingkat kuantitas: harga berlaku mulai kuantitas minimum itu.",
+    "saved": "Daftar harga disimpan.",
+    "deleted": "Daftar harga dihapus.",
+    "delete": "Hapus daftar",
+    "deleteConfirm": "Hapus daftar harga ini?",
+    "deleteHint": "Daftar yang masih dipakai pelanggan tidak bisa dihapus; nonaktifkan saja.",
+    "default": "Daftar harga bawaan",
+    "allOthers": "Semua lainnya",
+    "always": "Selalu berlaku",
+    "from": "Mulai {{date}}",
+    "until": "Sampai {{date}}",
+    "cols": {
+      "name": "Daftar harga",
+      "validity": "Masa berlaku",
+      "items": "Baris",
+      "customers": "Pelanggan"
+    },
+    "status": {
+      "Active": "Berlaku",
+      "Scheduled": "Belum berlaku",
+      "Expired": "Kedaluwarsa",
+      "Inactive": "Nonaktif"
+    },
+    "empty": {
+      "title": "Belum ada daftar harga",
+      "description": "Buat daftar harga bawaan, lalu daftar khusus untuk pelanggan tertentu."
+    },
+    "fields": {
+      "code": "Kode",
+      "name": "Nama",
+      "validFrom": "Berlaku mulai",
+      "validTo": "Berlaku sampai",
+      "active": "Aktif",
+      "default": "Daftar bawaan",
+      "defaultHint": "Daftar bawaan dipakai pelanggan yang tidak punya daftar harga sendiri. Hanya satu daftar yang bisa menjadi bawaan.",
+      "notes": "Catatan"
+    },
+    "rows": {
+      "title": "Harga",
+      "hint": "Kuantitas minimum 0 berlaku untuk semua kuantitas. Untuk harga bertingkat, buat beberapa baris barang yang sama dengan kuantitas minimum berbeda.",
+      "type": "Jenis",
+      "product": "Barang",
+      "service": "Jasa",
+      "item": "Barang/jasa baris {{n}}",
+      "itemPlaceholder": "Pilih barang",
+      "servicePlaceholder": "Pilih jasa",
+      "minQty": "Kuantitas min.",
+      "price": "Harga (Rp)",
+      "discount": "Diskon %",
+      "add": "Tambah baris",
+      "remove": "Hapus baris {{n}}"
+    }
+  },
+  "settings": {
+    "title": "Pemeriksaan batas kredit",
+    "mode": "Cara pemeriksaan",
+    "modes": {
+      "Off": {
+        "label": "Nonaktif",
+        "hint": "Batas kredit hanya ditampilkan, tidak diperiksa."
+      },
+      "Warn": {
+        "label": "Peringatan",
+        "hint": "Sales Order tetap bisa diajukan; pengguna melihat peringatan."
+      },
+      "Block": {
+        "label": "Tolak",
+        "hint": "Sales Order di atas batas ditolak, kecuali pengelola kredit menyetujui pelampauannya."
+      }
+    },
+    "openOrders": "Hitung Sales Order yang belum ditagih",
+    "openOrdersHint": "Pemakaian = piutang + nilai SO aktif yang belum masuk invoice. Matikan untuk memakai piutang saja.",
+    "summary": "{{limited}} pelanggan punya batas kredit, {{hold}} pelanggan kreditnya ditahan.",
+    "holdNote": "Penahanan kredit selalu berlaku: Sales Order dan Surat Jalan untuk pelanggan yang ditahan ditolak apa pun pengaturannya.",
+    "noCap": "Hanya pengelola kredit (kapabilitas \"Kelola batas & penahanan kredit pelanggan\") yang bisa mengubah pengaturan ini.",
+    "saved": "Pengaturan batas kredit disimpan."
+  },
+  "note": {
+    "onHold": "Kredit pelanggan ini ditahan: {{reason}}. Sales Order dan Surat Jalan tidak bisa diajukan sampai penahanan dilepas.",
+    "summary": "Batas kredit {{limit}} · terpakai {{exposure}} · sisa {{available}}",
+    "within": "Setelah pesanan ini: {{projected}}, masih dalam batas.",
+    "over": "Setelah pesanan ini: {{projected}}, melebihi batas {{excess}}.",
+    "overBlock": "Setelah pesanan ini: {{projected}}, melebihi batas {{excess}}. Pengajuan akan ditolak kecuali disetujui pengelola kredit.",
+    "notEnforced": "Pemeriksaan batas kredit sedang nonaktif."
+  },
+  "suggest": {
+    "fromList": "Harga dari daftar {{code}}"
+  },
+  "submit": {
+    "overrideTitle": "Setujui pelampauan batas kredit?",
+    "overrideConfirm": "Setujui & ajukan",
+    "overrideBack": "Kembali",
+    "overrideNote": "Persetujuan Anda dicatat di Sales Order ini.",
+    "overrideBy": "Pelampauan batas kredit disetujui {{name}} pada {{date}}."
+  }
+}

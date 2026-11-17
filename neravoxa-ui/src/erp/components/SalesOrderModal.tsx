@@ -22,6 +22,9 @@ import {
 } from '@/components/sales-a/overlay-parts';
 import { formDialogClass, formShellClass, numberInputClass } from '@/components/sales-a/overlay-classes';
 import { toast } from 'sonner';
+import CreditStatusNote from '@/components/pricing/CreditStatusNote';
+import { suggestPrice } from '@/components/pricing/common';
+import { unitOptions } from '@/components/sales-a/invoice-units';
 
 interface SOItem {
   id: string;
@@ -35,6 +38,8 @@ interface SOItem {
   rate: number;
   discount: number;
   description: string;
+  /** Kode daftar harga asal harga & diskon baris ini; kosong bila diisi manual. */
+  priceFrom: string;
 }
 
 const UNITS = ['Kg', 'Ton', 'Sak', 'Liter', 'Pcs', 'Box', 'Unit', 'Set', 'Meter', 'Jasa'];
@@ -50,6 +55,7 @@ const defaultItem = (): SOItem => ({
   rate: 0,
   discount: 0,
   description: '',
+  priceFrom: '',
 });
 
 interface Props {
@@ -60,6 +66,7 @@ interface Props {
 
 const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
   const { t } = useTranslation('sales');
+  const { t: tp } = useTranslation('pricing');
   const isEdit = Boolean(editTarget?.id);
   const today = new Date().toISOString().split('T')[0];
 
@@ -106,8 +113,32 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
   const onPickService = (rowId: string, svcId: string) => {
     const svc = serviceItems?.find((s: any) => s.id === svcId);
     if (!svc) return;
-    updateItem(rowId, { serviceItemId: svcId, itemName: svc.name, unit: svc.unit || 'Jasa', rate: Number(svc.defaultRate) || 0 });
+    updateItem(rowId, { serviceItemId: svcId, itemName: svc.name, unit: svc.unit || 'Jasa', rate: Number(svc.defaultRate) || 0, discount: 0, priceFrom: '' });
+    const row = items.find((x) => x.id === rowId);
+    void applySuggestedPrice(rowId, { serviceItemId: svcId }, row?.quantity ?? 1);
   };
+
+  /** Isi harga & diskon baris dari daftar harga (pelanggan → bawaan); tidak mengubah apa pun bila tidak ada harga. */
+  const applySuggestedPrice = async (rowId: string, target: { inventoryItemId?: string; serviceItemId?: string }, quantity: number, customer = partyId) => {
+    const p = await suggestPrice({ partyId: customer, date, quantity, ...target });
+    if (!p) return;
+    setItems((arr) => arr.map((it) => (it.id === rowId
+      && (target.inventoryItemId ? it.inventoryItemId === target.inventoryItemId : it.serviceItemId === target.serviceItemId)
+      ? { ...it, rate: p.rate, discount: p.discount, priceFrom: p.priceListCode } : it)));
+  };
+  const rowTarget = (it: SOItem) => (it.itemType === 'service'
+    ? (it.serviceItemId ? { serviceItemId: it.serviceItemId } : null)
+    : (it.inventoryItemId ? { inventoryItemId: it.inventoryItemId } : null));
+
+  // Ganti pelanggan → harga baris yang berasal dari daftar harga (atau masih 0) diusulkan ulang.
+  useEffect(() => {
+    if (!isOpen) return;
+    for (const it of items) {
+      const target = rowTarget(it);
+      if (target && (it.priceFrom || !it.rate)) void applySuggestedPrice(it.id, target, it.quantity, partyId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partyId]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -134,6 +165,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
           rate: Number(it.rate) || 0,
           discount: Number(it.discount) || 0,
           description: it.description || '',
+          priceFrom: '',
         })));
       } else {
         setItems([defaultItem()]);
@@ -185,7 +217,17 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
       inventoryItemId: invId,
       itemName: inv.name,
       unit: inv.unit || 'Kg',
+      priceFrom: '',
     });
+    const row = items.find((x) => x.id === rowId);
+    void applySuggestedPrice(rowId, { inventoryItemId: invId }, row?.quantity ?? 1);
+  };
+
+  /** Kuantitas berubah → tingkat harga bisa berubah; diusulkan ulang hanya bila harga baris dari daftar harga. */
+  const onQuantityChange = (it: SOItem, quantity: number) => {
+    updateItem(it.id, { quantity });
+    const target = rowTarget(it);
+    if (target && it.priceFrom) void applySuggestedPrice(it.id, target, quantity);
   };
 
   const mutation = useMutation({
@@ -346,7 +388,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
                           <NumberInput
                             aria-label={t('salesOrderModal.table.qtyRow', { row: idx + 1 })}
                             value={it.quantity}
-                            onChange={(e) => updateItem(it.id, { quantity: Number(e.target.value) })}
+                            onChange={(e) => onQuantityChange(it, Number(e.target.value))}
                             className={numberInputClass}
                             min={0}
                             step="0.001"
@@ -357,23 +399,24 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
                             aria-label={t('salesOrderModal.table.unitRow', { row: idx + 1 })}
                             value={it.unit}
                             onChange={(v) => updateItem(it.id, { unit: v })}
-                            options={UNITS.map((u) => ({ value: u, label: u }))}
+                            options={unitOptions(UNITS, it.unit)}
                           />
                         </td>
                         <td className="px-3 py-2">
                           <NumberInput
                             aria-label={t('salesOrderModal.table.rateRow', { row: idx + 1 })}
                             value={it.rate}
-                            onChange={(e) => updateItem(it.id, { rate: Number(e.target.value) })}
+                            onChange={(e) => updateItem(it.id, { rate: Number(e.target.value), priceFrom: '' })}
                             className={numberInputClass}
                             min={0}
                           />
+                          {it.priceFrom && <p className="mt-0.5 truncate text-right text-[11px] text-muted-foreground">{tp('suggest.fromList', { code: it.priceFrom })}</p>}
                         </td>
                         <td className="px-3 py-2">
                           <NumberInput
                             aria-label={t('salesOrderModal.table.discountRow', { row: idx + 1 })}
                             value={it.discount}
-                            onChange={(e) => updateItem(it.id, { discount: Number(e.target.value) })}
+                            onChange={(e) => updateItem(it.id, { discount: Number(e.target.value), priceFrom: '' })}
                             className={numberInputClass}
                             min={0}
                             max={100}
@@ -435,6 +478,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
               </div>
             </div>
 
+            <CreditStatusNote partyId={partyId || null} orderValue={totals.grandTotal} />
             <FormError>{error}</FormError>
           </FormDialogBody>
 

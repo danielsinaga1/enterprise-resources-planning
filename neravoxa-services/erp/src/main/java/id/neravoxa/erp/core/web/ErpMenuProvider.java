@@ -40,6 +40,7 @@ public class ErpMenuProvider {
                     i("Pertanyaan Customer", "/inquiries", "quotation"),
                     i("Penawaran", "/quotations", "quotation"),
                     i("Sales Order", "/sales-orders", "sales_order"),
+                    i("Harga & Batas Kredit", "/sales-pricing", "sales_order"),
                     i("Surat Jalan", "/delivery-orders", "delivery_order"),
                     i("Invoice Penjualan", "/sales", "sales_invoice"),
                     i("Retur Penjualan", "/sales-returns", "sales_return"),

@@ -8,6 +8,17 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.13.0': {
+    title: 'Selling Prices & Credit Limits',
+    changes: [
+      'New Sales → Prices & Credit Limits menu: price lists per item and service, tiered by minimum quantity, with a validity period and one default list',
+      'The sales order and quotation forms suggest the price & discount from the customer\'s price list (or the default list), and update it when the quantity or customer changes',
+      'Credit limit per customer: credit used = receivables + sales orders not yet invoiced, shown on the sales order form and detail',
+      'Credit limit check when a sales order is submitted: off, warn, or block; credit managers can approve the excess and the approval is recorded on the SO',
+      'Customer credit hold (with a reason) rejects sales orders and delivery orders until the hold is released',
+      'The unit choice on the sales order, quotation, delivery order, goods receipt, PO, and customer inquiry forms is no longer blank when the item\'s unit is not in the standard list (e.g. "kg")',
+    ],
+  },
   '4.12.1': {
     title: 'Display Fixes',
     changes: [

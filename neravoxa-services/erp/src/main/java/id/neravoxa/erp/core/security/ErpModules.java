@@ -77,6 +77,7 @@ public final class ErpModules {
             new CapabilityDef("approval.bypass", "Lewati antrian approval (pengajuan langsung diproses)"),
             new CapabilityDef("approval.view_all", "Lihat semua pengajuan (bukan hanya milik sendiri)"),
             new CapabilityDef("inventory.negative_stock", "Bypass validasi stok minus"),
+            new CapabilityDef("sales.credit_manage", "Kelola batas & penahanan kredit pelanggan, setujui Sales Order di atas batas kredit"),
             new CapabilityDef("rbac.manage", "Kelola Role & Hak Akses"));
 
     /** Role bawaan. Kunci = kode role platform (auth_roles.code). */

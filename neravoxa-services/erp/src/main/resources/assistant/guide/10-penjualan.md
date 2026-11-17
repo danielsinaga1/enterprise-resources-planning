@@ -28,6 +28,19 @@ Sales Order. Retur dan uang muka customer melengkapi alur ini.
 - Status: Draft → Submitted → Sebagian Terkirim (PartiallyDelivered) → Terkirim Penuh (FullyDelivered); atau Dibatalkan.
 - SO tidak mengubah stok maupun jurnal. Langkah berikutnya setelah SO diajukan: buat Surat Jalan dari SO.
 
+## Harga & Batas Kredit
+- Menu: Penjualan → Harga & Batas Kredit. Tiga tab: Batas kredit, Daftar harga, Pengaturan.
+- Daftar harga: harga per barang atau jasa, boleh bertingkat menurut kuantitas minimum (mis. 0 kg Rp 12.000,
+  100 kg ke atas Rp 11.000 diskon 2%), dengan masa berlaku opsional. Satu daftar bisa ditandai bawaan.
+- Harga usulan di form Sales Order dan Penawaran: daftar harga pelanggan dulu, lalu daftar bawaan; harga tetap
+  bisa diubah manual. Baris yang harganya dari daftar menampilkan "Harga dari daftar …".
+- Batas kredit per pelanggan (kosong = tanpa batas). Pemakaian = piutang + nilai Sales Order aktif yang belum ditagih.
+- Pengaturan cara pemeriksaan: Nonaktif, Peringatan (SO tetap bisa diajukan), atau Tolak (SO di atas batas ditolak,
+  kecuali pemegang kapabilitas "Kelola batas & penahanan kredit pelanggan" menyetujui pelampauannya — tercatat di SO).
+- Penahanan kredit (dengan alasan) menolak pengajuan Sales Order dan Surat Jalan pelanggan itu sampai dilepas.
+- Mengubah batas, penahanan, dan pengaturan butuh kapabilitas tersebut; memilih daftar harga pelanggan cukup hak
+  ubah Sales Order.
+
 ## Surat Jalan (Delivery Order)
 - Menu: Penjualan → Surat Jalan. Dokumen pengiriman fisik; stok keluar saat surat jalan disimpan.
 - Surat jalan tidak mencatat rupiah; invoice menyusul setelah pengiriman.

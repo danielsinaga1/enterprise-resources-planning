@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.12.1';
+export const APP_VERSION = '4.13.0';
 export const APP_BUILD_DATE = '2026-11-17';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,19 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.13.0',
+    date: '2026-11-17',
+    title: 'Harga Jual & Batas Kredit',
+    changes: [
+      'Menu baru Penjualan → Harga & Batas Kredit: daftar harga per barang dan jasa, bertingkat menurut kuantitas minimum, dengan masa berlaku dan satu daftar bawaan',
+      'Form Sales Order dan Penawaran mengusulkan harga & diskon dari daftar harga pelanggan (atau daftar bawaan), dan menyesuaikannya saat kuantitas atau pelanggan berganti',
+      'Batas kredit per pelanggan: pemakaian = piutang + Sales Order yang belum ditagih, ditampilkan di form dan detail Sales Order',
+      'Pemeriksaan batas kredit saat Sales Order diajukan: nonaktif, peringatan, atau tolak; pengelola kredit dapat menyetujui pelampauan dan persetujuannya tercatat di SO',
+      'Penahanan kredit pelanggan (dengan alasan) menolak Sales Order dan Surat Jalan sampai penahanan dilepas',
+      'Pilihan satuan di form Sales Order, Penawaran, Surat Jalan, STT, PO, dan Pertanyaan Customer tidak lagi kosong bila satuan barang tidak ada di daftar baku (mis. "kg")',
+    ],
+  },
   {
     version: '4.12.1',
     date: '2026-11-17',

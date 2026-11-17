@@ -65,6 +65,7 @@ const BondedZonePage = lazyPage(() => import('./pages/BondedZone'));
 const LotBinPage = lazyPage(() => import('./pages/LotBin'));
 const ProductionOrdersPage = lazyPage(() => import('./pages/ProductionOrders'));
 const QualityPage = lazyPage(() => import('./pages/Quality'));
+const SalesPricingPage = lazyPage(() => import('./pages/SalesPricing'));
 const PurchaseRequisitionsPage = lazyPage(() => import('./pages/PurchaseRequisitions'));
 const ApprovalsPage = lazyPage(() => import('./pages/ApprovalsPage'));
 const DailyReport = lazyPage(() => import('./pages/reports/DailyReport'));
@@ -109,6 +110,7 @@ export default function ErpApp() {
           <Route path="inquiries" element={<Perm module="quotation"><Inquiries /></Perm>} />
           <Route path="quotations" element={<Perm module="quotation"><Quotations /></Perm>} />
           <Route path="sales-orders" element={<Perm module="sales_order"><SalesOrders /></Perm>} />
+          <Route path="sales-pricing" element={<Perm module="sales_order"><SalesPricingPage /></Perm>} />
           <Route path="sales-returns" element={<Perm module="sales_return"><SalesReturnsPage /></Perm>} />
           <Route path="purchase" element={<Perm module="purchase_invoice"><PurchaseInvoices /></Perm>} />
           <Route path="payments" element={<Perm module="payment"><Payments /></Perm>} />

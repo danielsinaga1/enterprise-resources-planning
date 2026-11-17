@@ -22,6 +22,7 @@
     "inquiries": "Pertanyaan Customer",
     "quotations": "Penawaran",
     "salesOrders": "Sales Order",
+    "salesPricing": "Harga & Batas Kredit",
     "deliveryOrders": "Surat Jalan",
     "salesInvoices": "Invoice Penjualan",
     "salesReturns": "Retur Penjualan",

@@ -18,6 +18,7 @@ import id.neravoxa.erp.entity.PartyType;
 import id.neravoxa.erp.entity.StockMovement;
 import id.neravoxa.erp.entity.StockMovementType;
 import id.neravoxa.erp.entity.Warehouse;
+import id.neravoxa.erp.pricing.ErpCreditService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
@@ -51,6 +52,7 @@ public class ErpDeliveryOrderSubmitService {
     private final ErpCogsService cogs;
     private final ErpDeliveryOrderStockGuard stockGuard;
     private final ErpTemporaryDeliveryNoteService temporaryNotes;
+    private final ErpCreditService credit;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -77,6 +79,7 @@ public class ErpDeliveryOrderSubmitService {
         if (party.getPartyType() != PartyType.Customer && party.getPartyType() != PartyType.Both) {
             throw ErpException.business("Party '" + party.getName() + "' bukan customer.");
         }
+        credit.assertNotOnHold(party.getId());
 
         String doNumber = numbers.generate("DO", date, fy.getId());
 

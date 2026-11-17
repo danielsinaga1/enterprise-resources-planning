@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatRupiah, LOCALE } from '@/lib/format';
 import { computePoTotals, PAYMENT_TERM_PRESETS, poDueDate } from '@/lib/purchaseOrderCalc';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
+import { unitOptions } from '@/components/sales-a/invoice-units';
 
 const UNITS = ['Kg', 'Ton', 'Sak', 'Liter', 'Pcs', 'Box', 'Unit', 'Set', 'Meter'];
 
@@ -497,7 +498,7 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
                       <td className="px-2 py-2 align-top">
                         <OptionPicker
                           aria-label={t('poForm.row.unit', { n })}
-                          options={UNITS.map((u) => ({ value: u, label: u }))}
+                          options={unitOptions(UNITS, it.unit)}
                           searchable={false}
                           value={it.unit}
                           onChange={(v) => updateItem(idx, { unit: v })}

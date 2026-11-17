@@ -25,6 +25,7 @@ import id.neravoxa.erp.entity.PaymentType;
 import id.neravoxa.erp.entity.SalesOrder;
 import id.neravoxa.erp.entity.SalesOrderItem;
 import id.neravoxa.erp.entity.SalesOrderStatus;
+import id.neravoxa.erp.pricing.ErpCreditService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +65,7 @@ public class ErpSalesOrderService {
     private final ErpSalesOrderDeliveryService soDelivery;
     private final ErpDeliveryOrderSubmitService doSubmitter;
     private final ErpDeliveryOrderService deliveryOrders;
+    private final ErpCreditService credit;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -207,6 +209,13 @@ public class ErpSalesOrderService {
         }
         ObjectNode n = FulfillmentJson.obj(so);
         n.set("customer", FulfillmentJson.scalars(em.find(Party.class, so.getPartyId())));
+        // Persetujuan pelampauan batas kredit (13_sales_pricing.sql; kolom di luar entity).
+        for (Object r : em.createNativeQuery("SELECT u.full_name || '|' || to_char(s.credit_override_at, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') "
+                + "FROM sales_orders s JOIN users u ON u.id = s.credit_override_by_id WHERE s.id = :id").setParameter("id", id).getResultList()) {
+            String[] parts = String.valueOf(r).split("[|]", 2);
+            n.put("creditOverrideBy", parts[0]);
+            n.put("creditOverrideAt", parts.length > 1 ? parts[1] : null);
+        }
 
         List<SalesOrderItem> items = em.createQuery(
                         "select i from SalesOrderItem i left join fetch i.inventoryItem where i.salesOrderId = :id "
@@ -440,9 +449,13 @@ public class ErpSalesOrderService {
         return reloadWithItemsAndCustomer(so.getId());
     }
 
-    /** POST /:id/submit — Draft → Submitted. */
+    /**
+     * POST /:id/submit — Draft → Submitted. Penahanan & batas kredit pelanggan diperiksa
+     * ({@link ErpCreditService#checkOrder}); respons memuat {@code creditWarning} bila SO melampaui batas tetapi lolos
+     * (mode peringatan, atau pelampauan disetujui pemegang {@code sales.credit_manage}).
+     */
     @ErpTx
-    public ObjectNode submit(String id) {
+    public ObjectNode submit(String id, boolean creditOverride, boolean canOverrideCredit, String userId) {
         SalesOrder so = em.find(SalesOrder.class, id);
         if (so == null) {
             throw ErpException.business("Sales Order tidak ditemukan.");
@@ -450,9 +463,17 @@ public class ErpSalesOrderService {
         if (so.getStatus() != SalesOrderStatus.Draft) {
             throw ErpException.business("Hanya SO status Draft yang bisa di-submit.");
         }
+        ErpCreditService.OrderCheck check = credit.checkOrder(so.getPartyId(), so.getGrandTotal(), creditOverride, canOverrideCredit);
         so.setStatus(SalesOrderStatus.Submitted);
         so.setSubmittedAt(Instant.now());
-        return reloadWithItemsAndCustomer(so.getId());
+        if (check.overridden()) {
+            credit.recordOverride(so.getId(), userId);
+        }
+        ObjectNode n = reloadWithItemsAndCustomer(so.getId());
+        if (check.warning() != null) {
+            n.put("creditWarning", check.warning());
+        }
+        return n;
     }
 
     /** POST /:id/cancel — ditolak selama masih ada Surat Jalan aktif. Respons = header SO saja. */

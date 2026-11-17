@@ -23,6 +23,8 @@ import {
 import { formDialogClass, formShellClass, numberInputClass } from '@/components/sales-a/overlay-classes';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { suggestPrice } from '@/components/pricing/common';
+import { unitOptions } from '@/components/sales-a/invoice-units';
 
 interface QuotationItem {
   id: string;
@@ -38,6 +40,8 @@ interface QuotationItem {
   discount: number;
   taxPct: number;
   pphPct: number;
+  /** Kode daftar harga asal harga & diskon baris ini; kosong bila diisi manual. */
+  priceFrom?: string;
 }
 
 const UNITS = ['Kg', 'Ton', 'Sak', 'Liter', 'Pcs', 'Box', 'Unit', 'Set', 'Meter', 'Jasa'];
@@ -59,6 +63,7 @@ interface Props {
 
 const QuotationModal: React.FC<Props> = ({ isOpen, onClose, editTarget, onCreated }) => {
   const { t } = useTranslation('sales');
+  const { t: tp } = useTranslation('pricing');
   const isEdit = Boolean(editTarget?.id);
   const today = new Date().toISOString().split('T')[0];
   const defaultValidUntil = new Date(new Date().getTime() + 30 * 86400000).toISOString().split('T')[0];
@@ -192,8 +197,19 @@ const QuotationModal: React.FC<Props> = ({ isOpen, onClose, editTarget, onCreate
 
   const updateItem = (i: number, field: keyof QuotationItem, value: any) => {
     const next = [...items];
-    next[i] = { ...next[i], [field]: value };
+    // Harga/diskon diubah manual → bukan lagi dari daftar harga.
+    next[i] = { ...next[i], [field]: value, ...(field === 'rate' || field === 'discount' ? { priceFrom: '' } : {}) };
     setItems(next);
+    if (field === 'quantity' && next[i].priceFrom) void applySuggestedPrice(next[i], Number(value) || 0);
+  };
+
+  /** Isi harga & diskon baris dari daftar harga (pelanggan → bawaan); baris dicocokkan lewat id + barang/jasanya. */
+  const applySuggestedPrice = async (row: QuotationItem, quantity: number) => {
+    const target = row.itemType === 'service' ? { serviceItemId: row.serviceItemId } : { inventoryItemId: row.inventoryItemId };
+    const p = await suggestPrice({ partyId, date, quantity, ...target });
+    if (!p) return;
+    setItems((arr) => arr.map((it) => (it.id === row.id && it.inventoryItemId === row.inventoryItemId && it.serviceItemId === row.serviceItemId
+      ? { ...it, rate: p.rate, discount: p.discount, priceFrom: p.priceListCode } : it)));
   };
   const addItem = () => setItems([...items, defaultItem()]);
   const removeItem = (i: number) => setItems(items.filter((_, idx) => idx !== i));
@@ -208,11 +224,13 @@ const QuotationModal: React.FC<Props> = ({ isOpen, onClose, editTarget, onCreate
         itemName: inv.name,
         unit: inv.unit || 'Kg',
         accountId: next[idx].accountId || defaultProductAccountId,
+        priceFrom: '',
       };
     } else {
       next[idx] = { ...next[idx], inventoryItemId: '', itemName: '' };
     }
     setItems(next);
+    if (inv) void applySuggestedPrice(next[idx], next[idx].quantity);
   };
 
   const selectServiceItem = (idx: number, id: string) => {
@@ -226,11 +244,13 @@ const QuotationModal: React.FC<Props> = ({ isOpen, onClose, editTarget, onCreate
         unit: svc.unit || 'Jasa',
         rate: svc.defaultRate ? Number(svc.defaultRate) : next[idx].rate,
         accountId: svc.accountId || defaultServiceAccountId,
+        priceFrom: '',
       };
     } else {
       next[idx] = { ...next[idx], serviceItemId: '', itemName: '', accountId: '' };
     }
     setItems(next);
+    if (svc) void applySuggestedPrice(next[idx], next[idx].quantity);
   };
 
   const toggleItemType = (idx: number, newType: 'product' | 'service') => {
@@ -412,11 +432,12 @@ const QuotationModal: React.FC<Props> = ({ isOpen, onClose, editTarget, onCreate
                             aria-label={t('quotationModal.items.unitLabel', { n: idx + 1 })}
                             value={it.unit}
                             onChange={(v) => updateItem(idx, 'unit', v)}
-                            options={UNITS.map((u) => ({ value: u, label: u }))}
+                            options={unitOptions(UNITS, it.unit)}
                           />
                         )}
                       </Field>
-                      <Field label={t('quotationModal.items.rate')} className="col-span-4 md:col-span-3">
+                      <Field label={t('quotationModal.items.rate')} className="col-span-4 md:col-span-3"
+                        hint={it.priceFrom ? tp('suggest.fromList', { code: it.priceFrom }) : undefined}>
                         <NumberInput min={0} value={it.rate || ''} className={compactNum}
                           onChange={(e) => updateItem(idx, 'rate', Number(e.target.value) || 0)} />
                       </Field>

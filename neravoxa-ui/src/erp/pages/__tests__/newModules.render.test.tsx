@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -21,12 +21,14 @@ import PurchaseRequisitions from '../PurchaseRequisitions';
 import LotBin from '../LotBin';
 import ProductionOrders from '../ProductionOrders';
 import Quality from '../Quality';
+import SalesPricing from '../SalesPricing';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
 import idLotbin from '@/locales/id/lotbin.json';
 import idManufacturing from '@/locales/id/manufacturing.json';
 import idQuality from '@/locales/id/quality.json';
+import idPricing from '@/locales/id/pricing.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -81,6 +83,16 @@ const LOT_TRACE = {
     transferNumber: null }],
   inspections: [{ id: 'qc-1', inspectionNumber: 'QC-202611-0001', stage: 'Receipt', result: 'Passed', inspectedAt: '2026-11-16T02:00:00.000Z',
     acceptedQty: 100, rejectedQty: 0, disposition: null }],
+};
+
+const CREDIT = {
+  partyId: 'c1', partyName: 'PT Pelanggan Uji', isActive: true, creditLimit: 1000000, arOutstanding: 500000, openOrders: 600000, exposure: 1100000,
+  available: -100000, usagePct: 110, isOverLimit: true, isOnHold: true, holdReason: 'Giro tolak', priceListId: 'pl-1', priceListCode: 'VIP',
+  priceListName: 'Harga VIP', updatedAt: '2026-11-16T01:00:00.000Z', mode: 'Block',
+};
+const PRICE_LIST = {
+  id: 'pl-1', code: 'VIP', name: 'Harga VIP', validFrom: '2026-01-01', validTo: null, isActive: true, isDefault: false, notes: null, status: 'Active',
+  itemCount: 2, customerCount: 1, updatedAt: '2026-11-16T01:00:00.000Z',
 };
 
 /** Respons tiruan per endpoint GET; yang tidak terdaftar menjawab daftar kosong berhalaman dan dicatat. */
@@ -188,6 +200,17 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
     items: [{ itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', stage: 'Receipt', inspections: 1, passed: 0, failed: 0, conditional: 1,
       quantity: 100, rejected: 30, passRate: 0, acceptRate: 100 }],
   })],
+  // Harga & Batas Kredit
+  [/\/sales-pricing\/settings$/, () => ({ mode: 'Block', includeOpenOrders: true, customersWithLimit: 1, customersOnHold: 1, canManageCredit: true })],
+  [/\/sales-pricing\/customers$/, () => page([CREDIT])],
+  [/\/sales-pricing\/customers\/c1$/, () => CREDIT],
+  [/\/sales-pricing\/price-lists$/, () => page([PRICE_LIST, { ...PRICE_LIST, id: 'pl-2', code: 'STD', name: 'Harga Standar', isDefault: true, customerCount: 0,
+    status: 'Expired', validTo: '2026-06-30' }])],
+  [/\/sales-pricing\/price-lists\/pl-1$/, () => ({ ...PRICE_LIST, items: [
+    { id: 'pi1', inventoryItemId: ITEM.id, serviceItemId: null, code: ITEM.code, name: ITEM.name, unit: 'kg', minQty: 0, price: 12000, discountPct: 0 },
+    { id: 'pi2', inventoryItemId: ITEM.id, serviceItemId: null, code: ITEM.code, name: ITEM.name, unit: 'kg', minQty: 100, price: 11500, discountPct: 2 },
+  ] })],
+  [/\/service-items$/, () => ({ data: [] })],
   [/\/quality\/plans$/, () => page([{ id: 'plan-1', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', stage: 'Receipt', name: 'Penerimaan gabah',
     sampleNote: null, isActive: true, paramCount: 4, updatedAt: '2026-11-16T01:00:00.000Z' }])],
 ];
@@ -259,6 +282,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Lot & Rak', path: '/lot-bin', element: <LotBin />, title: idLotbin.page.title, tabs: ['stock', 'pending', 'expiry', 'transfers', 'master'] },
   { name: 'Perintah Produksi & BOM', path: '/production-orders', element: <ProductionOrders />, title: idManufacturing.page.title, tabs: ['orders', 'mrp', 'boms'] },
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
+  { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
 ];
 
 describe('halaman modul baru tampil tanpa error', () => {
@@ -382,6 +406,30 @@ describe('halaman modul baru tampil tanpa error', () => {
       await settled(idQuality.page.title);
       await user.click((await screen.findAllByRole('button', { name: idQuality.master.plans.create }))[0]!);
       expect(await screen.findByText(idQuality.master.plans.dialogDescription)).toBeInTheDocument();
+      noErrors();
+    });
+
+    it('Harga & Batas Kredit: status kredit, dialog syarat pelanggan, dan form daftar harga bertingkat', async () => {
+      const user = userEvent.setup();
+      const view = renderAt('/sales-pricing', <SalesPricing />);
+      await settled(idPricing.page.title);
+      expect(screen.getByText(idPricing.credit.status.hold)).toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'PT Pelanggan Uji' }));
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(idPricing.credit.dialog.description)).toBeInTheDocument();
+      expect(within(dialog).getByDisplayValue('Giro tolak')).toBeInTheDocument();
+      expect(within(dialog).getByDisplayValue('1000000')).toBeInTheDocument();
+      noErrors();
+      view.unmount();
+
+      renderAt('/sales-pricing?tab=lists', <SalesPricing />);
+      await settled(idPricing.page.title);
+      expect(screen.getByText(idPricing.lists.status.Expired)).toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Harga VIP' }));
+      expect(await screen.findByText(idPricing.lists.dialogDescription)).toBeInTheDocument();
+      // Dua tingkat harga dari detail daftar termuat ke form.
+      await waitFor(() => expect(screen.getByDisplayValue('11500')).toBeInTheDocument());
+      expect(screen.getByDisplayValue('12000')).toBeInTheDocument();
       noErrors();
     });
   });

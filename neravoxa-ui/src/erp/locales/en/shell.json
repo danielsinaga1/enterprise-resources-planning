@@ -22,6 +22,7 @@
     "inquiries": "Customer inquiries",
     "quotations": "Quotations",
     "salesOrders": "Sales orders",
+    "salesPricing": "Prices & credit limits",
     "deliveryOrders": "Delivery orders",
     "salesInvoices": "Sales invoices",
     "salesReturns": "Sales returns",

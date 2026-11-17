@@ -38,6 +38,7 @@ Uji: `./gradlew :erp:test` (PostgreSQL embedded, tanpa Docker).
 | `accounting` | `coa`, `journals`, `fiscal-years`, `recurring`, `tax`, `system-accounts`, `cogs-backfill` |
 | `sales` | `sales/invoices`, `quotations`, `inquiries`, `service-items`, `public` (formulir pertanyaan) |
 | `fulfillment` | `sales-orders`, `delivery-orders`, `temporary-delivery-notes`, `sales-returns` |
+| `pricing` | `sales-pricing/settings`, `sales-pricing/price-lists`, `sales-pricing/price`, `sales-pricing/customers` — Harga jual & batas kredit: daftar harga bertingkat per pelanggan / bawaan (harga usulan form penjualan), batas & penahanan kredit pelanggan, pemeriksaan saat submit Sales Order (Off/Warn/Block, persetujuan pelampauan dengan kapabilitas `sales.credit_manage`), penahanan juga menolak Surat Jalan (tabel `13_sales_pricing.sql`, SQL native; kolom `sales_orders.credit_override_*`) |
 | `purchase` | `purchase/invoices`, `purchase-orders`, `goods-receipts`, `reports/po-outstanding`, `reports/supplier-performance` |
 | `inventory` | `inventory/items`, `inventory/movements`, `inventory/dashboard`, `warehouses`, `stock-transfers`, `stock-opname` |
 | `production` | `inventory/machines`, `inventory/production-processes`, `inventory/production-cost-standards`, `inventory/production-runs` (+ draf) |

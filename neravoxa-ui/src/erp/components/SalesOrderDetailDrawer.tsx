@@ -27,6 +27,8 @@ import SalesOrderPDF from '../lib/pdf/SalesOrderPDF';
 import { useCompanyPDF } from '../lib/pdf/useCompanyPDF';
 import { mergeInvoicePdfWithAttachments } from '../lib/pdf/mergePdfWithAttachments';
 import type { AttachmentRef } from '../lib/pdf/mergePdfWithAttachments';
+import CreditStatusNote from './pricing/CreditStatusNote';
+import { CREDIT_MANAGE_CAP, errorCode } from './pricing/common';
 
 interface Props {
   soId: string | null;
@@ -36,8 +38,11 @@ interface Props {
 
 const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
   const { t } = useTranslation('sales');
+  const { t: tp } = useTranslation('pricing');
   const queryClient = useQueryClient();
   const company = useCompanyPDF();
+  // Sales Order di atas batas kredit: pesan penolakan, menunggu persetujuan pengelola kredit.
+  const [creditOverrideMsg, setCreditOverrideMsg] = useState('');
   const [genDOOpen, setGenDOOpen] = useState(false);
   const [genItems, setGenItems] = useState<Record<string, number>>({});
   const [genWarehouseId, setGenWarehouseId] = useState('');
@@ -186,16 +191,24 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
   }, [so?.id]);
 
   const submitMut = useMutation({
-    mutationFn: async () => {
-      const res = await api.post(`/sales-orders/${soId}/submit`);
+    mutationFn: async (creditOverride: boolean = false) => {
+      const res = await api.post(`/sales-orders/${soId}/submit`, creditOverride ? { creditOverride: true } : {});
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['sales-orders'] });
       queryClient.invalidateQueries({ queryKey: ['sales-order', soId] });
-      toast.success(t('salesOrderDetailDrawer.toast.submitted'));
+      queryClient.invalidateQueries({ queryKey: ['sales-pricing'] });
+      setCreditOverrideMsg('');
+      if (data?.creditWarning) toast.warning(data.creditWarning, { duration: 10_000 });
+      else toast.success(t('salesOrderDetailDrawer.toast.submitted'));
     },
-    onError: (err: any) => toast.error(err?.response?.data?.error || t('salesOrderDetailDrawer.toast.submitFailed')),
+    onError: (err: any) => {
+      const msg = err?.response?.data?.error || t('salesOrderDetailDrawer.toast.submitFailed');
+      // Pengelola kredit bisa menyetujui pelampauan batas lalu mengajukan ulang.
+      if (errorCode(err) === 'CREDIT_LIMIT' && cap(CREDIT_MANAGE_CAP)) setCreditOverrideMsg(msg);
+      else toast.error(msg, { duration: 10_000 });
+    },
   });
 
   const cancelMut = useMutation({
@@ -307,6 +320,14 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
                   </div>
                   <StatusBadge status={so.status} docType="sales_order" />
                 </div>
+                {so.status !== 'Cancelled' && so.status !== 'FullyDelivered' && (
+                  <CreditStatusNote partyId={so.partyId} orderValue={so.status === 'Draft' ? Number(so.grandTotal) : 0} />
+                )}
+                {so.creditOverrideBy && (
+                  <p className="rounded-md bg-warning-subtle px-3 py-2 text-xs text-warning-text">
+                    {tp('submit.overrideBy', { name: so.creditOverrideBy, date: formatDate(so.creditOverrideAt) })}
+                  </p>
+                )}
 
                 <TableRegion label={t('salesOrderDetailDrawer.items.label')}>
                   <table className="min-w-[640px] w-full text-sm">
@@ -605,7 +626,7 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
                     <Button variant="outline" className="max-sm:h-11" onClick={() => onEdit(so)}>
                       <Pencil aria-hidden /> {t('salesOrderDetailDrawer.edit')}
                     </Button>
-                    <Button className="max-sm:h-11" onClick={() => submitMut.mutate()} loading={submitMut.isPending}>
+                    <Button className="max-sm:h-11" onClick={() => submitMut.mutate(false)} loading={submitMut.isPending}>
                       {!submitMut.isPending && <Send aria-hidden />} {t('salesOrderDetailDrawer.submit')}
                     </Button>
                   </>
@@ -636,6 +657,18 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={!!creditOverrideMsg}
+        onOpenChange={(open) => !open && setCreditOverrideMsg('')}
+        tone="danger"
+        title={tp('submit.overrideTitle')}
+        description={`${creditOverrideMsg} ${tp('submit.overrideNote')}`}
+        confirmLabel={tp('submit.overrideConfirm')}
+        cancelLabel={tp('submit.overrideBack')}
+        loading={submitMut.isPending}
+        onConfirm={() => submitMut.mutateAsync(true)}
+      />
 
       <ConfirmDialog
         open={cancelOpen}
