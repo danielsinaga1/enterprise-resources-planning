@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.18.0';
+export const APP_VERSION = '4.19.0';
 export const APP_BUILD_DATE = '2026-11-18';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,17 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.19.0',
+    date: '2026-11-18',
+    title: 'Valas & Kurs (Multi-Mata Uang)',
+    changes: [
+      'Menu baru Akuntansi → Valas & Kurs: daftar mata uang dan kurs harian (manual, kurs BI, atau kurs pajak KMK)',
+      'Invoice penjualan/pembelian bisa ditandai bernilai valas; nilai buku tetap Rupiah sesuai kurs dokumen dan sisa valas terlihat di daftar',
+      'Pelunasan valas mencatat pembayaran ke invoice itu sekaligus jurnal laba/rugi selisih kurs terealisasi',
+      'Revaluasi akhir bulan untuk saldo valas yang masih terbuka, dengan jurnal balik otomatis tanggal 1 bulan berikutnya',
+    ],
+  },
   {
     version: '4.18.0',
     date: '2026-11-18',

@@ -48,6 +48,7 @@
     "productionOrders": "Perintah Produksi & BOM",
     "quality": "Mutu (QC)",
     "costBudget": "Pusat Biaya & Anggaran",
+    "currencies": "Valas & Kurs",
     "stockReservations": "Reservasi & Pick List",
     "cycleCounts": "Hitung Siklus",
     "stockOpname": "Stok Opname",

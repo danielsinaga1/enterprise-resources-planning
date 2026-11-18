@@ -1,0 +1,172 @@
+{
+  "page": {
+    "title": "Foreign currency",
+    "tabsLabel": "Foreign currency sections",
+    "tabs": {
+      "rates": "Rates",
+      "documents": "FX documents",
+      "revaluation": "Revaluation"
+    },
+    "description": {
+      "rates": "Daily rates per currency. The rate used is the latest one on or before the transaction date.",
+      "documents": "Sales/purchase invoices in a foreign currency. Settlements post the realized exchange difference automatically.",
+      "revaluation": "Month-end revaluation of open foreign balances, reversed automatically on the 1st of the next month."
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "actions": "Actions",
+    "failed": "Something went wrong. Please try again.",
+    "search": "Search"
+  },
+  "docTypes": {
+    "SalesInvoice": "Sales invoice",
+    "PurchaseInvoice": "Purchase invoice"
+  },
+  "sources": {
+    "Manual": "Manual",
+    "BI": "BI rate (JISDOR)",
+    "KMK": "Tax rate (KMK)"
+  },
+  "currencies": {
+    "title": "Currencies",
+    "add": "Add currency",
+    "cols": {
+      "code": "Code",
+      "name": "Name",
+      "latest": "Latest rate",
+      "status": "Status"
+    },
+    "noRate": "No rate yet",
+    "active": "Active",
+    "inactive": "Inactive",
+    "editFor": "Edit currency {{code}}",
+    "editTitle": "Edit {{code}}",
+    "saved": "Currency saved.",
+    "description": "Three-letter ISO 4217 code. Inactive currencies cannot be used for new rates or documents.",
+    "codeHint": "E.g. USD, EUR, SGD.",
+    "symbol": "Symbol",
+    "decimals": "Decimal places"
+  },
+  "rates": {
+    "title": "Daily rates",
+    "hint": "Enter a rate whenever there is a foreign transaction and at month end for revaluation. A rate for the same currency and date is overwritten.",
+    "add": "Add rate",
+    "addDescription": "Value of 1 unit of foreign currency in Rupiah.",
+    "rateLabel": "Rate (IDR per 1 {{code}})",
+    "allCurrencies": "All currencies",
+    "searchPlaceholder": "Search currency, source, or notes",
+    "tableLabel": "Rate list",
+    "itemLabel": "rates",
+    "cols": {
+      "date": "Date",
+      "currency": "Currency",
+      "rate": "Rate (IDR)",
+      "source": "Source",
+      "notes": "Notes"
+    },
+    "empty": {
+      "title": "No rates yet",
+      "description": "Add daily rates before marking foreign invoices."
+    },
+    "actionsFor": "Actions for {{currency}} rate {{date}}",
+    "saved": "Rate saved.",
+    "deleted": "Rate deleted.",
+    "deleteTitle": "Delete rate?",
+    "deleteDescription": "The {{currency}} rate for {{date}} ({{rate}}) will be deleted. Rates already used by FX documents cannot be deleted."
+  },
+  "docs": {
+    "hint": "Mark invoices billed or paid in a foreign currency. Book value stays in Rupiah at the document rate; the foreign balance is derived from the Rupiah balance.",
+    "searchPlaceholder": "Search invoice number or party",
+    "type": "Document type",
+    "allTypes": "All types",
+    "register": "Mark foreign invoice",
+    "registerDescription": "Unpaid invoices only. The rate comes from the rate table at the invoice date, or enter the foreign total from the document.",
+    "registerConfirm": "Mark",
+    "registered": "{{number}} marked as a foreign invoice.",
+    "currency": "Currency",
+    "invoice": "Invoice",
+    "invoicePlaceholder": "Choose an open invoice",
+    "basis": "Basis",
+    "byRate": "Document rate",
+    "byForeign": "Foreign total on document",
+    "rate": "Document rate (IDR)",
+    "foreignTotal": "Document total ({{code}})",
+    "rateFromTable": "Table rate: {{rate}} as of {{date}}",
+    "noRate": "No rate on or before this date; enter it manually.",
+    "summary": "{{idr}} = {{fc}} @ {{rate}}",
+    "tableLabel": "FX document list",
+    "itemLabel": "documents",
+    "cols": {
+      "document": "Document",
+      "party": "Party",
+      "total": "Foreign total",
+      "outstanding": "Outstanding",
+      "realized": "Realized FX difference"
+    },
+    "empty": {
+      "title": "No FX documents yet",
+      "description": "Mark foreign-currency sales/purchase invoices so their settlement and revaluation are calculated."
+    }
+  },
+  "detail": {
+    "loading": "Loading…",
+    "summary": "Total {{total}} @ {{rate}} = {{idr}}. Outstanding {{open}}.",
+    "history": "Settlement history",
+    "cols": {
+      "date": "Date",
+      "amount": "Foreign amount",
+      "rate": "Payment rate",
+      "idr": "IDR paid",
+      "gain": "FX gain/(loss)"
+    },
+    "noSettlements": "No settlements yet.",
+    "settleTitle": "Record foreign settlement",
+    "amountLabel": "Amount ({{code}})",
+    "amountHint": "Leave empty to settle the full balance.",
+    "payRate": "Payment rate (IDR)",
+    "toAccount": "Deposit to account",
+    "fromAccount": "Pay from account",
+    "preview": "IDR paid {{idr}}, book value {{book}}.",
+    "gain": "FX gain {{amount}}.",
+    "loss": "FX loss {{amount}}.",
+    "settle": "Record settlement",
+    "settled": "Foreign settlement recorded.",
+    "unregister": "Remove FX mark",
+    "unregisterTitle": "Remove FX mark?",
+    "unregistered": "FX mark removed.",
+    "unregisterDescription": "The invoice stays in Rupiah; only its foreign-currency information is removed."
+  },
+  "reval": {
+    "title": "Month-end revaluation",
+    "hint": "Open foreign balances are revalued at the closing rate (latest rate up to month end). The difference goes to unrealized FX gain/loss and is reversed on the 1st of the next month.",
+    "period": "Period",
+    "post": "Post revaluation",
+    "posted": "Revaluation posted ({{journal}}, reversal {{reversal}}).",
+    "alreadyPosted": "Revaluation for {{period}} has already been posted.",
+    "missingRates": "No {{currencies}} rate up to {{date}}. Enter the rate in the Rates tab first.",
+    "closingRates": "Closing rates as of {{date}}:",
+    "tableLabel": "Revaluation preview",
+    "cols": {
+      "book": "Book value",
+      "revalued": "At closing rate",
+      "diff": "Gain/(loss)",
+      "gain": "Gain",
+      "loss": "Loss",
+      "journals": "Journals",
+      "by": "By"
+    },
+    "empty": "No open foreign balances in this period.",
+    "totals": "Gain {{gain}} · loss {{loss}} · net",
+    "history": "Revaluation history",
+    "docCount_one": "{{count}} document",
+    "docCount_other": "{{count}} documents",
+    "reversal": "reversal",
+    "noHistory": "No revaluations yet.",
+    "confirmTitle": "Post revaluation for {{period}}?",
+    "confirmDescription": "{{count}} documents, net difference {{net}}. A reversal journal is created automatically on the 1st of the next month. Each period can be revalued only once."
+  }
+}

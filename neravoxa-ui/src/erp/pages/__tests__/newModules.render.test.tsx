@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -27,6 +27,7 @@ import ApprovedSuppliers from '../ApprovedSuppliers';
 import CostBudget from '../CostBudget';
 import PaymentRuns from '../PaymentRuns';
 import CycleCounts from '../CycleCounts';
+import Currencies from '../Currencies';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -39,6 +40,7 @@ import idSupplier from '@/locales/id/supplier.json';
 import idCosting from '@/locales/id/costing.json';
 import idPaymentRun from '@/locales/id/paymentrun.json';
 import idCycleCount from '@/locales/id/cyclecount.json';
+import idFx from '@/locales/id/fx.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -103,6 +105,12 @@ const CREDIT = {
 const PRICE_LIST = {
   id: 'pl-1', code: 'VIP', name: 'Harga VIP', validFrom: '2026-01-01', validTo: null, isActive: true, isDefault: false, notes: null, status: 'Active',
   itemCount: 2, customerCount: 1, updatedAt: '2026-11-16T01:00:00.000Z',
+};
+
+const FX_DOC = {
+  id: 'fxd-1', docType: 'PurchaseInvoice', docId: 'pi-1', docNumber: 'PI-202611-0001', docDate: '2026-11-05', docStatus: 'PartiallyPaid', partyId: 's1',
+  partyName: 'PT Pemasok Impor', currencyCode: 'USD', rate: 15000, foreignTotal: 1000, idrTotal: 15000000, idrOutstanding: 7500000,
+  foreignOutstanding: 500, realizedGain: -150000, notes: null,
 };
 
 const PICK = {
@@ -304,6 +312,24 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
   ])],
   [/\/pick-lists\/pl-9$/, () => ({ ...PICK, lines: [{ id: 'pll-1', lineNo: 1, salesOrderItemId: 'soi-1', itemId: ITEM.id, itemCode: ITEM.code,
     itemName: ITEM.name, unit: 'kg', quantity: 50, pickedQty: null, locationHint: 'A-01 · L-001 (50)', soRemaining: 50, reservedQty: 50 }] })],
+  // Valas & Kurs
+  [/\/fx\/currencies$/, () => [
+    { code: 'IDR', name: 'Rupiah', symbol: 'Rp', decimals: 2, isActive: true, latestRate: null, latestDate: null },
+    { code: 'USD', name: 'Dolar Amerika', symbol: '$', decimals: 2, isActive: true, latestRate: 15600, latestDate: '2026-10-31' },
+    { code: 'EUR', name: 'Euro', symbol: null, decimals: 2, isActive: true, latestRate: null, latestDate: null },
+  ]],
+  [/\/fx\/rates$/, () => page([{ id: 'r1', currencyCode: 'USD', rateDate: '2026-10-31', rate: 15600, source: 'BI', notes: 'JISDOR', createdByName: 'Admin' }])],
+  [/\/fx\/rate$/, () => ({ found: true, currencyCode: 'USD', rate: 15300, rateDate: '2026-11-18', source: 'Manual' })],
+  [/\/fx\/documents\/candidates$/, () => []],
+  [/\/fx\/documents\/fxd-1$/, () => ({ ...FX_DOC, settlements: [{ id: 'st-1', date: '2026-11-10', foreignAmount: 500, rate: 15300,
+    idrAtDocumentRate: 7500000, idrAtPaymentRate: 7650000, fxGain: -150000, paymentNumber: 'PAY-0001', journalNumber: 'JV-0001' }] })],
+  [/\/fx\/documents$/, () => page([FX_DOC])],
+  [/\/fx\/revaluations\/preview$/, (url) => ({ period: url.searchParams.get('period'), rateDate: '2026-10-31', alreadyPosted: false, missingRates: ['EUR'],
+    closingRates: { USD: 15600, EUR: null }, totalGain: 0, totalLoss: 300000, net: -300000,
+    lines: [{ fxDocumentId: 'fxd-1', docType: 'PurchaseInvoice', docNumber: 'PI-202611-0001', partyName: 'PT Pemasok Impor', currencyCode: 'USD',
+      foreignOutstanding: 500, bookIdr: 7500000, closingRate: 15600, revaluedIdr: 7800000, gain: -300000 }] })],
+  [/\/fx\/revaluations$/, () => [{ id: 'rv-1', period: '2026-09', rateDate: '2026-09-30', totalGain: 1200000, totalLoss: 0, journalNumber: 'JV-0009',
+    reversalNumber: 'JV-0010', createdByName: 'Admin', lineCount: 2 }]],
   [/\/quality\/plans$/, () => page([{ id: 'plan-1', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', stage: 'Receipt', name: 'Penerimaan gabah',
     sampleNote: null, isActive: true, paramCount: 4, updatedAt: '2026-11-16T01:00:00.000Z' }])],
 ];
@@ -377,6 +403,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
+  { name: 'Valas & Kurs', path: '/currencies', element: <Currencies />, title: idFx.page.title, tabs: ['rates', 'documents', 'revaluation'] },
   { name: 'Usulan Pembayaran', path: '/payment-runs', element: <PaymentRuns />, title: idPaymentRun.page.title, tabs: ['list'] },
   { name: 'Pusat Biaya & Anggaran', path: '/cost-budget', element: <CostBudget />, title: idCosting.page.title, tabs: ['report', 'lines', 'budgets', 'setup'] },
   { name: 'Pemasok Disetujui', path: '/approved-suppliers', element: <ApprovedSuppliers />, title: idSupplier.page.title, tabs: ['list', 'settings'] },
@@ -524,6 +551,29 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       expect(within(dialog).getByRole('button', { name: idCycleCount.sheet.submit })).toBeDisabled();
       noErrors();
       view.unmount();
+    });
+
+    it('Valas & Kurs: mata uang tanpa kurs, revaluasi tertahan kurs kosong, dan pelunasan menampilkan rugi kurs', async () => {
+      const rates = renderAt('/currencies', <Currencies />);
+      await settled(idFx.page.title);
+      expect(screen.getByText(idFx.currencies.noRate)).toBeInTheDocument();
+      noErrors();
+      rates.unmount();
+      const reval = renderAt('/currencies?tab=revaluation', <Currencies />);
+      await settled(idFx.page.title);
+      expect(await screen.findByRole('alert')).toHaveTextContent('EUR');
+      expect(screen.getByRole('button', { name: idFx.reval.post })).toBeDisabled();
+      expect(screen.getByText('JV-0009')).toBeInTheDocument();
+      noErrors();
+      reval.unmount();
+      renderAt('/currencies?tab=documents', <Currencies />);
+      await settled(idFx.page.title);
+      await userEvent.click(await screen.findByRole('button', { name: 'PI-202611-0001' }));
+      const dialog = await screen.findByRole('dialog');
+      expect(await within(dialog).findByText(/Rugi kurs/)).toBeInTheDocument();
+      expect(within(dialog).getByText('PAY-0001 · JV-0001')).toBeInTheDocument();
+      expect(within(dialog).queryByRole('button', { name: idFx.detail.unregister })).not.toBeInTheDocument();
+      noErrors();
     });
 
     it('Usulan Pembayaran: detail menandai pemasok tanpa rekening dan menawarkan ambil ulang rekening', async () => {

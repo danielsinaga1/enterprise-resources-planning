@@ -48,6 +48,7 @@
     "productionOrders": "Production orders & BOM",
     "quality": "Quality control",
     "costBudget": "Cost centers & budgets",
+    "currencies": "Foreign currency",
     "stockReservations": "Reservations & pick lists",
     "cycleCounts": "Cycle counts",
     "stockOpname": "Stock count",

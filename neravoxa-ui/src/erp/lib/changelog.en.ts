@@ -8,6 +8,15 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.19.0': {
+    title: 'Foreign Currency',
+    changes: [
+      'New Accounting → Foreign currency menu: currency list and daily rates (manual, BI rate, or KMK tax rate)',
+      'Sales/purchase invoices can be marked as foreign-currency documents; book value stays in Rupiah at the document rate and the foreign balance shows in the list',
+      'Foreign settlements record the payment against that invoice together with a realized exchange gain/loss journal',
+      'Month-end revaluation of open foreign balances, with an automatic reversal on the 1st of the next month',
+    ],
+  },
   '4.18.0': {
     title: 'Cycle Counts',
     changes: [

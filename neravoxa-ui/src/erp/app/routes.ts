@@ -65,6 +65,7 @@ import {
   UserCheck,
   PieChart,
   Banknote,
+  Coins,
   ListRestart,
 } from 'lucide-react';
 import i18n from '@/i18n';
@@ -230,6 +231,7 @@ export const ROUTES: readonly RouteEntry[] = [
   r({ path: '/coa', labelKey: 'nav.coa', section: 'accounting', icon: Network, module: 'coa', keywords: ['coa', 'chart of accounts', 'akun', 'perkiraan'] }),
   r({ path: '/gl', labelKey: 'nav.generalJournal', section: 'accounting', icon: BookOpen, module: 'journal', keywords: ['buku besar', 'general ledger', 'gl', 'jurnal', 'journal'] }),
   r({ path: '/tax', labelKey: 'nav.taxation', section: 'accounting', icon: Percent, module: 'tax', keywords: ['pajak', 'faktur pajak', 'e-faktur', 'coretax', 'ppn', 'pph', 'bukti potong', 'nsfp', 'spt masa', 'vat', 'withholding', 'tax invoice'] }),
+  r({ path: '/currencies', labelKey: 'nav.currencies', section: 'accounting', icon: Coins, module: 'journal', keywords: ['valas', 'mata uang', 'kurs', 'currency', 'exchange rate', 'forex', 'fx', 'usd', 'dolar', 'dollar', 'selisih kurs', 'laba rugi kurs', 'revaluasi', 'revaluation', 'invoice valas', 'ekspor', 'impor'] }),
   r({ path: '/cost-budget', labelKey: 'nav.costBudget', section: 'accounting', icon: PieChart, module: 'journal', keywords: ['pusat biaya', 'cost center', 'departemen', 'bagian', 'divisi', 'anggaran', 'budget', 'rkap', 'realisasi anggaran', 'budget vs actual', 'laba rugi per bagian', 'alokasi biaya'] }),
   r({ path: '/fixed-assets', labelKey: 'nav.fixedAssets', section: 'accounting', icon: Building, module: 'fixed_assets', keywords: ['fixed asset', 'penyusutan', 'depresiasi'] }),
   r({ path: '/approvals', labelKey: 'nav.approvals', section: 'accounting', icon: ShieldCheck, module: 'approvals', keywords: ['approval', 'otorisasi', 'setuju'] }),

@@ -76,3 +76,21 @@
 - Anggaran per tahun fiskal: baris akun pendapatan/beban × (opsional) pusat biaya × bulan; isi nilai setahun lalu Ratakan.
   Draf bisa diubah; Setujui (kapabilitas putuskan pengajuan) mengunci; Buka kembali untuk mengubah. Bisa disalin dari
   anggaran lain. Anggaran vs realisasi s.d. bulan tertentu: merah bila beban melampaui anggaran atau pendapatan di bawah target.
+
+## Valas & Kurs
+- Menu: Akuntansi → Valas & Kurs. Tab: Kurs, Dokumen valas, Revaluasi. Ubah butuh hak ubah Jurnal; pelunasan juga hak
+  ubah Transaksi Bank/Kas.
+- Kurs: nilai Rupiah untuk 1 unit valas per tanggal (sumber Manual, Kurs BI/JISDOR, atau Kurs pajak KMK). Kurs yang dipakai
+  adalah kurs terakhir sampai tanggal transaksi; mengisi ulang mata uang & tanggal yang sama menimpa kurs lama.
+- Dokumen valas: buat invoice penjualan/pembelian seperti biasa dalam Rupiah, lalu Tandai invoice valas (hanya yang belum
+  dibayar). Kurs dokumen diambil dari tabel kurs per tanggal invoice, bisa diisi manual, atau dihitung dari total valas di
+  dokumen. Sisa valas = sisa Rupiah ÷ kurs dokumen.
+- Pelunasan: buka dokumen → isi jumlah valas (kosong = seluruh sisa), kurs bayar (bawaan kurs tabel hari itu), dan akun kas/bank.
+  Sistem membuat pembayaran biasa senilai jumlah × kurs dokumen yang dialokasikan ke invoice itu lebih dulu, lalu jurnal
+  selisih kurs terealisasi (akun 8.4) antara kurs bayar dan kurs dokumen. Piutang: kurs bayar lebih tinggi = laba.
+  Hutang: kurs bayar lebih tinggi = rugi.
+- Revaluasi: pilih periode (bawaan bulan lalu) → pratinjau sisa valas × kurs penutup (kurs terakhir sampai akhir bulan) →
+  Posting. Selisih dicatat ke Penyesuaian Kurs Piutang (1.2.9) / Penyesuaian Kurs Hutang (2.1.9) lawan laba/rugi kurs belum
+  terealisasi (8.5), dan dibalik otomatis tanggal 1 bulan berikutnya. Satu periode hanya bisa sekali; mata uang tanpa kurs
+  penutup menahan posting.
+- Tanda valas bisa dihapus selama belum ada pelunasan dan belum ikut revaluasi.

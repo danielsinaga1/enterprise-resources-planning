@@ -83,6 +83,7 @@ public class ErpBootstrap {
                 runScript("db/erp/16_cost_center_budget.sql");
                 runScript("db/erp/17_payment_run.sql");
                 runScript("db/erp/18_cycle_count.sql");
+                runScript("db/erp/19_multi_currency.sql");
             }
             if (!tableExists("roles")) {
                 log.warn("ERP: tabel db_erp belum ada. Jalankan sql/erp_service/01_schema.sql & 02_seed.sql.");

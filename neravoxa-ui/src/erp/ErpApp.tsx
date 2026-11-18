@@ -69,6 +69,7 @@ const SalesPricingPage = lazyPage(() => import('./pages/SalesPricing'));
 const StockReservationsPage = lazyPage(() => import('./pages/StockReservations'));
 const ApprovedSuppliersPage = lazyPage(() => import('./pages/ApprovedSuppliers'));
 const CostBudgetPage = lazyPage(() => import('./pages/CostBudget'));
+const CurrenciesPage = lazyPage(() => import('./pages/Currencies'));
 const PaymentRunsPage = lazyPage(() => import('./pages/PaymentRuns'));
 const CycleCountsPage = lazyPage(() => import('./pages/CycleCounts'));
 const PurchaseRequisitionsPage = lazyPage(() => import('./pages/PurchaseRequisitions'));
@@ -118,6 +119,7 @@ export default function ErpApp() {
           <Route path="sales-pricing" element={<Perm module="sales_order"><SalesPricingPage /></Perm>} />
           <Route path="approved-suppliers" element={<Perm module="purchase_order"><ApprovedSuppliersPage /></Perm>} />
           <Route path="cost-budget" element={<Perm module="journal"><CostBudgetPage /></Perm>} />
+          <Route path="currencies" element={<Perm module="journal"><CurrenciesPage /></Perm>} />
           <Route path="payment-runs" element={<Perm module="payment"><PaymentRunsPage /></Perm>} />
           <Route path="cycle-counts" element={<Perm module="stock_opname"><CycleCountsPage /></Perm>} />
           <Route path="sales-returns" element={<Perm module="sales_return"><SalesReturnsPage /></Perm>} />

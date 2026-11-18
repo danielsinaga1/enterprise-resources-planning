@@ -75,6 +75,34 @@ public class ErpPaymentSubmitService {
      * {@code tx.payment.create} di sumber, journalEntryId masih null), {@code party} = mitra sebelum
      * saldo berubah, dan sisa tak teralokasi.
      */
+    /** Invoice yang didahulukan alokasi otomatis (pelunasan dokumen tertentu, mis. dokumen valas); null = FIFO murni. */
+    private static final ThreadLocal<String> PREFERRED_INVOICE = new ThreadLocal<>();
+
+    /**
+     * Seperti {@link #submit}, tetapi alokasi otomatis mendahulukan invoice {@code invoiceId} (sisanya tetap FIFO).
+     * Dipakai pelunasan dokumen valas agar pembayaran mengenai invoice yang dilunasi.
+     */
+    @ErpTx
+    public Submitted submitFor(CreatePayment body, String userId, String invoiceId) {
+        PREFERRED_INVOICE.set(invoiceId);
+        try {
+            return submit(body, userId);
+        } finally {
+            PREFERRED_INVOICE.remove();
+        }
+    }
+
+    /** Pindahkan invoice pilihan ke depan; urutan lain (tanggal) tetap. */
+    private static <T> List<T> preferFirst(List<T> invoices, java.util.function.Function<T, String> id) {
+        String pref = PREFERRED_INVOICE.get();
+        if (pref == null) {
+            return invoices;
+        }
+        List<T> out = new ArrayList<>(invoices);
+        out.sort(Comparator.comparing(i -> !pref.equals(id.apply(i))));
+        return out;
+    }
+
     public record Submitted(ObjectNode payment, ObjectNode party, BigDecimal unallocatedAmount) {
 
         /** Body respons {@code { ...payment, party, unallocatedAmount }}. */
@@ -410,6 +438,7 @@ public class ErpPaymentSubmitService {
                             "select i from SalesInvoice i where i.partyId = :p and i.status in :st order by i.date asc",
                             SalesInvoice.class)
                     .setParameter("p", partyId).setParameter("st", OPEN_INVOICE).getResultList();
+            invoices = preferFirst(invoices, SalesInvoice::getId);
             for (SalesInvoice inv : invoices) {
                 if (remaining.signum() <= 0) {
                     break;
@@ -427,6 +456,7 @@ public class ErpPaymentSubmitService {
                             "select i from PurchaseInvoice i where i.partyId = :p and i.status in :st order by i.date asc",
                             PurchaseInvoice.class)
                     .setParameter("p", partyId).setParameter("st", OPEN_INVOICE).getResultList();
+            invoices = preferFirst(invoices, PurchaseInvoice::getId);
             for (PurchaseInvoice inv : invoices) {
                 if (remaining.signum() <= 0) {
                     break;
