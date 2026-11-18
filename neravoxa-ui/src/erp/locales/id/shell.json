@@ -46,6 +46,7 @@
     "lotBin": "Lot & Rak",
     "productionOrders": "Perintah Produksi & BOM",
     "quality": "Mutu (QC)",
+    "costBudget": "Pusat Biaya & Anggaran",
     "stockReservations": "Reservasi & Pick List",
     "stockOpname": "Stok Opname",
     "stockTransfers": "Transfer Stok",

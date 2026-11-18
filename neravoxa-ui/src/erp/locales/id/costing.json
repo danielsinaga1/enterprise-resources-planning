@@ -1,0 +1,182 @@
+{
+  "common": {
+    "cancel": "Batal",
+    "failed": "Gagal memproses. Coba lagi.",
+    "save": "Simpan",
+    "saving": "Menyimpan…"
+  },
+  "page": {
+    "title": "Pusat Biaya & Anggaran",
+    "tabsLabel": "Bagian pusat biaya dan anggaran",
+    "tabs": {
+      "report": "Laba rugi per pusat biaya",
+      "lines": "Alokasi jurnal",
+      "budgets": "Anggaran",
+      "setup": "Pengaturan"
+    },
+    "description": {
+      "report": "Pendapatan dan beban per pusat biaya untuk rentang tanggal.",
+      "lines": "Baris jurnal pendapatan/beban dan pusat biayanya; tandai yang belum dialokasi.",
+      "budgets": "Anggaran per akun dan pusat biaya per bulan, dibandingkan dengan realisasi.",
+      "setup": "Daftar pusat biaya dan pusat biaya bawaan per akun."
+    }
+  },
+  "range": {
+    "start": "Dari tanggal",
+    "end": "Sampai tanggal"
+  },
+  "pl": {
+    "tableLabel": "Laba rugi per pusat biaya",
+    "account": "Akun",
+    "total": "Total",
+    "untagged": "Belum dialokasi",
+    "net": "Laba (rugi) bersih",
+    "section": {
+      "REVENUE": "Pendapatan",
+      "EXPENSE": "Beban"
+    },
+    "subtotal": {
+      "REVENUE": "Total pendapatan",
+      "EXPENSE": "Total beban"
+    },
+    "untaggedNote": "Ada {{amount}} pendapatan/beban yang belum dialokasi ke pusat biaya.",
+    "openUntagged": "Alokasikan",
+    "empty": "Tidak ada pendapatan atau beban di rentang ini.",
+    "hint": "Angka diambil dari jurnal yang sudah diposting, sama dengan laporan Laba Rugi; kolom \"Belum dialokasi\" adalah baris tanpa pusat biaya."
+  },
+  "lines": {
+    "show": "Tampilkan",
+    "status": {
+      "untagged": "Belum dialokasi",
+      "tagged": "Sudah dialokasi",
+      "all": "Semua"
+    },
+    "hint": "Centang baris lalu pilih pusat biaya. Baris dari akun yang punya aturan pusat biaya ditandai otomatis saat diposting.",
+    "target": "Pusat biaya tujuan",
+    "clear": "Hapus pusat biaya",
+    "apply": "Terapkan ke {{count}} baris",
+    "assigned": "{{count}} baris diperbarui.",
+    "selectAll": "Pilih semua baris",
+    "select": "Pilih baris {{number}}",
+    "tableLabel": "Baris jurnal pendapatan dan beban",
+    "none": "Belum dialokasi",
+    "cols": {
+      "journal": "Jurnal",
+      "account": "Akun",
+      "amount": "Nilai",
+      "costCenter": "Pusat biaya"
+    },
+    "source": {
+      "Manual": "dari jurnal",
+      "Rule": "aturan akun",
+      "Bulk": "dialokasi massal",
+      "null": ""
+    },
+    "summary": "{{count}} baris · {{amount}}",
+    "empty": {
+      "untagged": "Semua baris di rentang ini sudah dialokasi.",
+      "tagged": "Belum ada baris yang dialokasi.",
+      "all": "Tidak ada baris."
+    }
+  },
+  "budgets": {
+    "hint": "Pilih anggaran untuk melihat realisasinya. Anggaran disetujui terkunci sampai dibuka kembali.",
+    "create": "Anggaran baru",
+    "createDescription": "Satu anggaran per nama dalam satu tahun fiskal; bisa disalin dari anggaran lain.",
+    "fiscalYear": "Tahun fiskal",
+    "name": "Nama",
+    "namePlaceholder": "Mis. RKAP 2027",
+    "copyFrom": "Salin dari",
+    "copyFromHint": "Nilai per bulan disalin ke bulan yang sama di tahun fiskal baru.",
+    "empty_start": "Mulai kosong",
+    "created": "Anggaran dibuat.",
+    "saved": "Anggaran disimpan.",
+    "loading": "Memuat…",
+    "empty": "Belum ada anggaran.",
+    "fy": "Tahun fiskal {{name}}",
+    "expense": "Beban",
+    "revenue": "Pendapatan",
+    "status": {
+      "Draft": "Draf",
+      "Approved": "Disetujui"
+    },
+    "editorDescription": "Isi nilai per bulan, atau isi nilai setahun lalu klik Ratakan. Baris tanpa pusat biaya dibandingkan dengan seluruh realisasi akunnya.",
+    "editorTable": "Baris anggaran per bulan",
+    "editorHint": "Nilai kosong atau 0 tidak disimpan.",
+    "cols": {
+      "account": "Akun · pusat biaya",
+      "annual": "Setahun",
+      "total": "Total",
+      "actions": "Aksi"
+    },
+    "rowAccount": "Akun baris {{n}}",
+    "rowCostCenter": "Pusat biaya baris {{n}}",
+    "annualFor": "Nilai setahun baris {{n}}",
+    "accountPlaceholder": "Pilih akun",
+    "allCostCenters": "Semua pusat biaya",
+    "spread": "Ratakan",
+    "removeRow": "Hapus baris {{n}}",
+    "addRow": "Tambah baris",
+    "edit": "Ubah anggaran",
+    "approve": "Setujui",
+    "reopen": "Buka kembali",
+    "delete": "Hapus",
+    "deleteConfirm": "Hapus anggaran ini?",
+    "done": {
+      "approve": "Anggaran disetujui.",
+      "reopen": "Anggaran dibuka kembali.",
+      "delete": "Anggaran dihapus."
+    }
+  },
+  "vs": {
+    "title": "Anggaran vs realisasi",
+    "upTo": "S.d. bulan",
+    "summary": "Beban: anggaran {{budget}}, realisasi {{actual}}",
+    "tableLabel": "Rincian anggaran vs realisasi per akun",
+    "budget": "Anggaran",
+    "actual": "Realisasi",
+    "variance": "Selisih",
+    "used": "Terpakai",
+    "over": {
+      "EXPENSE": "Melampaui anggaran",
+      "REVENUE": "Di bawah target"
+    },
+    "empty": "Anggaran ini belum punya baris.",
+    "approvedNote": "Disetujui oleh {{name}}.",
+    "hint": "Selisih = anggaran − realisasi. Merah: beban melampaui anggaran, atau pendapatan di bawah target."
+  },
+  "setup": {
+    "centers": {
+      "title": "Pusat biaya",
+      "create": "Pusat biaya baru",
+      "edit": "Ubah pusat biaya",
+      "hint": "Daftar ini sama dengan pusat biaya di modul Aset & Pemeliharaan dan Pengajuan Pembayaran.",
+      "dialogDescription": "Kode unik, nama, dan cabang pusat biaya.",
+      "code": "Kode",
+      "name": "Nama",
+      "branch": "Cabang",
+      "branchPlaceholder": "Pilih cabang",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "saved": "Pusat biaya disimpan.",
+      "rules": "{{count}} aturan akun",
+      "empty": "Belum ada pusat biaya."
+    },
+    "rules": {
+      "title": "Pusat biaya bawaan per akun",
+      "hint": "Baris jurnal baru untuk akun ini otomatis masuk ke pusat biayanya. Baris yang sudah ada dialokasikan di tab Alokasi jurnal.",
+      "account": "Akun pendapatan/beban",
+      "accountPlaceholder": "Pilih akun",
+      "costCenter": "Pusat biaya",
+      "costCenterPlaceholder": "Pilih pusat biaya",
+      "add": "Simpan aturan",
+      "saved": "Aturan pusat biaya disimpan.",
+      "remove": "Hapus aturan {{account}}",
+      "empty": "Belum ada aturan."
+    }
+  },
+  "journal": {
+    "costCenter": "Pusat biaya baris {{n}}",
+    "costCenterPlaceholder": "Pusat biaya (opsional)"
+  }
+}

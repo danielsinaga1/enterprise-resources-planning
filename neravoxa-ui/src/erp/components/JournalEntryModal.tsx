@@ -11,12 +11,14 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { OptionPicker, type PickerOption } from '@/components/purchase-cash/OptionPicker';
 import { DateInput, Field } from '@/components/shared';
 import { FormError, PinnedBody, PinnedFooter, PinnedHeader, pinnedDialogClass } from '@/components/overlays/dialog-parts';
+import { useCostCenters } from '@/components/costing/common';
 
 interface Account {
   id: string;
   accountNumber: string;
   name: string;
   isGroup: boolean;
+  rootType?: string;
 }
 
 interface JournalItem {
@@ -26,10 +28,17 @@ interface JournalItem {
   debit: number;
   credit: number;
   description: string;
+  costCenterId?: string;
 }
 
 const JournalEntryModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
   const { t } = useTranslation('finance');
+  const { t: tc } = useTranslation('costing');
+  const { data: costCenters } = useCostCenters(true);
+  const costCenterOptions: PickerOption[] = useMemo(
+    () => (costCenters ?? []).map((c) => ({ value: c.id, label: `${c.code} · ${c.name}` })),
+    [costCenters],
+  );
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [narration, setNarration] = useState('');
   const [items, setItems] = useState<JournalItem[]>([
@@ -153,6 +162,18 @@ const JournalEntryModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
                           placeholder={t('journalEntryModal.chooseAccount')}
                           aria-label={t('journalEntryModal.row.account', { n: index + 1 })}
                         />
+                        {costCenterOptions.length > 0 && ['REVENUE', 'EXPENSE'].includes((accounts ?? []).find((a: Account) => a.id === item.accountId)?.rootType ?? '') && (
+                          <div className="mt-1">
+                            <OptionPicker
+                              value={item.costCenterId ?? ''}
+                              onChange={(v) => updateItem(index, 'costCenterId', v)}
+                              options={costCenterOptions}
+                              searchable
+                              placeholder={tc('journal.costCenterPlaceholder')}
+                              aria-label={tc('journal.costCenter', { n: index + 1 })}
+                            />
+                          </div>
+                        )}
                       </td>
                       <td className="px-3 py-2">
                         <Input
@@ -231,7 +252,14 @@ const JournalEntryModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
           </Button>
           <Button
             type="button"
-            onClick={() => mutation.mutate({ date, narration, items })}
+            onClick={() => mutation.mutate({
+              date,
+              narration,
+              items: items.map((it) => {
+                const pl = ['REVENUE', 'EXPENSE'].includes((accounts ?? []).find((a: Account) => a.id === it.accountId)?.rootType ?? '');
+                return { ...it, costCenterId: pl && it.costCenterId ? it.costCenterId : null };
+              }),
+            })}
             disabled={!canPost}
             loading={pending}
           >

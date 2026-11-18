@@ -21,6 +21,7 @@ import id.neravoxa.erp.entity.InvoiceStatus;
 import id.neravoxa.erp.entity.JournalEntry;
 import id.neravoxa.erp.entity.JournalItem;
 import id.neravoxa.erp.entity.SalesInvoice;
+import id.neravoxa.erp.costing.ErpCostCenterService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
@@ -61,6 +62,7 @@ public class ErpJournalService {
     private final ErpGlPostingService gl;
     private final ErpAccountBalanceService balances;
     private final ErpPartyBalanceService partyBalances;
+    private final ErpCostCenterService costCenters;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -203,6 +205,7 @@ public class ErpJournalService {
         }
         JournalEntry je = journal.post();
         List<JournalItem> posted = new ArrayList<>(je.getItems());
+        tagCostCenters(body.items(), posted, accounts, userId);
 
         // Saldo denormalisasi mitra — akun-aware (UM 2.1.2/1.3 ke saldo uang muka).
         List<ErpPartyBalanceService.PartyImpactItem> impacts = new ArrayList<>();
@@ -223,6 +226,30 @@ public class ErpJournalService {
             arr.add(line);
         }
         return out;
+    }
+
+    /**
+     * Pusat biaya pilihan pengguna per baris (menimpa aturan akun). Baris terposting berurutan sama dengan input; hanya
+     * akun pendapatan/beban yang ditandai.
+     */
+    private void tagCostCenters(List<AccountingRequests.JournalLine> input, List<JournalItem> posted, Map<String, Account> accounts, String userId) {
+        if (input.stream().noneMatch(l -> l.costCenterId() != null && !l.costCenterId().isBlank())) {
+            return;
+        }
+        em.flush();
+        for (int i = 0; i < input.size() && i < posted.size(); i++) {
+            String cc = input.get(i).costCenterId();
+            JournalItem item = posted.get(i);
+            if (cc == null || cc.isBlank() || !item.getAccountId().equals(input.get(i).accountId())) {
+                continue;
+            }
+            String root = String.valueOf(accounts.get(item.getAccountId()).getRootType());
+            if (!"REVENUE".equals(root) && !"EXPENSE".equals(root)) {
+                throw ErpException.business("Pusat biaya hanya untuk baris akun pendapatan atau beban.");
+            }
+            costCenters.assertCostCenter(cc);
+            costCenters.tagLine(item.getId(), cc, "Manual", userId);
+        }
     }
 
     /** z.coerce.number().min(0) untuk debit/kredit baris. */

@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.15.0';
+export const APP_VERSION = '4.16.0';
 export const APP_BUILD_DATE = '2026-11-18';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.16.0',
+    date: '2026-11-18',
+    title: 'Pusat Biaya & Anggaran',
+    changes: [
+      'Menu baru Akuntansi → Pusat Biaya & Anggaran: laba rugi per pusat biaya, alokasi baris jurnal, anggaran, dan pengaturan',
+      'Baris jurnal pendapatan/beban bisa diberi pusat biaya: otomatis lewat aturan per akun, dipilih per baris di form Jurnal Umum, atau dialokasikan massal',
+      'Laba rugi per pusat biaya untuk rentang tanggal, dengan kolom "Belum dialokasi" agar tidak ada biaya yang terlewat',
+      'Anggaran per tahun fiskal per akun, pusat biaya, dan bulan (isi setahun lalu ratakan), dengan persetujuan yang mengunci dan salin dari anggaran lain',
+      'Anggaran vs realisasi s.d. bulan tertentu: persen terpakai dan tanda merah bila beban melampaui anggaran atau pendapatan di bawah target',
+    ],
+  },
   {
     version: '4.15.0',
     date: '2026-11-18',

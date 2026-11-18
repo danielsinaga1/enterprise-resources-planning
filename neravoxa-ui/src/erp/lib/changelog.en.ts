@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.16.0': {
+    title: 'Cost Centers & Budgets',
+    changes: [
+      'New Accounting → Cost Centers & Budgets menu: P&L by cost center, journal line allocation, budgets, and settings',
+      'Revenue/expense journal lines can carry a cost center: automatically through a per-account rule, chosen per line in the journal form, or allocated in bulk',
+      'P&L by cost center for a date range, with an "Unallocated" column so no cost is missed',
+      'Budgets per fiscal year by account, cost center, and month (enter a yearly amount and spread it), with locking approval and copying from another budget',
+      'Budget vs actual up to a chosen month: percent used and a red flag when expenses exceed budget or revenue falls below target',
+    ],
+  },
   '4.15.0': {
     title: 'Approved Suppliers (ASL)',
     changes: [

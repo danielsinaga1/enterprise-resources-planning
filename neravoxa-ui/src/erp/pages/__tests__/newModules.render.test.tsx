@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -24,6 +24,7 @@ import Quality from '../Quality';
 import SalesPricing from '../SalesPricing';
 import StockReservations from '../StockReservations';
 import ApprovedSuppliers from '../ApprovedSuppliers';
+import CostBudget from '../CostBudget';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -33,6 +34,7 @@ import idQuality from '@/locales/id/quality.json';
 import idPricing from '@/locales/id/pricing.json';
 import idReservation from '@/locales/id/reservation.json';
 import idSupplier from '@/locales/id/supplier.json';
+import idCosting from '@/locales/id/costing.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -230,6 +232,29 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
     quantity: 50, openQty: 50, notes: null, isReleased: false, releaseReason: null, releasedAt: null, createdAt: '2026-11-17T01:00:00.000Z',
     createdByName: 'Admin', status: 'Open' }])],
   [/\/pick-lists$/, () => page([PICK])],
+  // Pusat Biaya & Anggaran
+  [/\/cost-accounting\/reports\/profit-loss$/, (url) => ({ startDate: url.searchParams.get('startDate'), endDate: url.searchParams.get('endDate'),
+    costCenters: [{ id: 'cc-1', code: 'PRD', name: 'Produksi' }],
+    rows: [
+      { accountId: 'a-rev', accountNumber: '4.1', accountName: 'Penjualan', rootType: 'REVENUE', byCostCenter: { '': 2000000 }, total: 2000000 },
+      { accountId: 'a-exp', accountNumber: '6.1', accountName: 'Beban Listrik', rootType: 'EXPENSE', byCostCenter: { 'cc-1': 1000000, '': 250000 }, total: 1250000 },
+    ],
+    netByCostCenter: { 'cc-1': -1000000, '': 1750000 }, totalRevenue: 2000000, totalExpense: 1250000, netIncome: 750000, untaggedAbs: 2250000 })],
+  [/\/cost-accounting\/lines$/, () => ({ data: [{ id: 'jl-1', journalId: 'j-1', entryNumber: 'JV-202611-0001', date: '2026-11-17', narration: 'ATK kantor',
+    description: null, accountId: 'a-exp', accountNumber: '6.1', accountName: 'Beban Listrik', rootType: 'EXPENSE', debit: 250000, credit: 0, amount: 250000,
+    costCenterId: null, costCenterCode: null, costCenterName: null, source: null }], total: 1, page: 1, limit: 500, totalAmount: 250000 })],
+  [/\/cost-accounting\/cost-centers$/, () => [{ id: 'cc-1', code: 'PRD', name: 'Produksi', branchId: 'br-1', branchName: 'Kantor Pusat', isActive: true, ruleCount: 1 }]],
+  [/\/cost-accounting\/rules$/, () => [{ accountId: 'a-exp', accountNumber: '6.1', accountName: 'Beban Listrik', costCenterId: 'cc-1', costCenterCode: 'PRD',
+    costCenterName: 'Produksi' }]],
+  [/\/cost-accounting\/branches$/, () => [{ id: 'br-1', code: 'PUSAT', name: 'Kantor Pusat' }]],
+  [/\/cost-accounting\/budgets$/, () => [{ id: 'b-1', fiscalYearId: 'fy-1', fiscalYearName: '2026', name: 'RKAP 2026', status: 'Draft', notes: null,
+    approvedByName: null, approvedAt: null, expenseTotal: 900000, revenueTotal: 0, updatedAt: '2026-11-17T01:00:00.000Z' }]],
+  [/\/cost-accounting\/budgets\/b-1\/vs-actual$/, () => ({ id: 'b-1', fiscalYearId: 'fy-1', fiscalYearName: '2026', name: 'RKAP 2026', status: 'Draft', notes: null,
+    approvedByName: null, approvedAt: null, expenseTotal: 900000, revenueTotal: 0, updatedAt: '2026-11-17T01:00:00.000Z', periods: ['2026-10', '2026-11'],
+    upTo: '2026-11', expenseBudgetToDate: 900000, expenseActualToDate: 1000000,
+    rows: [{ accountId: 'a-exp', accountNumber: '6.1', accountName: 'Beban Listrik', rootType: 'EXPENSE', costCenterId: 'cc-1', costCenterCode: 'PRD',
+      costCenterName: 'Produksi', amounts: { '2026-11': 900000 }, actuals: { '2026-10': 0, '2026-11': 1000000 }, budgetToDate: 900000, actualToDate: 1000000,
+      variance: -100000, usedPct: 111.1, isOver: true }] })],
   // Pemasok Disetujui
   [/\/approved-suppliers\/settings$/, () => ({ mode: 'Block', controlledItems: 1, entries: 2 })],
   [/\/approved-suppliers$/, () => page([
@@ -314,12 +339,14 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Perintah Produksi & BOM', path: '/production-orders', element: <ProductionOrders />, title: idManufacturing.page.title, tabs: ['orders', 'mrp', 'boms'] },
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
+  { name: 'Pusat Biaya & Anggaran', path: '/cost-budget', element: <CostBudget />, title: idCosting.page.title, tabs: ['report', 'lines', 'budgets', 'setup'] },
   { name: 'Pemasok Disetujui', path: '/approved-suppliers', element: <ApprovedSuppliers />, title: idSupplier.page.title, tabs: ['list', 'settings'] },
   { name: 'Reservasi & Pick List', path: '/stock-reservations', element: <StockReservations />, title: idReservation.page.title,
     tabs: ['availability', 'reservations', 'pick-lists', 'settings'] },
 ];
 
-describe('halaman modul baru tampil tanpa error', () => {
+// Render bertahap (halaman → namespace terjemahan → data) bisa melewati batas bawaan 5 detik saat mesin sibuk.
+describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
   for (const p of PAGES) {
     for (const tab of p.tabs) {
       it(`${p.name} — tab ${tab}`, async () => {
@@ -442,6 +469,26 @@ describe('halaman modul baru tampil tanpa error', () => {
       await user.click((await screen.findAllByRole('button', { name: idQuality.master.plans.create }))[0]!);
       expect(await screen.findByText(idQuality.master.plans.dialogDescription)).toBeInTheDocument();
       noErrors();
+    });
+
+    it('Pusat Biaya & Anggaran: kolom belum dialokasi, baris belum dialokasi, dan anggaran yang melampaui', async () => {
+      renderAt('/cost-budget', <CostBudget />);
+      await settled(idCosting.page.title);
+      expect(screen.getAllByText(idCosting.pl.untagged).length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: idCosting.pl.openUntagged })).toBeInTheDocument();
+      noErrors();
+      let view = renderAt('/cost-budget?tab=lines', <CostBudget />);
+      await settled(idCosting.page.title);
+      expect(await screen.findByText('JV-202611-0001')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Terapkan ke 0 baris/ })).toBeDisabled();
+      noErrors();
+      view.unmount();
+      view = renderAt('/cost-budget?tab=budgets&budget=b-1', <CostBudget />);
+      await settled(idCosting.page.title);
+      expect(await screen.findByText('111.1%')).toBeInTheDocument();
+      expect(screen.getByText(idCosting.vs.over.EXPENSE)).toBeInTheDocument();
+      noErrors();
+      view.unmount();
     });
 
     it('Pemasok Disetujui: status efektif & dialog ubah dengan catatan wajib untuk pemasok diblokir', async () => {

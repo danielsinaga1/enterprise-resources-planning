@@ -74,6 +74,7 @@ public class ErpMenuProvider {
                     i("Bagan Akun", "/coa", "coa"),
                     i("Jurnal Umum", "/gl", "journal"),
                     i("Pajak", "/tax", "tax"),
+                    i("Pusat Biaya & Anggaran", "/cost-budget", "journal"),
                     i("Aset Tetap", "/fixed-assets", "fixed_assets"),
                     i("Persetujuan", "/approvals", "approvals"))),
             new Group("Aset & Pemeliharaan", "pi pi-car", List.of(

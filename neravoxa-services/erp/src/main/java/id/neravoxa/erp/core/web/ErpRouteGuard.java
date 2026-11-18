@@ -71,6 +71,7 @@ public class ErpRouteGuard implements HandlerInterceptor {
             write("payment-request-types", "settings"),
             // Transaksional:
             perm("journals", "journal"),
+            new Rule("cost-accounting", Mode.ANY, List.of("journal", "reports")),
             perm("cash-book-drafts", "journal"),
             perm("sales/invoices", "sales_invoice"),
             perm("purchase/invoices", "purchase_invoice"),

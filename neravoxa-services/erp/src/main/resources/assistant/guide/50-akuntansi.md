@@ -66,3 +66,13 @@
   (2.2.7). Lebih bayar terbawa ke masa berikutnya. Setoran ke kas negara dicatat lewat Kas & Bank ke akun 2.2.7. Faktur
   masukan yang dikreditkan pada masa yang sudah diselesaikan terkunci; batalkan penyelesaian (masa terakhir dulu) untuk
   mengubahnya. Rekap dokumen masa bisa diunduh sebagai CSV untuk SPT Masa.
+
+## Pusat Biaya & Anggaran
+- Menu: Akuntansi → Pusat Biaya & Anggaran. Tab: Laba rugi per pusat biaya, Alokasi jurnal, Anggaran, Pengaturan.
+- Pusat biaya sama dengan yang dipakai Aset & Pemeliharaan dan Pengajuan Pembayaran (kode, nama, cabang).
+- Baris jurnal pendapatan/beban diberi pusat biaya lewat: aturan akun di tab Pengaturan (baris baru otomatis), pilihan
+  pusat biaya per baris di form Jurnal Umum, atau alokasi massal di tab Alokasi jurnal (centang baris → pilih pusat biaya).
+- Laba rugi per pusat biaya memakai jurnal yang sudah diposting; kolom "Belum dialokasi" berisi baris tanpa pusat biaya.
+- Anggaran per tahun fiskal: baris akun pendapatan/beban × (opsional) pusat biaya × bulan; isi nilai setahun lalu Ratakan.
+  Draf bisa diubah; Setujui (kapabilitas putuskan pengajuan) mengunci; Buka kembali untuk mengubah. Bisa disalin dari
+  anggaran lain. Anggaran vs realisasi s.d. bulan tertentu: merah bila beban melampaui anggaran atau pendapatan di bawah target.

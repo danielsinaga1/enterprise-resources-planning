@@ -46,6 +46,7 @@
     "lotBin": "Lots & bins",
     "productionOrders": "Production orders & BOM",
     "quality": "Quality control",
+    "costBudget": "Cost centers & budgets",
     "stockReservations": "Reservations & pick lists",
     "stockOpname": "Stock count",
     "stockTransfers": "Stock transfers",
