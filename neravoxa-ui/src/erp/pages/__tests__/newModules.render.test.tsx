@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -25,6 +25,7 @@ import SalesPricing from '../SalesPricing';
 import StockReservations from '../StockReservations';
 import ApprovedSuppliers from '../ApprovedSuppliers';
 import CostBudget from '../CostBudget';
+import PaymentRuns from '../PaymentRuns';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -35,6 +36,7 @@ import idPricing from '@/locales/id/pricing.json';
 import idReservation from '@/locales/id/reservation.json';
 import idSupplier from '@/locales/id/supplier.json';
 import idCosting from '@/locales/id/costing.json';
+import idPaymentRun from '@/locales/id/paymentrun.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -232,6 +234,20 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
     quantity: 50, openQty: 50, notes: null, isReleased: false, releaseReason: null, releasedAt: null, createdAt: '2026-11-17T01:00:00.000Z',
     createdByName: 'Admin', status: 'Open' }])],
   [/\/pick-lists$/, () => page([PICK])],
+  // Usulan Pembayaran
+  [/\/payment-runs$/, () => page([{ id: 'run-1', runNumber: 'UPB-202611-0001', paymentDate: '2026-11-20', dueUntil: '2026-11-20', accountId: 'acc-cash',
+    accountNumber: '1.1.2', accountName: 'Bank BCA', status: 'Draft', notes: null, createdByName: 'Admin', createdById: 'u1', approvedByName: null,
+    approvedAt: null, paidAt: null, cancelReason: null, lineCount: 2, totalAmount: 3000000 }])],
+  [/\/payment-runs\/run-1$/, () => ({ id: 'run-1', runNumber: 'UPB-202611-0001', paymentDate: '2026-11-20', dueUntil: '2026-11-20', accountId: 'acc-cash',
+    accountNumber: '1.1.2', accountName: 'Bank BCA', status: 'Draft', notes: null, createdByName: 'Admin', createdById: 'u1', approvedByName: null,
+    approvedAt: null, paidAt: null, cancelReason: null, lineCount: 2, totalAmount: 3000000,
+    lines: [
+      { id: 'rl-1', partyId: 's1', partyName: 'PT Pemasok A', amount: 1000000, bankName: 'BCA', bankCode: '014', bankAccountNumber: '1234567890',
+        bankAccountName: 'PT Pemasok A', notes: null, paymentId: null, paymentNumber: null, paymentStatus: null, openOutstanding: 1500000 },
+      { id: 'rl-2', partyId: 's2', partyName: 'PT Pemasok B', amount: 2000000, bankName: null, bankCode: null, bankAccountNumber: null,
+        bankAccountName: null, notes: null, paymentId: null, paymentNumber: null, paymentStatus: null, openOutstanding: 2000000 },
+    ] })],
+  [/\/payment-runs\/candidates$/, () => []],
   // Pusat Biaya & Anggaran
   [/\/cost-accounting\/reports\/profit-loss$/, (url) => ({ startDate: url.searchParams.get('startDate'), endDate: url.searchParams.get('endDate'),
     costCenters: [{ id: 'cc-1', code: 'PRD', name: 'Produksi' }],
@@ -339,6 +355,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Perintah Produksi & BOM', path: '/production-orders', element: <ProductionOrders />, title: idManufacturing.page.title, tabs: ['orders', 'mrp', 'boms'] },
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
+  { name: 'Usulan Pembayaran', path: '/payment-runs', element: <PaymentRuns />, title: idPaymentRun.page.title, tabs: ['list'] },
   { name: 'Pusat Biaya & Anggaran', path: '/cost-budget', element: <CostBudget />, title: idCosting.page.title, tabs: ['report', 'lines', 'budgets', 'setup'] },
   { name: 'Pemasok Disetujui', path: '/approved-suppliers', element: <ApprovedSuppliers />, title: idSupplier.page.title, tabs: ['list', 'settings'] },
   { name: 'Reservasi & Pick List', path: '/stock-reservations', element: <StockReservations />, title: idReservation.page.title,
@@ -468,6 +485,17 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       await settled(idQuality.page.title);
       await user.click((await screen.findAllByRole('button', { name: idQuality.master.plans.create }))[0]!);
       expect(await screen.findByText(idQuality.master.plans.dialogDescription)).toBeInTheDocument();
+      noErrors();
+    });
+
+    it('Usulan Pembayaran: detail menandai pemasok tanpa rekening dan menawarkan ambil ulang rekening', async () => {
+      renderAt('/payment-runs?run=run-1', <PaymentRuns />);
+      await settled(idPaymentRun.page.title);
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(idPaymentRun.detail.missingBank)).toBeInTheDocument();
+      expect(within(dialog).getByText(idPaymentRun.create.noBank)).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idPaymentRun.detail.refreshBanks })).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idPaymentRun.detail.approve })).toBeInTheDocument();
       noErrors();
     });
 

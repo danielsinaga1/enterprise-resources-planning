@@ -8,6 +8,15 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.17.0': {
+    title: 'Bulk Payment Runs',
+    changes: [
+      'New Cash & Bank → Payment Runs menu: pay many due supplier bills at once, with an adjustable amount per supplier',
+      'Supplier bank accounts (more than one allowed, one main account) are recorded and used as the transfer destination',
+      'A run is approved by someone other than its creator, then processed into one payment per supplier allocated to the oldest invoices first',
+      'Download the bank transfer file (CSV) from an approved run',
+    ],
+  },
   '4.16.0': {
     title: 'Cost Centers & Budgets',
     changes: [

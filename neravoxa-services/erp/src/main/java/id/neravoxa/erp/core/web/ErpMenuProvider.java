@@ -54,6 +54,7 @@ public class ErpMenuProvider {
                     i("Uang Muka Supplier", "/vendor-deposits", "vendor_deposit"))),
             new Group("Kas & Bank", "pi pi-credit-card", List.of(
                     i("Transaksi Kas & Bank", "/payments", "payment"),
+                    i("Usulan Pembayaran", "/payment-runs", "payment"),
                     i("Draft Buku Kas", "/cash-book-drafts", "journal"),
                     i("Rekonsiliasi Bank", "/reconciliation", "reconciliation"),
                     i("Transaksi Berulang", "/recurring", "recurring"),

@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.16.0';
+export const APP_VERSION = '4.17.0';
 export const APP_BUILD_DATE = '2026-11-18';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,17 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.17.0',
+    date: '2026-11-18',
+    title: 'Usulan Pembayaran Massal',
+    changes: [
+      'Menu baru Kas & Bank → Usulan Pembayaran: bayar banyak tagihan pemasok yang jatuh tempo sekaligus, dengan nilai yang bisa diubah per pemasok',
+      'Rekening bank pemasok (bisa lebih dari satu, satu rekening utama) dicatat dan dipakai sebagai tujuan transfer',
+      'Usulan disetujui orang lain selain pembuatnya, lalu diproses menjadi satu pembayaran per pemasok yang dialokasikan ke invoice terlama dulu',
+      'Unduh file transfer bank (CSV) dari usulan yang sudah disetujui',
+    ],
+  },
   {
     version: '4.16.0',
     date: '2026-11-18',

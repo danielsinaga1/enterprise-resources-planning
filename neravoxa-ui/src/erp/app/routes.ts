@@ -64,6 +64,7 @@ import {
   PackageOpen,
   UserCheck,
   PieChart,
+  Banknote,
 } from 'lucide-react';
 import i18n from '@/i18n';
 import { LOCALE } from '@/lib/format';
@@ -203,6 +204,7 @@ export const ROUTES: readonly RouteEntry[] = [
 
   // Kas & Bank
   r({ path: '/payments', labelKey: 'nav.payments', section: 'cash', icon: CreditCard, module: 'payment', keywords: ['pembayaran', 'payment', 'kas', 'bank', 'penerimaan', 'pengeluaran'] }),
+  r({ path: '/payment-runs', labelKey: 'nav.paymentRuns', section: 'cash', icon: Banknote, module: 'payment', keywords: ['usulan pembayaran', 'payment run', 'payment proposal', 'bayar massal', 'pembayaran massal', 'transfer massal', 'bulk transfer', 'file bank', 'jatuh tempo', 'hutang', 'bayar supplier', 'bayar pemasok', 'rekening pemasok'] }),
   r({ path: '/cash-book-drafts', labelKey: 'nav.cashBookDrafts', section: 'cash', icon: NotebookPen, module: 'journal', keywords: ['buku kas', 'nota', 'kas harian', 'petty cash', 'kas kecil', 'struk', 'catatan kas', 'draft kas', 'kasbon', 'dkb', 'foto nota', 'aira'] }),
   r({ path: '/cash-book-drafts/:id', labelKey: 'nav.cashBookDraftReview', section: 'cash', icon: NotebookPen, module: 'journal', parent: '/cash-book-drafts', nav: false, keywords: ['tinjau draft kas', 'posting buku kas'] }),
   r({ path: '/reconciliation', labelKey: 'nav.reconciliation', section: 'cash', icon: Scale, module: 'reconciliation', keywords: ['rekonsiliasi', 'reconciliation', 'rekening koran'] }),

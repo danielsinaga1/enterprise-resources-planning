@@ -1,0 +1,108 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "failed": "Something went wrong. Try again.",
+    "search": "Search"
+  },
+  "page": {
+    "title": "Payment Runs",
+    "description": "Pay due supplier bills in one go: propose, approve, process, then upload the transfer file to the bank."
+  },
+  "status": {
+    "Draft": "Draft",
+    "Approved": "Approved",
+    "Paid": "Paid",
+    "Cancelled": "Cancelled"
+  },
+  "list": {
+    "tableLabel": "Payment runs",
+    "itemLabel": "runs",
+    "allStatuses": "All statuses",
+    "create": "New payment run",
+    "payOn": "Pay on {{date}}",
+    "cols": {
+      "number": "Number",
+      "account": "From account",
+      "suppliers": "Suppliers",
+      "total": "Total",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "No payment runs yet",
+      "description": "Create a run from supplier bills that are due."
+    },
+    "searchPlaceholder": "Search run number or supplier"
+  },
+  "create": {
+    "description": "Choose a due-date cutoff; suppliers with bills due by then appear below. The amount can be changed per supplier.",
+    "dueUntil": "Due up to",
+    "paymentDate": "Payment date",
+    "account": "Pay from account",
+    "tableLabel": "Suppliers with bills due",
+    "pick": "Select",
+    "pickFor": "Select {{name}}",
+    "amountFor": "Amount to pay {{name}}",
+    "cols": {
+      "supplier": "Supplier",
+      "due": "Due",
+      "amount": "To pay",
+      "bank": "Destination account"
+    },
+    "invoices": "{{count}} invoices",
+    "totalOpen": "total open {{amount}}",
+    "noBank": "No bank account",
+    "addBank": "Add account",
+    "editBank": "Edit",
+    "empty": "No supplier bills are due by that date.",
+    "fifo": "Payments are allocated to the oldest invoices first.",
+    "total": "{{count}} suppliers · {{amount}}",
+    "notes": "Notes",
+    "submit": "Create run",
+    "created": "Payment run {{number}} created."
+  },
+  "detail": {
+    "loading": "Loading…",
+    "summary": "Pay on {{date}} from {{account}} · due up to {{due}}",
+    "tableLabel": "Payment run lines",
+    "payment": "Payment",
+    "open": "open balance {{amount}}",
+    "missingBank": "Some suppliers have no bank account. Add their accounts, then click Refresh accounts before approving.",
+    "refreshBanks": "Refresh accounts",
+    "approve": "Approve",
+    "reopen": "Reopen",
+    "pay": "Process payments",
+    "cancel": "Cancel run",
+    "cancelConfirm": "Cancel it",
+    "cancelReason": "Cancellation reason",
+    "cancelled": "Cancelled: {{reason}}",
+    "bankFile": "Download bank file (CSV)",
+    "downloadFailed": "The bank file couldn't be downloaded.",
+    "audit": "Created by {{created}}",
+    "approvedBy": "approved by {{name}}",
+    "done": {
+      "approve": "Payment run approved.",
+      "reopen": "Payment run reopened.",
+      "pay": "Payments created for every supplier.",
+      "cancel": "Payment run cancelled.",
+      "resave": "Supplier accounts refreshed."
+    }
+  },
+  "bank": {
+    "title": "{{name}} bank accounts",
+    "description": "The main account is used as the transfer destination in payment runs.",
+    "default": "main",
+    "makeDefault": "Make {{number}} the main account",
+    "remove": "Remove account {{number}}",
+    "empty": "No accounts yet.",
+    "bankName": "Bank",
+    "bankCode": "Bank code",
+    "accountNumber": "Account number",
+    "accountName": "Account holder",
+    "add": "Add account",
+    "update": "Save changes",
+    "saved": "Bank account saved.",
+    "deleted": "Bank account removed."
+  }
+}
