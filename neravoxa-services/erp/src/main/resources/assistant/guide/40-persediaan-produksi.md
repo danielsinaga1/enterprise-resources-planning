@@ -193,3 +193,19 @@
 - Lembar hitung: pilih barang jatuh tempo (atau 20 teratas) → cetak lembar kosong → isi hasil hitung (hitung buta: stok sistem
   disembunyikan) → Submit: dibuat Stok Opname penyesuaian otomatis, lalu tampil stok sistem, selisih, dan nilainya.
 - Akurasi: baris tepat bila selisih ≤ toleransi (bawaan 2%) dari stok sistem, per kelas, 90 hari terakhir.
+
+## Nomor Seri
+- Menu: Persediaan & Produksi → Nomor Seri. Tab: Perlu nomor seri, Daftar nomor seri, Barang & saldo awal. Hak akses modul
+  Persediaan (ubah butuh hak ubah).
+- Aktifkan per barang di tab Barang & saldo awal → Lacak barang: tanggal mulai, masa garansi (bulan, dihitung dari tanggal surat
+  jalan), dan awalan nomor (untuk mengisi urutan otomatis, mis. PMP-0001). Stok yang sudah ada sebelum tanggal mulai
+  didaftarkan lewat tombol Saldo awal per gudang (maksimal sebanyak stok per tanggal mulai).
+- Setiap gerakan stok barang itu sejak tanggal mulai (STT, surat jalan, retur, transfer, opname, produksi) muncul di tab Perlu
+  nomor seri sampai nomornya lengkap sejumlah kuantitas. Barang masuk: ketik/tempel/pindai nomor, atau Isi urutan; nomor lama
+  boleh dipakai lagi bila sedang tidak di stok (mis. retur pelanggan — sistem menyarankan nomor yang pernah dikirim ke
+  pelanggan itu). Barang keluar: pilih nomor yang ada di stok gudang itu, pindai, atau Pilih otomatis (paling lama masuk dulu).
+- Transfer stok: nomor yang dipilih untuk transfer keluar otomatis ikut tercatat di gudang tujuan.
+- Daftar nomor seri menunjukkan status (Di gudang, Terkirim, Dalam transfer, Keluar, Belum masuk), posisi atau pelanggan
+  tujuan, dan garansi (s.d. tanggal / habis). Klik nomor untuk riwayat lengkap masuk-keluarnya.
+- Nomor seri bisa dilepas dari gerakan selama belum dipakai gerakan sesudahnya. Dokumen yang gerakannya sudah memakai nomor
+  seri di gerakan lain (mis. STT yang unitnya sudah dikirim) tidak bisa dibatalkan sampai nomor itu dilepas dulu.

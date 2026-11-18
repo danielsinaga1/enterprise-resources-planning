@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.19.0';
+export const APP_VERSION = '4.20.0';
 export const APP_BUILD_DATE = '2026-11-18';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.20.0',
+    date: '2026-11-18',
+    title: 'Nomor Seri per Unit',
+    changes: [
+      'Menu baru Persediaan & Produksi → Nomor Seri: barang bernilai tinggi atau bergaransi bisa dilacak per unit mulai tanggal tertentu',
+      'Nomor seri dicatat untuk setiap barang masuk dan keluar: ketik, tempel, pindai, isi urutan otomatis, atau pilih otomatis dari stok paling lama',
+      'Transfer stok membawa nomor serinya ke gudang tujuan; retur pelanggan menyarankan nomor yang pernah dikirim',
+      'Daftar nomor seri menunjukkan posisi tiap unit, pelanggan tujuan, masa garansi, dan riwayat lengkapnya',
+      'Dokumen yang unitnya sudah dipakai transaksi lain tidak bisa dibatalkan sebelum nomor serinya dilepas',
+    ],
+  },
   {
     version: '4.19.0',
     date: '2026-11-18',

@@ -45,6 +45,7 @@
     "tollService": "Toll processing & consignment",
     "bondedZone": "Bonded zone",
     "lotBin": "Lots & bins",
+    "serialNumbers": "Serial numbers",
     "productionOrders": "Production orders & BOM",
     "quality": "Quality control",
     "costBudget": "Cost centers & budgets",

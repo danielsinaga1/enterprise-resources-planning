@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -28,6 +28,7 @@ import CostBudget from '../CostBudget';
 import PaymentRuns from '../PaymentRuns';
 import CycleCounts from '../CycleCounts';
 import Currencies from '../Currencies';
+import SerialNumbers from '../SerialNumbers';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -41,6 +42,7 @@ import idCosting from '@/locales/id/costing.json';
 import idPaymentRun from '@/locales/id/paymentrun.json';
 import idCycleCount from '@/locales/id/cyclecount.json';
 import idFx from '@/locales/id/fx.json';
+import idSerial from '@/locales/id/serial.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -111,6 +113,20 @@ const FX_DOC = {
   id: 'fxd-1', docType: 'PurchaseInvoice', docId: 'pi-1', docNumber: 'PI-202611-0001', docDate: '2026-11-05', docStatus: 'PartiallyPaid', partyId: 's1',
   partyName: 'PT Pemasok Impor', currencyCode: 'USD', rate: 15000, foreignTotal: 1000, idrTotal: 15000000, idrOutstanding: 7500000,
   foreignOutstanding: 500, realizedGain: -150000, notes: null,
+};
+
+const SN_MOVE = {
+  id: 'mv-sn-in', movementNumber: 'SM-202611-0101', date: '2026-11-18T02:00:00.000Z', movementType: 'In', direction: 'In', itemId: ITEM.id,
+  itemCode: 'PMP', itemName: 'Pompa Air', unit: 'unit', warehouseId: WH.id, warehouseName: WH.name, quantity: 3, needed: 3, assigned: 1, remaining: 2,
+  referenceType: 'GoodsReceipt', referenceId: 'gr-9', referenceNumber: 'STT-0009', partyName: 'PT Pemasok Pompa',
+  isCancelled: false, trackSerial: true, trackedSince: '2026-11-01', serialPrefix: 'PMP-', beforeStart: false,
+  serials: [{ eventId: 'ev-1', serialId: 'sn-2', serialNo: 'PMP-0002' }], available: [], suggestions: [], sequence: { prefix: 'PMP-', next: 3, width: 4 },
+};
+const SN_ROW = {
+  id: 'sn-1', serialNo: 'PMP-0001', itemId: ITEM.id, itemCode: 'PMP', itemName: 'Pompa Air', unit: 'unit', notes: null, warehouseId: null, warehouseName: null,
+  status: 'Delivered', partyName: 'PT Pelanggan Uji', outMovementNumber: 'SM-202611-0102', outMovementType: 'Out', outReferenceType: 'DeliveryOrder',
+  outReferenceNumber: 'SJ-0001', outDate: '2026-11-18T03:00:00.000Z', receivedAt: '2026-10-31T16:59:59.999Z', lastActivity: '2026-11-18T03:00:00.000Z',
+  deliveredOn: '2026-11-18', warrantyMonths: 12, warrantyUntil: '2027-11-18', warrantyActive: true,
 };
 
 const PICK = {
@@ -312,6 +328,25 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
   ])],
   [/\/pick-lists\/pl-9$/, () => ({ ...PICK, lines: [{ id: 'pll-1', lineNo: 1, salesOrderItemId: 'soi-1', itemId: ITEM.id, itemCode: ITEM.code,
     itemName: ITEM.name, unit: 'kg', quantity: 50, pickedQty: null, locationHint: 'A-01 · L-001 (50)', soRemaining: 50, reservedQty: 50 }] })],
+  // Nomor seri
+  [/\/serial-numbers\/pending$/, () => ({ data: [SN_MOVE], total: 1, counts: { in: 1, out: 2 } })],
+  [/\/serial-numbers\/movements\/mv-sn-in$/, () => SN_MOVE],
+  [/\/serial-numbers\/movements\/mv-sn-out$/, () => ({ ...SN_MOVE, id: 'mv-sn-out', movementType: 'Out', direction: 'Out', referenceType: 'DeliveryOrder',
+    referenceNumber: 'SJ-0001', partyName: 'PT Pelanggan Uji', needed: 2, assigned: 0, remaining: 2, serials: [], sequence: null,
+    available: [{ serialId: 'sn-3', serialNo: 'PMP-0003', receivedAt: '2026-11-02T01:00:00.000Z' },
+      { serialId: 'sn-4', serialNo: 'PMP-0004', receivedAt: '2026-11-03T01:00:00.000Z' },
+      { serialId: 'sn-5', serialNo: 'PMP-0005', receivedAt: '2026-11-04T01:00:00.000Z' }] })],
+  [/\/serial-numbers\/items$/, () => [{ itemId: ITEM.id, itemCode: 'PMP', itemName: 'Pompa Air', unit: 'unit', trackSerial: true, trackedSince: '2026-11-01',
+    warrantyMonths: 12, serialPrefix: 'PMP-', stock: 5, inStock: 4, serialCount: 6, pendingIn: 1, pendingOut: 2 }]],
+  [/\/serial-numbers\/opening$/, () => ({ stockAtStart: 2, opened: 1, available: 1, trackedSince: '2026-11-01', itemName: 'Pompa Air', unit: 'unit',
+    rows: [{ eventId: 'ev-o1', serialId: 'sn-1', serialNo: 'PMP-0001', inStock: false }] })],
+  [/\/serial-numbers\/sn-1$/, () => ({ ...SN_ROW, events: [
+    { id: 'e1', sourceType: 'Opening', direction: 'In', date: '2026-10-31T16:59:59.999Z', warehouseId: WH.id, warehouseName: WH.name, movementId: null,
+      movementNumber: null, movementType: null, referenceType: null, referenceNumber: null, partyName: null, createdByName: 'Admin' },
+    { id: 'e2', sourceType: 'Movement', direction: 'Out', date: '2026-11-18T03:00:00.000Z', warehouseId: WH.id, warehouseName: WH.name, movementId: 'mv-sn-out',
+      movementNumber: 'SM-202611-0102', movementType: 'Out', referenceType: 'DeliveryOrder', referenceNumber: 'SJ-0001', partyName: 'PT Pelanggan Uji',
+      createdByName: 'Admin' }] })],
+  [/\/serial-numbers$/, () => page([SN_ROW])],
   // Valas & Kurs
   [/\/fx\/currencies$/, () => [
     { code: 'IDR', name: 'Rupiah', symbol: 'Rp', decimals: 2, isActive: true, latestRate: null, latestDate: null },
@@ -403,6 +438,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
+  { name: 'Nomor Seri', path: '/serial-numbers', element: <SerialNumbers />, title: idSerial.page.title, tabs: ['pending', 'serials', 'items'] },
   { name: 'Valas & Kurs', path: '/currencies', element: <Currencies />, title: idFx.page.title, tabs: ['rates', 'documents', 'revaluation'] },
   { name: 'Usulan Pembayaran', path: '/payment-runs', element: <PaymentRuns />, title: idPaymentRun.page.title, tabs: ['list'] },
   { name: 'Pusat Biaya & Anggaran', path: '/cost-budget', element: <CostBudget />, title: idCosting.page.title, tabs: ['report', 'lines', 'budgets', 'setup'] },
@@ -551,6 +587,45 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       expect(within(dialog).getByRole('button', { name: idCycleCount.sheet.submit })).toBeDisabled();
       noErrors();
       view.unmount();
+    });
+
+    it('Nomor Seri: isi urutan untuk barang masuk, pilih dari stok untuk barang keluar, dan riwayat garansi', async () => {
+      const inView = renderAt('/serial-numbers?movement=mv-sn-in', <SerialNumbers />);
+      await settled(idSerial.page.title);
+      let dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText('Butuh 3 nomor seri · terpasang 1 · kurang 2.')).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'Lepas PMP-0002' })).toBeInTheDocument();
+      await userEvent.click(within(dialog).getByRole('button', { name: /Isi urutan mulai PMP-0003/ }));
+      expect(within(dialog).getByRole('textbox', { name: /Nomor seri \(satu per baris\)/ })).toHaveValue('PMP-0003\nPMP-0004');
+      expect(within(dialog).getByRole('button', { name: 'Simpan 2 nomor' })).toBeEnabled();
+      noErrors();
+      inView.unmount();
+
+      const outView = renderAt('/serial-numbers?movement=mv-sn-out', <SerialNumbers />);
+      await settled(idSerial.page.title);
+      dialog = await screen.findByRole('dialog');
+      await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Pilih PMP-0003' }));
+      await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Pilih PMP-0004' }));
+      expect(within(dialog).getByRole('checkbox', { name: 'Pilih PMP-0005' })).toHaveAttribute('aria-disabled', 'true');
+      expect(within(dialog).getByRole('button', { name: 'Pasang 2 nomor' })).toBeEnabled();
+      expect(within(dialog).getByRole('button', { name: 'Pilih otomatis (2)' })).toBeInTheDocument();
+      noErrors();
+      outView.unmount();
+
+      const items = renderAt('/serial-numbers?tab=items', <SerialNumbers />);
+      await settled(idSerial.page.title);
+      expect(await screen.findByText('selisih 1')).toBeInTheDocument();
+      expect(screen.getByText('1 masuk · 2 keluar')).toBeInTheDocument();
+      noErrors();
+      items.unmount();
+
+      renderAt('/serial-numbers?tab=serials&serial=sn-1', <SerialNumbers />);
+      await settled(idSerial.page.title);
+      dialog = await screen.findByRole('dialog');
+      expect(await within(dialog).findByText(idSerial.detail.opening)).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'SM-202611-0102' })).toBeInTheDocument();
+      expect(within(dialog).getAllByText('s.d. 18 Nov 2027').length).toBeGreaterThan(0);
+      noErrors();
     });
 
     it('Valas & Kurs: mata uang tanpa kurs, revaluasi tertahan kurs kosong, dan pelunasan menampilkan rugi kurs', async () => {

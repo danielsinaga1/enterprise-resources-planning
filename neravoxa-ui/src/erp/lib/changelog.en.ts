@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.20.0': {
+    title: 'Serial Numbers per Unit',
+    changes: [
+      'New Inventory & Production → Serial Numbers menu: high-value or warrantied items can be tracked per unit from a chosen date',
+      'Serial numbers are recorded for every receipt and issue: type, paste, scan, fill a sequence, or pick the oldest stock automatically',
+      'Stock transfers carry their serial numbers to the destination warehouse; customer returns suggest the serials that were delivered',
+      'The serial list shows where each unit is, which customer received it, its warranty, and its full history',
+      'Documents whose units were already used by later transactions cannot be cancelled until those serials are detached',
+    ],
+  },
   '4.19.0': {
     title: 'Foreign Currency',
     changes: [

@@ -66,6 +66,7 @@ import {
   PieChart,
   Banknote,
   Coins,
+  ScanBarcode,
   ListRestart,
 } from 'lucide-react';
 import i18n from '@/i18n';
@@ -219,6 +220,7 @@ export const ROUTES: readonly RouteEntry[] = [
   r({ path: '/quality', labelKey: 'nav.quality', shortLabel: 'QC', section: 'inventory', icon: BadgeCheck, module: 'quality', keywords: ['qc', 'quality control', 'mutu', 'kualitas', 'pemeriksaan', 'inspeksi', 'inspection', 'uji', 'lab', 'spesifikasi', 'kadar air', 'reject', 'tolak', 'ncr', 'ketidaksesuaian', 'coa'] }),
   r({ path: '/stock-reservations', labelKey: 'nav.stockReservations', section: 'inventory', icon: PackageOpen, module: 'inventory', keywords: ['reservasi', 'reservation', 'pesan stok', 'sisihkan stok', 'alokasi stok', 'allocation', 'atp', 'available to promise', 'stok tersedia', 'pick list', 'picking', 'daftar ambil', 'ambil barang', 'gudang'] }),
   r({ path: '/lot-bin', labelKey: 'nav.lotBin', section: 'inventory', icon: Layers, module: 'inventory', keywords: ['lot', 'batch', 'nomor lot', 'kedaluwarsa', 'expired', 'expiry', 'fefo', 'fifo', 'rak', 'bin', 'lokasi rak', 'putaway', 'penyimpanan', 'picking', 'pengambilan', 'pindah rak', 'traceability', 'pelacakan lot', 'recall'] }),
+  r({ path: '/serial-numbers', labelKey: 'nav.serialNumbers', section: 'inventory', icon: ScanBarcode, module: 'inventory', keywords: ['nomor seri', 'serial number', 'serial', 'sn', 'imei', 'nomor mesin', 'nomor rangka', 'garansi', 'warranty', 'lacak unit', 'pelacakan unit', 'traceability', 'barcode'] }),
   r({ path: '/bonded-zone', labelKey: 'nav.bondedZone', section: 'inventory', icon: ShieldHalf, module: 'bonded_zone', keywords: ['kawasan berikat', 'it inventory', 'bea cukai', 'kepabeanan', 'dokumen pabean', 'bc 2.3', 'bc 2.5', 'bc 2.7', 'bc 3.0', 'bc 4.0', 'bc 4.1', 'tpb', 'bonded zone', 'customs'] }),
   r({ path: '/toll-service', labelKey: 'nav.tollService', section: 'inventory', icon: Factory, module: 'toll_service', keywords: ['maklon', 'jasa maklon', 'titipan', 'stok titipan', 'repros', 'jasa giling', 'toll', 'toll processing', 'consignment'] }),
   r({ path: '/warehouse-stock', labelKey: 'nav.warehouseStock', section: 'inventory', icon: LayoutDashboard, module: 'inventory', keywords: ['dashboard gudang', 'stok gudang', 'warehouse stock'] }),

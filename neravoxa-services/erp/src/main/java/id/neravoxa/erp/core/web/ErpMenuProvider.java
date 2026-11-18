@@ -64,6 +64,7 @@ public class ErpMenuProvider {
                     i("Perintah Produksi & BOM", "/production-orders", "production"),
                     i("Stok per Gudang", "/warehouse-stock", "inventory"),
                     i("Lot & Rak", "/lot-bin", "inventory"),
+                    i("Nomor Seri", "/serial-numbers", "inventory"),
                     i("Reservasi & Pick List", "/stock-reservations", "inventory"),
                     i("Mutu (QC)", "/quality", "quality"),
                     i("Jasa Maklon & Titipan", "/toll-service", "toll_service"),
