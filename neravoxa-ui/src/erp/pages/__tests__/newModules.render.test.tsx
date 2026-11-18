@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -29,6 +29,7 @@ import PaymentRuns from '../PaymentRuns';
 import CycleCounts from '../CycleCounts';
 import Currencies from '../Currencies';
 import SerialNumbers from '../SerialNumbers';
+import WorkCenters from '../WorkCenters';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -43,6 +44,7 @@ import idPaymentRun from '@/locales/id/paymentrun.json';
 import idCycleCount from '@/locales/id/cyclecount.json';
 import idFx from '@/locales/id/fx.json';
 import idSerial from '@/locales/id/serial.json';
+import idRouting from '@/locales/id/routing.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -66,6 +68,12 @@ const ORDER_DETAIL = {
   ],
   runs: [{ id: 'r1', runNumber: 'PR-0001', date: '2026-11-16T02:00:00.000Z', isCancelled: false, materialCost: 1600000, unitHpp: 8000, yieldPct: 62.5, quantity: 200 }],
   drafts: [{ id: 'd1', draftNumber: 'DPR-0001', status: 'Draft', date: '2026-11-16T02:00:00.000Z', quantity: 100 }],
+  operations: [{ id: 'op-1', productionOrderId: 'spk-1', opNo: 10, name: 'Giling', workCenterId: 'wc-1', workCenterCode: 'HUL', workCenterName: 'Huller 1',
+    hourlyCost: 150000, setupMinutes: 30, runMinutes: 1.2, plannedQty: 500, plannedHours: 10.5, plannedStart: '2026-11-17', plannedEnd: '2026-11-18',
+    status: 'InProgress', actualHours: 4, goodQty: '200', scrapQty: '3', startedAt: '2026-11-17T01:00:00.000Z', finishedAt: null, standardCost: 1575000,
+    actualCost: 600000, isLate: false, reports: [{ id: 'rep-1', date: '2026-11-17', hours: 4, goodQty: 200, scrapQty: 3, operator: 'Regu A', notes: null,
+      createdByName: 'Admin' }] }],
+  routing: { operations: 1, done: 0, plannedHours: 10.5, actualHours: 4, standardCost: 1575000, actualCost: 600000, scheduledEnd: '2026-11-21', lateVsPlan: true },
   requisitions: [{ id: 'pr1', prNumber: 'SPP-202611-0001', status: 'Draft', date: '2026-11-16' }],
   summary: { plannedQty: 500, producedQty: 200, inDraftQty: 100, remainingQty: 300, suggestedRunQty: 200, actualMaterialCost: 1600000,
     standardMaterialCost: 1600000, averageUnitHpp: 8000, shortageLines: 1, bomUnitCost: 7592 },
@@ -328,6 +336,29 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
   ])],
   [/\/pick-lists\/pl-9$/, () => ({ ...PICK, lines: [{ id: 'pll-1', lineNo: 1, salesOrderItemId: 'soi-1', itemId: ITEM.id, itemCode: ITEM.code,
     itemName: ITEM.name, unit: 'kg', quantity: 50, pickedQty: null, locationHint: 'A-01 · L-001 (50)', soRemaining: 50, reservedQty: 50 }] })],
+  // Pusat kerja & kapasitas
+  [/\/routing\/work-centers$/, () => [{ id: 'wc-1', code: 'HUL', name: 'Huller 1', hoursPerDay: 8, units: 2, efficiencyPct: 75, workingDays: '1111110',
+    hourlyCost: 150000, costCenterId: null, costCenterCode: null, costCenterName: null, isActive: true, notes: null, routingCount: 2, openHours: 26.5,
+    dailyCapacity: 12 }]],
+  [/\/routing\/capacity$/, (url) => ({ from: url.searchParams.get('from'), to: url.searchParams.get('to'), includeDraft: false,
+    days: ['2026-11-18', '2026-11-19', '2026-11-22'],
+    workCenters: [{ id: 'wc-1', code: 'HUL', name: 'Huller 1', dailyCapacity: 12, available: 24, load: 26.5, utilizationPct: 110.4, overloadDays: 1,
+      loadAfterRange: 0, days: [{ date: '2026-11-18', available: 12, load: 18 }, { date: '2026-11-19', available: 12, load: 8.5 },
+        { date: '2026-11-22', available: 0, load: 0 }] }],
+    operations: [{ id: 'op-1', productionOrderId: 'spk-1', opNo: 10, name: 'Giling', workCenterId: 'wc-1', workCenterCode: 'HUL', workCenterName: 'Huller 1',
+      plannedQty: 500, plannedHours: 10.5, actualHours: 4, status: 'InProgress', orderNumber: 'SPK-202611-0001', itemName: 'Beras Premium', unit: 'kg',
+      remainingHours: 6.5, loadStart: '2026-11-18', loadEnd: '2026-11-19', lateVsOrder: true, plannedStart: '2026-11-17', plannedEnd: '2026-11-18',
+      isLate: false, goodQty: '200', scrapQty: '3', hourlyCost: 150000, setupMinutes: 30, runMinutes: 1.2, startedAt: null, finishedAt: null,
+      standardCost: 1575000, actualCost: 600000 }] })],
+  [/\/routing\/queue$/, () => [{ id: 'op-1', productionOrderId: 'spk-1', opNo: 10, name: 'Giling', workCenterId: 'wc-1', workCenterCode: 'HUL',
+    workCenterName: 'Huller 1', plannedQty: 500, plannedHours: 10.5, actualHours: 4, status: 'InProgress', orderNumber: 'SPK-202611-0001',
+    itemName: 'Beras Premium', unit: 'kg', plannedStart: '2026-11-17', plannedEnd: '2026-11-18', isLate: true, goodQty: '200', scrapQty: '3',
+    hourlyCost: 150000, setupMinutes: 30, runMinutes: 1.2, startedAt: null, finishedAt: null, standardCost: 1575000, actualCost: 600000 }]],
+  [/\/routing\/downtime$/, () => [{ id: 'dt-1', workCenterId: null, workCenterCode: null, workCenterName: null, date: '2026-12-25', hours: 0, reason: 'Natal' }]],
+  [/\/routing\/boms\/bom-1$/, () => ({ id: 'bom-1', bomNumber: 'BOM-202611-0001', version: '1', outputQty: 100, itemName: 'Beras Premium', unit: 'kg',
+    batchHours: 2.5, batchCost: 375000, unitCost: 3750, draftOrders: 1,
+    operations: [{ id: 'bo-1', opNo: 10, name: 'Giling', workCenterId: 'wc-1', workCenterCode: 'HUL', workCenterName: 'Huller 1', hourlyCost: 150000,
+      setupMinutes: 30, runMinutes: 1.2, notes: null, batchHours: 2.5, batchCost: 375000 }] })],
   // Nomor seri
   [/\/serial-numbers\/pending$/, () => ({ data: [SN_MOVE], total: 1, counts: { in: 1, out: 2 } })],
   [/\/serial-numbers\/movements\/mv-sn-in$/, () => SN_MOVE],
@@ -438,6 +469,8 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
+  { name: 'Pusat Kerja & Kapasitas', path: '/work-centers', element: <WorkCenters />, title: idRouting.page.title,
+    tabs: ['capacity', 'queue', 'routing', 'centers', 'calendar'] },
   { name: 'Nomor Seri', path: '/serial-numbers', element: <SerialNumbers />, title: idSerial.page.title, tabs: ['pending', 'serials', 'items'] },
   { name: 'Valas & Kurs', path: '/currencies', element: <Currencies />, title: idFx.page.title, tabs: ['rates', 'documents', 'revaluation'] },
   { name: 'Usulan Pembayaran', path: '/payment-runs', element: <PaymentRuns />, title: idPaymentRun.page.title, tabs: ['list'] },
@@ -466,6 +499,16 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
     expect(screen.getAllByText(idLotbin.stock.unallocated.title, { exact: false }).length).toBeGreaterThan(0);
     expect(await screen.findByText(idLotbin.trace.history)).toBeInTheDocument();
     expect(screen.getByText(idLotbin.trace.quality)).toBeInTheDocument();
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  it('Detail SPK menampilkan operasi routing dengan realisasi dan perkiraan selesai', async () => {
+    renderAt('/production-orders?spk=spk-1', <ProductionOrders />);
+    await settled(idManufacturing.page.title);
+    expect(await screen.findByText(idRouting.ops.title)).toBeInTheDocument();
+    expect(screen.getByText(/melewati rencana selesai SPK/)).toBeInTheDocument();
+    expect(screen.getByText('4 / 10,5')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: idRouting.ops.reschedule })).toBeInTheDocument();
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
@@ -587,6 +630,35 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       expect(within(dialog).getByRole('button', { name: idCycleCount.sheet.submit })).toBeDisabled();
       noErrors();
       view.unmount();
+    });
+
+    it('Pusat Kerja & Kapasitas: beban berlebih ditandai, routing BOM, dan lapor pengerjaan dari antrian', async () => {
+      const cap = renderAt('/work-centers', <WorkCenters />);
+      await settled(idRouting.page.title);
+      expect(await screen.findByText('1 hari lebih')).toBeInTheDocument();
+      expect(screen.getByText('110,4%')).toBeInTheDocument();
+      expect(screen.getByText(idRouting.capacity.closed)).toBeInTheDocument();
+      expect(screen.getByText(idRouting.queue.lateOrder)).toBeInTheDocument();
+      noErrors();
+      cap.unmount();
+
+      const rt = renderAt('/work-centers?tab=routing&bom=bom-1', <WorkCenters />);
+      await settled(idRouting.page.title);
+      expect(await screen.findByRole('textbox', { name: 'Nama operasi 10' })).toHaveValue('Giling');
+      expect(screen.getByText(/Per batch 100 kg: 2,5 jam/)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: idRouting.routing.addOp }));
+      expect(screen.getByRole('textbox', { name: 'Nama operasi 20' })).toHaveValue('');
+      expect(screen.getByRole('button', { name: idRouting.routing.save })).toBeDisabled();
+      noErrors();
+      rt.unmount();
+
+      renderAt('/work-centers?tab=queue', <WorkCenters />);
+      await settled(idRouting.page.title);
+      await userEvent.click(await screen.findByRole('button', { name: idRouting.ops.report }));
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText('Lapor pengerjaan · 10 · Giling')).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idRouting.report.save })).toBeDisabled();
+      noErrors();
     });
 
     it('Nomor Seri: isi urutan untuk barang masuk, pilih dari stok untuk barang keluar, dan riwayat garansi', async () => {

@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.20.0';
+export const APP_VERSION = '4.21.0';
 export const APP_BUILD_DATE = '2026-11-18';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.21.0',
+    date: '2026-11-18',
+    title: 'Routing, Pusat Kerja & Kapasitas',
+    changes: [
+      'Menu baru Persediaan & Produksi → Pusat Kerja & Kapasitas: mesin/lini/regu dengan jam kerja, unit paralel, efisiensi, hari kerja, dan tarif per jam',
+      'Routing per BOM: urutan operasi dengan waktu setup dan waktu proses per unit, lengkap dengan biaya konversi standar',
+      'SPK otomatis punya jadwal operasi per pusat kerja yang memperhitungkan hari kerja dan hari libur, beserta perkiraan selesainya',
+      'Laporan pengerjaan per operasi (jam, hasil baik, reject) dari detail SPK atau antrian kerja, dengan realisasi jam dan biaya konversi',
+      'Laporan beban vs kapasitas harian per pusat kerja yang menandai hari dengan kelebihan beban',
+    ],
+  },
   {
     version: '4.20.0',
     date: '2026-11-18',

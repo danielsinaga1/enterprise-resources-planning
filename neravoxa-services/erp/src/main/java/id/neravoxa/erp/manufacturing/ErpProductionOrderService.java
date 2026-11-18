@@ -5,6 +5,7 @@ import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.core.ErpException;
 import id.neravoxa.erp.core.ErpJson;
 import id.neravoxa.erp.core.ErpTx;
+import id.neravoxa.erp.routing.ErpRoutingService;
 import id.neravoxa.erp.core.ListQuery;
 import id.neravoxa.erp.core.accounting.ErpDocumentNumberService;
 import id.neravoxa.erp.manufacturing.ErpBomService.Requirement;
@@ -71,13 +72,14 @@ public class ErpProductionOrderService {
     private final ErpProductionBodyParser parser;
     private final ErpProductionRunDraftService drafts;
     private final ErpRequisitionService requisitions;
+    private final ErpRoutingService routing;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
 
     public ErpProductionOrderService(@Qualifier("erpNamedJdbcTemplate") NamedParameterJdbcTemplate jdbc, ErpDocumentNumberService numbers,
                                      ErpBomService boms, ErpProductionOrderLink link, ErpProductionBodyParser parser,
-                                     ErpProductionRunDraftService drafts, ErpRequisitionService requisitions) {
+                                     ErpProductionRunDraftService drafts, ErpRequisitionService requisitions, ErpRoutingService routing) {
         this.jdbc = jdbc;
         this.numbers = numbers;
         this.boms = boms;
@@ -85,6 +87,7 @@ public class ErpProductionOrderService {
         this.parser = parser;
         this.drafts = drafts;
         this.requisitions = requisitions;
+        this.routing = routing;
     }
 
     /** Hasil utama terposting (alias SPK {@code o}). */
@@ -298,6 +301,9 @@ public class ErpProductionOrderService {
                 .map(l -> num(l.get("standardCost"))).reduce(BigDecimal.ZERO, BigDecimal::add);
         o.put("lines", lines);
         o.put("runs", runs);
+        List<Map<String, Object>> operations = routing.operationsOf(id);
+        o.put("operations", operations);
+        o.put("routing", routing.summaryOf(id, operations));
         o.put("drafts", openDrafts);
         o.put("requisitions", jdbc.queryForList("SELECT pr.id, pr.pr_number AS \"prNumber\", pr.status, " + day("pr.date") + " AS \"date\" "
                 + "FROM production_order_requisitions x JOIN purchase_requisitions pr ON pr.id = x.requisition_id WHERE x.production_order_id = :id "
@@ -385,6 +391,7 @@ public class ErpProductionOrderService {
                         "pe", MfgSql.text(MfgSql.optionalDate(b.plannedEnd(), "Rencana selesai")), "so", blankToNull(b.salesOrderId()),
                         "notes", blankToNull(b.notes()), "uid", userId));
         writeLines(id, (String) bom.get("id"), planned);
+        routing.regenerate(id);
         log.info("Production order {} created item={} qty={} bom={}", number, b.itemId(), planned, bom.get("bomNumber"));
         return get(id);
     }
@@ -405,11 +412,13 @@ public class ErpProductionOrderService {
                             "pe", MfgSql.text(MfgSql.optionalDate(b.plannedEnd(), "Rencana selesai")), "so", blankToNull(b.salesOrderId()),
                             "notes", blankToNull(b.notes()), "uid", userId));
             writeLines(id, (String) bom.get("id"), planned);
+            routing.regenerate(id);
         } else if (MfgSql.RELEASED.equals(status) || MfgSql.IN_PROGRESS.equals(status)) {
             jdbc.update("UPDATE production_orders SET planned_start = CAST(:ps AS date), planned_end = CAST(:pe AS date), notes = :notes, "
                     + "updated_by_id = :uid, updated_at = " + MfgSql.NOW_UTC + " WHERE id = :id",
                     map("id", id, "ps", MfgSql.text(MfgSql.optionalDate(b.plannedStart(), "Rencana mulai")),
                             "pe", MfgSql.text(MfgSql.optionalDate(b.plannedEnd(), "Rencana selesai")), "notes", blankToNull(b.notes()), "uid", userId));
+            routing.schedule(id);
         } else {
             requireStatus(o, "diubah", MfgSql.DRAFT, MfgSql.RELEASED, MfgSql.IN_PROGRESS);
         }

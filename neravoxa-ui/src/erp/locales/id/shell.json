@@ -47,6 +47,7 @@
     "lotBin": "Lot & Rak",
     "serialNumbers": "Nomor Seri",
     "productionOrders": "Perintah Produksi & BOM",
+    "workCenters": "Pusat Kerja & Kapasitas",
     "quality": "Mutu (QC)",
     "costBudget": "Pusat Biaya & Anggaran",
     "currencies": "Valas & Kurs",

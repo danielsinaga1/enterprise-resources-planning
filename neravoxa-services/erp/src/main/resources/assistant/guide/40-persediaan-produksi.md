@@ -209,3 +209,22 @@
   tujuan, dan garansi (s.d. tanggal / habis). Klik nomor untuk riwayat lengkap masuk-keluarnya.
 - Nomor seri bisa dilepas dari gerakan selama belum dipakai gerakan sesudahnya. Dokumen yang gerakannya sudah memakai nomor
   seri di gerakan lain (mis. STT yang unitnya sudah dikirim) tidak bisa dibatalkan sampai nomor itu dilepas dulu.
+
+## Pusat Kerja & Kapasitas (routing)
+- Menu: Persediaan & Produksi → Pusat Kerja & Kapasitas. Tab: Beban kapasitas, Antrian kerja, Routing BOM, Pusat kerja,
+  Hari libur. Hak akses modul Produksi.
+- Pusat kerja = mesin, lini, atau regu: jam kerja per hari, jumlah unit paralel, efisiensi %, hari kerja, tarif per jam
+  (tenaga kerja + overhead) dan pusat biaya opsional. Kapasitas harian = jam × unit × efisiensi.
+- Routing BOM: operasi bernomor (10, 20, …) dengan pusat kerja, waktu setup (menit, sekali per SPK) dan waktu proses (menit
+  per unit hasil). Biaya konversi standar per batch dihitung dari tarif per jam. Menyalin BOM ikut menyalin routing.
+- SPK: operasi disalin dari routing BOM saat SPK Draft dibuat/diubah; jam rencana = (setup + proses × kuantitas) / 60.
+  Jadwal maju dari rencana mulai SPK mengikuti kapasitas harian dan hari libur; perkiraan selesai yang melewati rencana
+  selesai SPK ditandai. Tombol Jadwal ulang menghitung ulang (Draft: salin ulang dari routing).
+- Laporan pengerjaan: dari detail SPK atau tab Antrian kerja → Lapor: tanggal, jam kerja, hasil baik, reject, operator;
+  centang "Operasi ini selesai" untuk menutup operasi. Realisasi jam × tarif = biaya konversi realisasi. Laporan bisa
+  dibatalkan; operasi selesai bisa dibuka lagi.
+- Beban kapasitas: sisa jam operasi SPK yang sudah dirilis (opsional SPK Draft) dibebankan mulai rencana mulainya (paling
+  cepat hari ini) per pusat kerja per hari; hijau < 85%, kuning 85–100%, merah = kelebihan beban (geser rencana mulai SPK,
+  tambah jam/unit, atau lembur). Penjadwalan SPK tidak otomatis menghindari bentrok antar-SPK.
+- Hari libur/perawatan: tanggal (atau rentang) dengan jam tersedia (0 = tutup), untuk semua atau satu pusat kerja; jadwal
+  SPK yang belum dikerjakan dihitung ulang otomatis.

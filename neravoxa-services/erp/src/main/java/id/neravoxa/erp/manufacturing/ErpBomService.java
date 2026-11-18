@@ -3,6 +3,7 @@ package id.neravoxa.erp.manufacturing;
 import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.core.ErpException;
 import id.neravoxa.erp.core.ErpTx;
+import id.neravoxa.erp.routing.ErpRoutingService;
 import id.neravoxa.erp.core.ListQuery;
 import id.neravoxa.erp.core.accounting.ErpDocumentNumberService;
 import id.neravoxa.erp.manufacturing.MfgRequests.BomInput;
@@ -46,11 +47,13 @@ public class ErpBomService {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final ErpDocumentNumberService numbers;
+    private final ErpRoutingService routing;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
 
-    public ErpBomService(@Qualifier("erpNamedJdbcTemplate") NamedParameterJdbcTemplate jdbc, ErpDocumentNumberService numbers) {
+    public ErpBomService(@Qualifier("erpNamedJdbcTemplate") NamedParameterJdbcTemplate jdbc, ErpDocumentNumberService numbers, ErpRoutingService routing) {
+        this.routing = routing;
         this.jdbc = jdbc;
         this.numbers = numbers;
     }
@@ -336,7 +339,9 @@ public class ErpBomService {
         }
         BomInput in = new BomInput(itemId, version.trim(), (String) src.get("name"), num(src.get("outputQty")), true, false, (String) src.get("notes"),
                 copied, processes.stream().map(p -> (String) p.get("id")).toList());
-        return create(in, userId);
+        Map<String, Object> created = create(in, userId);
+        routing.copyRouting(id, (String) created.get("id"));
+        return created;
     }
 
     /** POST /boms/:id/default. */

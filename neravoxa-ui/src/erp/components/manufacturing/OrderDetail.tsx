@@ -22,6 +22,7 @@ import { dialogShellClass } from '../sales/dialog-classes-b';
 import OrderModal from './OrderModal';
 import ReserveDialog from '../reservation/ReserveDialog';
 import { SPK_BASE, STATUS_TONE, errorMessage, money, num, qty, todayIso, type OrderDetail as Detail } from './common';
+import OrderOperations from '../routing/OrderOperations';
 
 type Confirm = 'release' | 'delete' | 'cancel' | 'complete' | 'reopen' | null;
 
@@ -209,6 +210,8 @@ export default function OrderDetail({ id, canEdit, canRequisition, onClose }: {
                   </div>
                 </section>
               )}
+
+              <OrderOperations orderId={o.id} status={o.status} unit={o.unit} canEdit={canEdit} operations={o.operations ?? []} summary={o.routing} />
 
               {/* Data produksi, draft, SPP */}
               <section className="grid gap-4 md:grid-cols-3">

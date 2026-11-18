@@ -1,6 +1,7 @@
 /**
  * BOM & Perintah Produksi: tipe respons API /boms/** & /production-orders/** dan helper bersama.
  */
+import type { Operation, RoutingSummary } from '../routing/common';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { formatNumber, formatRupiah, toNumber } from '@/lib/format';
@@ -131,6 +132,8 @@ export interface OrderDetail extends OrderRow {
   runs: Array<{ id: string; runNumber: string; date: string; isCancelled: boolean; materialCost: Num; unitHpp: Num; yieldPct: Num; quantity: Num }>;
   drafts: Array<{ id: string; draftNumber: string; status: string; date: string; quantity: Num }>;
   requisitions: Array<{ id: string; prNumber: string; status: string; date: string }>;
+  operations?: Operation[];
+  routing?: RoutingSummary;
   summary: {
     plannedQty: Num;
     producedQty: Num;

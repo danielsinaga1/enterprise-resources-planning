@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.21.0': {
+    title: 'Routing, Work Centers & Capacity',
+    changes: [
+      'New Inventory & Production → Work Centers & Capacity menu: machines/lines/crews with working hours, parallel units, efficiency, working days, and an hourly rate',
+      'Routing per BOM: an operation sequence with setup and per-unit run times, including the standard conversion cost',
+      'Production orders get an operation schedule per work center that respects working days and holidays, with an expected finish date',
+      'Work reports per operation (hours, good output, scrap) from the order detail or the work queue, with actual hours and conversion cost',
+      'A daily load vs capacity report per work center that flags overloaded days',
+    ],
+  },
   '4.20.0': {
     title: 'Serial Numbers per Unit',
     changes: [
