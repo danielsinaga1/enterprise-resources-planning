@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.17.0';
+export const APP_VERSION = '4.18.0';
 export const APP_BUILD_DATE = '2026-11-18';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,17 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.18.0',
+    date: '2026-11-18',
+    title: 'Hitung Siklus (Cycle Count)',
+    changes: [
+      'Menu baru Persediaan & Produksi → Hitung Siklus: barang dihitung ulang bergilir menurut kelas ABC, tanpa harus menghentikan gudang untuk opname total',
+      'Kelas ABC otomatis dari nilai barang keluar (bisa ditetapkan manual), dengan frekuensi hitung per kelas',
+      'Daftar jatuh tempo per gudang, lembar hitung buta yang bisa dicetak, dan hasil yang otomatis menjadi Stok Opname penyesuaian',
+      'Laporan akurasi hitungan per kelas dengan toleransi yang bisa diatur',
+    ],
+  },
   {
     version: '4.17.0',
     date: '2026-11-18',

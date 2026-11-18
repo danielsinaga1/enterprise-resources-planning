@@ -93,6 +93,7 @@ public class ErpRouteGuard implements HandlerInterceptor {
             perm("ga/equipment", "ga_equipment"),
             perm("customer-deposits", "customer_deposit"),
             perm("stock-opname", "stock_opname"),
+            perm("cycle-counts", "stock_opname"),
             perm("fixed-assets", "fixed_assets"),
             perm("quotations", "quotation"),
             perm("inquiries", "quotation"),

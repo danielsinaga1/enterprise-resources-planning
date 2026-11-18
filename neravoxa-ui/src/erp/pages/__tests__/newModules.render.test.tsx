@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -26,6 +26,7 @@ import StockReservations from '../StockReservations';
 import ApprovedSuppliers from '../ApprovedSuppliers';
 import CostBudget from '../CostBudget';
 import PaymentRuns from '../PaymentRuns';
+import CycleCounts from '../CycleCounts';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -37,6 +38,7 @@ import idReservation from '@/locales/id/reservation.json';
 import idSupplier from '@/locales/id/supplier.json';
 import idCosting from '@/locales/id/costing.json';
 import idPaymentRun from '@/locales/id/paymentrun.json';
+import idCycleCount from '@/locales/id/cyclecount.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -234,6 +236,25 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
     quantity: 50, openQty: 50, notes: null, isReleased: false, releaseReason: null, releasedAt: null, createdAt: '2026-11-17T01:00:00.000Z',
     createdByName: 'Admin', status: 'Open' }])],
   [/\/pick-lists$/, () => page([PICK])],
+  // Hitung Siklus
+  [/\/cycle-counts\/due$/, () => ({ dueCount: 1, total: 2, data: [
+    { itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg', abcClass: 'A', stock: 50, lastCounted: '2026-09-01', nextDue: '2026-10-01',
+      daysOverdue: 47, isDue: true, openCount: null },
+    { itemId: 'item-2', itemCode: 'KRG', itemName: 'Karung', unit: 'pcs', abcClass: 'C', stock: 80, lastCounted: '2026-11-01', nextDue: '2027-04-30',
+      daysOverdue: null, isDue: false, openCount: 'CC-202611-0001' },
+  ] })],
+  [/\/cycle-counts\/settings$/, () => ({ classAPct: 80, classBPct: 95, basisDays: 365, freqADays: 30, freqBDays: 90, freqCDays: 180, tolerancePct: 2 })],
+  [/\/cycle-counts\/accuracy$/, () => ({ days: 90, tolerancePct: 2, lines: 3, accurate: 2, accuracyPct: 66.7, absVarianceValue: 2000, netVarianceValue: -2000,
+    byClass: [{ abcClass: 'A', lines: 2, accurate: 1, accuracyPct: 50 }, { abcClass: 'B', lines: 0, accurate: 0, accuracyPct: null },
+      { abcClass: 'C', lines: 1, accurate: 1, accuracyPct: 100 }] })],
+  [/\/cycle-counts\/classes$/, () => ({ ...page([{ itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg', value: 5000000, sharePct: 80,
+    cumulativePct: 80, autoClass: 'A', manualClass: null, abcClass: 'A', frequencyDays: 30 }]), counts: { A: 1, B: 0, C: 3 } })],
+  [/\/cycle-counts$/, () => page([{ id: 'cc-1', countNumber: 'CC-202611-0001', date: '2026-11-18', warehouseId: WH.id, warehouseName: WH.name, status: 'Open',
+    notes: null, countedBy: 'Budi', stockOpnameId: null, opnameNumber: null, createdByName: 'Admin', submittedAt: null, cancelReason: null, lineCount: 1, countedCount: 0 }])],
+  [/\/cycle-counts\/cc-1$/, () => ({ id: 'cc-1', countNumber: 'CC-202611-0001', date: '2026-11-18', warehouseId: WH.id, warehouseName: WH.name, status: 'Open',
+    notes: null, countedBy: 'Budi', stockOpnameId: null, opnameNumber: null, createdByName: 'Admin', submittedAt: null, cancelReason: null, lineCount: 1, countedCount: 0,
+    lines: [{ id: 'ccl-1', lineNo: 1, itemId: 'item-2', itemCode: 'KRG', itemName: 'Karung', unit: 'pcs', abcClass: 'C', snapshotStock: 80, countedQty: null,
+      systemStock: null, difference: null, unitCost: null, notes: null, varianceValue: null, isAccurate: null }] })],
   // Usulan Pembayaran
   [/\/payment-runs$/, () => page([{ id: 'run-1', runNumber: 'UPB-202611-0001', paymentDate: '2026-11-20', dueUntil: '2026-11-20', accountId: 'acc-cash',
     accountNumber: '1.1.2', accountName: 'Bank BCA', status: 'Draft', notes: null, createdByName: 'Admin', createdById: 'u1', approvedByName: null,
@@ -355,6 +376,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Perintah Produksi & BOM', path: '/production-orders', element: <ProductionOrders />, title: idManufacturing.page.title, tabs: ['orders', 'mrp', 'boms'] },
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
+  { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
   { name: 'Usulan Pembayaran', path: '/payment-runs', element: <PaymentRuns />, title: idPaymentRun.page.title, tabs: ['list'] },
   { name: 'Pusat Biaya & Anggaran', path: '/cost-budget', element: <CostBudget />, title: idCosting.page.title, tabs: ['report', 'lines', 'budgets', 'setup'] },
   { name: 'Pemasok Disetujui', path: '/approved-suppliers', element: <ApprovedSuppliers />, title: idSupplier.page.title, tabs: ['list', 'settings'] },
@@ -486,6 +508,22 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       await user.click((await screen.findAllByRole('button', { name: idQuality.master.plans.create }))[0]!);
       expect(await screen.findByText(idQuality.master.plans.dialogDescription)).toBeInTheDocument();
       noErrors();
+    });
+
+    it('Hitung Siklus: jatuh tempo terlambat dan lembar hitung buta tanpa stok sistem', async () => {
+      renderAt('/cycle-counts', <CycleCounts />);
+      await settled(idCycleCount.page.title);
+      expect(await screen.findByText('terlambat 47 hari')).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Pilih Karung' })).toHaveAttribute('aria-disabled', 'true');
+      noErrors();
+      const view = renderAt('/cycle-counts?tab=sheets&sheet=cc-1', <CycleCounts />);
+      await settled(idCycleCount.page.title);
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(idCycleCount.sheet.blindNote)).toBeInTheDocument();
+      expect(within(dialog).queryByText(idCycleCount.sheet.cols.system)).not.toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idCycleCount.sheet.submit })).toBeDisabled();
+      noErrors();
+      view.unmount();
     });
 
     it('Usulan Pembayaran: detail menandai pemasok tanpa rekening dan menawarkan ambil ulang rekening', async () => {

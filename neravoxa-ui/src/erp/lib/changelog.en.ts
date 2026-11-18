@@ -8,6 +8,15 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.18.0': {
+    title: 'Cycle Counts',
+    changes: [
+      'New Inventory & Production → Cycle Counts menu: items are recounted on a rolling basis by ABC class, without stopping the warehouse for a full stock count',
+      'Automatic ABC classes from outgoing value (can be set manually), with a count frequency per class',
+      'Due list per warehouse, printable blind count sheets, and results that automatically become an adjusting stock count',
+      'Count accuracy report per class with an adjustable tolerance',
+    ],
+  },
   '4.17.0': {
     title: 'Bulk Payment Runs',
     changes: [

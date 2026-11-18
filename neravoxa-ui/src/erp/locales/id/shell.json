@@ -49,6 +49,7 @@
     "quality": "Mutu (QC)",
     "costBudget": "Pusat Biaya & Anggaran",
     "stockReservations": "Reservasi & Pick List",
+    "cycleCounts": "Hitung Siklus",
     "stockOpname": "Stok Opname",
     "stockTransfers": "Transfer Stok",
     "warehouses": "Daftar Gudang",

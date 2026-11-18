@@ -1,0 +1,144 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "failed": "Something went wrong. Try again.",
+    "save": "Save",
+    "saving": "Saving…",
+    "search": "Search"
+  },
+  "page": {
+    "title": "Cycle Counts",
+    "tabsLabel": "Cycle count sections",
+    "tabs": {
+      "due": "Due",
+      "sheets": "Count sheets",
+      "classes": "ABC classes",
+      "settings": "Accuracy & settings"
+    },
+    "description": {
+      "due": "Items in a warehouse that are due for a recount, according to their ABC class.",
+      "sheets": "Blind count sheets; submitted results become an adjusting stock count.",
+      "classes": "ABC classes from outgoing value; the class sets how often an item is counted.",
+      "settings": "Count accuracy over the last 90 days, class limits, and count frequency."
+    }
+  },
+  "status": {
+    "Open": "Open",
+    "Submitted": "Submitted",
+    "Cancelled": "Cancelled"
+  },
+  "due": {
+    "warehouse": "Warehouse",
+    "onlyDue": "Due only",
+    "createTop": "Create sheet (top 20)",
+    "createSelected": "Create sheet ({{count}} items)",
+    "created": "Sheet {{number}} created ({{count}} items).",
+    "summary": "{{due}} of {{total}} stocked items are due for a count.",
+    "tableLabel": "Items to count",
+    "selectAll": "Select all",
+    "select": "Select {{name}}",
+    "inSheet": "on sheet {{number}}",
+    "never": "Never",
+    "now": "Now",
+    "overdue": "{{days}} days overdue",
+    "cols": {
+      "item": "Item",
+      "stock": "System stock",
+      "last": "Last counted",
+      "next": "Due"
+    },
+    "empty": "No items are due in this warehouse."
+  },
+  "sheets": {
+    "tableLabel": "Count sheets",
+    "itemLabel": "sheets",
+    "allStatuses": "All statuses",
+    "cols": {
+      "number": "Number",
+      "warehouse": "Warehouse",
+      "progress": "Counted",
+      "opname": "Stock count",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "No count sheets yet",
+      "description": "Create one from the Due tab."
+    }
+  },
+  "sheet": {
+    "loading": "Loading…",
+    "opname": "stock count {{number}}",
+    "blindNote": "Blind count: system stock stays hidden until the sheet is submitted, so it doesn't influence the count.",
+    "cancelReasonShown": "Cancelled: {{reason}}",
+    "countedBy": "Counted by",
+    "tableLabel": "Count sheet lines",
+    "cols": {
+      "item": "Item",
+      "counted": "Counted",
+      "system": "System stock",
+      "difference": "Difference",
+      "notes": "Notes"
+    },
+    "countedFor": "Counted quantity for {{name}}",
+    "notesFor": "Notes for {{name}}",
+    "progress": "{{done}} of {{total}} lines filled in.",
+    "save": "Save draft",
+    "submit": "Submit & adjust stock",
+    "saved": "Counts saved.",
+    "submitted": "Sheet submitted; stock adjusted through {{number}}.",
+    "cancel": "Cancel sheet",
+    "cancelConfirm": "Cancel it",
+    "cancelReason": "Cancellation reason",
+    "cancelled": "Sheet cancelled.",
+    "print": {
+      "button": "Print blank sheet",
+      "title": "Count Sheet",
+      "blind": "Fill in the physical count; system stock is deliberately not printed.",
+      "code": "Code",
+      "unit": "Unit",
+      "counter": "Counted by",
+      "checker": "Checked by"
+    }
+  },
+  "classes": {
+    "hint": "Automatic class: items sorted by highest outgoing value; A up to the A% cumulative limit, B up to B%, the rest C. Items without movement are C.",
+    "counts": "A: {{a}} items · B: {{b}} · C: {{c}}",
+    "searchPlaceholder": "Search item code or name",
+    "all": "All classes",
+    "classLabel": "Class {{cls}}",
+    "tableLabel": "Item ABC classes",
+    "itemLabel": "items",
+    "empty": "No items.",
+    "share": "{{share}}% · cumulative {{cum}}%",
+    "auto": "Automatic ({{cls}})",
+    "manual": "Set {{cls}}",
+    "classFor": "Class for {{name}}",
+    "days": "{{days}} days",
+    "saved": "Item class saved.",
+    "cols": {
+      "item": "Item",
+      "value": "Outgoing value",
+      "class": "Class",
+      "frequency": "Counted every"
+    }
+  },
+  "accuracy": {
+    "title": "Count accuracy (90 days)",
+    "summary": "{{accurate}} of {{lines}} lines within the {{tol}}% tolerance over {{days}} days.",
+    "value": "Absolute variance value {{abs}} · net {{net}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "classA": "Class A limit (% of value)",
+    "classB": "Class B limit (% of value)",
+    "basis": "Basis period (days)",
+    "freqA": "Count class A every (days)",
+    "freqB": "Count class B every (days)",
+    "freqC": "Count class C every (days)",
+    "tolerance": "Accuracy tolerance (%)",
+    "hint": "Basis period = the range of outgoing value used to compute the classes.",
+    "saved": "Cycle count settings saved."
+  }
+}

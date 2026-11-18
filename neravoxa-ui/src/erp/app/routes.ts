@@ -65,6 +65,7 @@ import {
   UserCheck,
   PieChart,
   Banknote,
+  ListRestart,
 } from 'lucide-react';
 import i18n from '@/i18n';
 import { LOCALE } from '@/lib/format';
@@ -221,6 +222,7 @@ export const ROUTES: readonly RouteEntry[] = [
   r({ path: '/toll-service', labelKey: 'nav.tollService', section: 'inventory', icon: Factory, module: 'toll_service', keywords: ['maklon', 'jasa maklon', 'titipan', 'stok titipan', 'repros', 'jasa giling', 'toll', 'toll processing', 'consignment'] }),
   r({ path: '/warehouse-stock', labelKey: 'nav.warehouseStock', section: 'inventory', icon: LayoutDashboard, module: 'inventory', keywords: ['dashboard gudang', 'stok gudang', 'warehouse stock'] }),
   r({ path: '/stock-opname', labelKey: 'nav.stockOpname', section: 'inventory', icon: ClipboardCheck, module: 'stock_opname', keywords: ['opname', 'hitung fisik', 'stock opname'] }),
+  r({ path: '/cycle-counts', labelKey: 'nav.cycleCounts', section: 'inventory', icon: ListRestart, module: 'stock_opname', keywords: ['hitung siklus', 'cycle count', 'abc', 'kelas abc', 'abc analysis', 'hitung ulang', 'akurasi stok', 'inventory accuracy', 'hitung buta', 'blind count', 'opname bergilir'] }),
   r({ path: '/stock-transfers', labelKey: 'nav.stockTransfers', section: 'inventory', icon: ArrowLeftRight, module: 'stock_transfer', keywords: ['mutasi', 'pindah gudang', 'stock transfer'] }),
   r({ path: '/warehouses', labelKey: 'nav.warehouses', section: 'inventory', icon: Building2, module: 'warehouse', keywords: ['gudang', 'warehouse', 'lokasi'] }),
 

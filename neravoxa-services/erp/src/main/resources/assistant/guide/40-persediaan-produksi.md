@@ -184,3 +184,12 @@
 - Ketersediaan = stok − ditahan QC − direservasi, per barang × gudang. Angka negatif berarti reservasi melebihi stok.
 - Pick list: dari detail SO (Buat pick list) atau tab Pick list. Baris = sisa barang SO di satu gudang, dengan saran rak/lot
   FEFO bila Lot & Rak aktif. Alur: Terbuka → isi kuantitas terambil (Terambil) → Buat Surat Jalan. Bisa dicetak.
+
+## Hitung Siklus (cycle count)
+- Menu: Persediaan & Produksi → Hitung Siklus. Tab: Jatuh tempo, Lembar hitung, Kelas ABC, Akurasi & pengaturan.
+- Kelas ABC otomatis dari nilai barang keluar periode dasar (bawaan 365 hari): A s.d. 80% nilai kumulatif, B s.d. 95%, sisanya C
+  (barang tanpa pergerakan = C). Kelas bisa ditetapkan manual per barang.
+- Frekuensi hitung bawaan: A tiap 30 hari, B 90 hari, C 180 hari. Jatuh tempo per gudang dihitung dari Stok Opname terakhir barang itu.
+- Lembar hitung: pilih barang jatuh tempo (atau 20 teratas) → cetak lembar kosong → isi hasil hitung (hitung buta: stok sistem
+  disembunyikan) → Submit: dibuat Stok Opname penyesuaian otomatis, lalu tampil stok sistem, selisih, dan nilainya.
+- Akurasi: baris tepat bila selisih ≤ toleransi (bawaan 2%) dari stok sistem, per kelas, 90 hari terakhir.

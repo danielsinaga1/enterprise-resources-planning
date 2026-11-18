@@ -69,6 +69,7 @@ public class ErpMenuProvider {
                     i("Jasa Maklon & Titipan", "/toll-service", "toll_service"),
                     i("Kawasan Berikat", "/bonded-zone", "bonded_zone"),
                     i("Stok Opname", "/stock-opname", "stock_opname"),
+                    i("Hitung Siklus", "/cycle-counts", "stock_opname"),
                     i("Transfer Stok", "/stock-transfers", "stock_transfer"),
                     i("Daftar Gudang", "/warehouses", "warehouse"))),
             new Group("Akuntansi", "pi pi-book", List.of(

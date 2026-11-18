@@ -1,0 +1,144 @@
+{
+  "common": {
+    "cancel": "Batal",
+    "close": "Tutup",
+    "back": "Kembali",
+    "failed": "Gagal memproses. Coba lagi.",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "search": "Cari"
+  },
+  "page": {
+    "title": "Hitung Siklus",
+    "tabsLabel": "Bagian hitung siklus",
+    "tabs": {
+      "due": "Jatuh tempo",
+      "sheets": "Lembar hitung",
+      "classes": "Kelas ABC",
+      "settings": "Akurasi & pengaturan"
+    },
+    "description": {
+      "due": "Barang yang sudah waktunya dihitung ulang di gudang, menurut kelas ABC-nya.",
+      "sheets": "Lembar hitung buta; hasil yang disubmit menjadi Stok Opname penyesuaian.",
+      "classes": "Kelas ABC dari nilai barang keluar; kelas menentukan seberapa sering barang dihitung.",
+      "settings": "Akurasi hitungan 90 hari terakhir, batas kelas, dan frekuensi hitung."
+    }
+  },
+  "status": {
+    "Open": "Terbuka",
+    "Submitted": "Disubmit",
+    "Cancelled": "Dibatalkan"
+  },
+  "due": {
+    "warehouse": "Gudang",
+    "onlyDue": "Hanya yang jatuh tempo",
+    "createTop": "Buat lembar (20 teratas)",
+    "createSelected": "Buat lembar ({{count}} barang)",
+    "created": "Lembar {{number}} dibuat ({{count}} barang).",
+    "summary": "{{due}} dari {{total}} barang bersaldo sudah jatuh tempo dihitung.",
+    "tableLabel": "Barang yang perlu dihitung",
+    "selectAll": "Pilih semua",
+    "select": "Pilih {{name}}",
+    "inSheet": "di lembar {{number}}",
+    "never": "Belum pernah",
+    "now": "Sekarang",
+    "overdue": "terlambat {{days}} hari",
+    "cols": {
+      "item": "Barang",
+      "stock": "Stok sistem",
+      "last": "Terakhir dihitung",
+      "next": "Jatuh tempo"
+    },
+    "empty": "Tidak ada barang yang jatuh tempo di gudang ini."
+  },
+  "sheets": {
+    "tableLabel": "Lembar hitung",
+    "itemLabel": "lembar",
+    "allStatuses": "Semua status",
+    "cols": {
+      "number": "Nomor",
+      "warehouse": "Gudang",
+      "progress": "Dihitung",
+      "opname": "Stok opname",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "Belum ada lembar hitung",
+      "description": "Buat dari tab Jatuh tempo."
+    }
+  },
+  "sheet": {
+    "loading": "Memuat…",
+    "opname": "opname {{number}}",
+    "blindNote": "Hitung buta: stok sistem tidak ditampilkan sampai lembar disubmit, agar hasil hitung tidak terpengaruh.",
+    "cancelReasonShown": "Dibatalkan: {{reason}}",
+    "countedBy": "Dihitung oleh",
+    "tableLabel": "Baris lembar hitung",
+    "cols": {
+      "item": "Barang",
+      "counted": "Hasil hitung",
+      "system": "Stok sistem",
+      "difference": "Selisih",
+      "notes": "Catatan"
+    },
+    "countedFor": "Hasil hitung {{name}}",
+    "notesFor": "Catatan {{name}}",
+    "progress": "{{done}} dari {{total}} baris sudah diisi.",
+    "save": "Simpan sementara",
+    "submit": "Submit & sesuaikan stok",
+    "saved": "Hasil hitung disimpan.",
+    "submitted": "Lembar disubmit; stok disesuaikan lewat {{number}}.",
+    "cancel": "Batalkan lembar",
+    "cancelConfirm": "Batalkan",
+    "cancelReason": "Alasan pembatalan",
+    "cancelled": "Lembar dibatalkan.",
+    "print": {
+      "button": "Cetak lembar kosong",
+      "title": "Lembar Hitung",
+      "blind": "Isi hasil hitung fisik; stok sistem sengaja tidak dicetak.",
+      "code": "Kode",
+      "unit": "Satuan",
+      "counter": "Dihitung oleh",
+      "checker": "Diperiksa oleh"
+    }
+  },
+  "classes": {
+    "hint": "Kelas otomatis: barang diurutkan dari nilai keluar terbesar; A sampai batas A% nilai kumulatif, B sampai batas B%, sisanya C. Barang tanpa pergerakan masuk C.",
+    "counts": "A: {{a}} barang · B: {{b}} · C: {{c}}",
+    "searchPlaceholder": "Cari kode atau nama barang",
+    "all": "Semua kelas",
+    "classLabel": "Kelas {{cls}}",
+    "tableLabel": "Kelas ABC barang",
+    "itemLabel": "barang",
+    "empty": "Tidak ada barang.",
+    "share": "{{share}}% · kumulatif {{cum}}%",
+    "auto": "Otomatis ({{cls}})",
+    "manual": "Tetapkan {{cls}}",
+    "classFor": "Kelas {{name}}",
+    "days": "{{days}} hari",
+    "saved": "Kelas barang disimpan.",
+    "cols": {
+      "item": "Barang",
+      "value": "Nilai keluar",
+      "class": "Kelas",
+      "frequency": "Dihitung tiap"
+    }
+  },
+  "accuracy": {
+    "title": "Akurasi hitungan (90 hari)",
+    "summary": "{{accurate}} dari {{lines}} baris tepat dalam toleransi {{tol}}% selama {{days}} hari.",
+    "value": "Nilai selisih absolut {{abs}} · bersih {{net}}"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "classA": "Batas kelas A (% nilai)",
+    "classB": "Batas kelas B (% nilai)",
+    "basis": "Periode dasar (hari)",
+    "freqA": "Hitung kelas A tiap (hari)",
+    "freqB": "Hitung kelas B tiap (hari)",
+    "freqC": "Hitung kelas C tiap (hari)",
+    "tolerance": "Toleransi akurasi (%)",
+    "hint": "Periode dasar = rentang nilai barang keluar yang dipakai untuk menghitung kelas.",
+    "saved": "Pengaturan hitung siklus disimpan."
+  }
+}

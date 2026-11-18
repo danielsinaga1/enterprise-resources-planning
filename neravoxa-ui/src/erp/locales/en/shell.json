@@ -49,6 +49,7 @@
     "quality": "Quality control",
     "costBudget": "Cost centers & budgets",
     "stockReservations": "Reservations & pick lists",
+    "cycleCounts": "Cycle counts",
     "stockOpname": "Stock count",
     "stockTransfers": "Stock transfers",
     "warehouses": "Warehouses",
