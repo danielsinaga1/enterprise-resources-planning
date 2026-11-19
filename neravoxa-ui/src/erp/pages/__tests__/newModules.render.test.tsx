@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -30,6 +30,7 @@ import CycleCounts from '../CycleCounts';
 import Currencies from '../Currencies';
 import SerialNumbers from '../SerialNumbers';
 import WorkCenters from '../WorkCenters';
+import Kanban from '../Kanban';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -45,6 +46,7 @@ import idCycleCount from '@/locales/id/cyclecount.json';
 import idFx from '@/locales/id/fx.json';
 import idSerial from '@/locales/id/serial.json';
 import idRouting from '@/locales/id/routing.json';
+import idKanban from '@/locales/id/kanban.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -135,6 +137,25 @@ const SN_ROW = {
   status: 'Delivered', partyName: 'PT Pelanggan Uji', outMovementNumber: 'SM-202611-0102', outMovementType: 'Out', outReferenceType: 'DeliveryOrder',
   outReferenceNumber: 'SJ-0001', outDate: '2026-11-18T03:00:00.000Z', receivedAt: '2026-10-31T16:59:59.999Z', lastActivity: '2026-11-18T03:00:00.000Z',
   deliveredOn: '2026-11-18', warrantyMonths: 12, warrantyUntil: '2027-11-18', warrantyActive: true,
+};
+
+const KB_CIRCUIT = {
+  id: 'kb-1', code: 'KB-202611-0001', itemId: ITEM.id, itemCode: 'BAN', itemName: 'Ban Dalam', unit: 'pcs', warehouseId: WH.id, warehouseName: WH.name,
+  supplyType: 'Purchase', sourceWarehouseId: null, sourceWarehouseName: null, supplierId: 's1', supplierName: 'PT Pemasok Ban', bomId: null, bomNumber: null,
+  bomVersion: null, containerQty: 50, leadTimeDays: 3, isActive: true, notes: null, stock: 120, openReplenishments: 1, avgCycleDays: 2.5,
+  cards: [
+    { id: 'c1', code: 'KB-202611-0001-01', cardNo: 1, status: 'Full', emptiedAt: null, filledAt: '2026-11-17T01:00:00.000Z', replenishmentId: null,
+      replenishmentNumber: null, documentNumber: null },
+    { id: 'c2', code: 'KB-202611-0001-02', cardNo: 2, status: 'Empty', emptiedAt: '2026-11-18T01:00:00.000Z', filledAt: null, replenishmentId: null,
+      replenishmentNumber: null, documentNumber: null },
+    { id: 'c3', code: 'KB-202611-0001-03', cardNo: 3, status: 'InProcess', emptiedAt: '2026-11-17T01:00:00.000Z', filledAt: null, replenishmentId: 'r1',
+      replenishmentNumber: 'KBR-202611-0001', documentNumber: 'SPP-202611-0009' }],
+  cardCount: 3, full: 1, empty: 1, inProcess: 1, coverage: 50, alert: 'Replenish',
+};
+const KB_REP = {
+  id: 'r1', number: 'KBR-202611-0001', circuitId: 'kb-1', circuitCode: 'KB-202611-0001', itemName: 'Ban Dalam', unit: 'pcs', warehouseName: WH.name,
+  date: '2026-11-17', supplyType: 'Purchase', cardCount: 1, quantity: 50, documentType: 'PurchaseRequisition', documentId: 'pr1',
+  documentNumber: 'SPP-202611-0009', documentStatus: 'Approved', status: 'Open', receivedAt: null, createdByName: 'Admin',
 };
 
 const PICK = {
@@ -336,6 +357,13 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
   ])],
   [/\/pick-lists\/pl-9$/, () => ({ ...PICK, lines: [{ id: 'pll-1', lineNo: 1, salesOrderItemId: 'soi-1', itemId: ITEM.id, itemCode: ITEM.code,
     itemName: ITEM.name, unit: 'kg', quantity: 50, pickedQty: null, locationHint: 'A-01 · L-001 (50)', soRemaining: 50, reservedQty: 50 }] })],
+  // Kanban
+  [/\/kanban\/circuits\/kb-1$/, () => ({ ...KB_CIRCUIT, replenishments: [KB_REP],
+    events: [{ id: 'e1', event: 'Emptied', cardNo: 2, at: '2026-11-18T01:00:00.000Z', cycleMinutes: null, replenishmentNumber: null, byName: 'Admin' }],
+    suggestion: { basisDays: 90, usage: 900, dailyUsage: 10, suggestedCards: 3 } })],
+  [/\/kanban\/circuits$/, () => ({ data: [KB_CIRCUIT], total: 1, summary: { circuits: 1, emptyCards: 1, inProcessCards: 1, critical: 0 } })],
+  [/\/kanban\/replenishments$/, () => ({ data: [KB_REP], total: 1 })],
+  [/\/kanban\/suggest$/, () => ({ basisDays: 90, usage: 900, dailyUsage: 10, suggestedCards: 3 })],
   // Pusat kerja & kapasitas
   [/\/routing\/work-centers$/, () => [{ id: 'wc-1', code: 'HUL', name: 'Huller 1', hoursPerDay: 8, units: 2, efficiencyPct: 75, workingDays: '1111110',
     hourlyCost: 150000, costCenterId: null, costCenterCode: null, costCenterName: null, isActive: true, notes: null, routingCount: 2, openHours: 26.5,
@@ -469,6 +497,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
+  { name: 'Kanban', path: '/kanban', element: <Kanban />, title: idKanban.page.title, tabs: ['board', 'replenishments'] },
   { name: 'Pusat Kerja & Kapasitas', path: '/work-centers', element: <WorkCenters />, title: idRouting.page.title,
     tabs: ['capacity', 'queue', 'routing', 'centers', 'calendar'] },
   { name: 'Nomor Seri', path: '/serial-numbers', element: <SerialNumbers />, title: idSerial.page.title, tabs: ['pending', 'serials', 'items'] },
@@ -630,6 +659,34 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       expect(within(dialog).getByRole('button', { name: idCycleCount.sheet.submit })).toBeDisabled();
       noErrors();
       view.unmount();
+    });
+
+    it('Kanban: papan menandai kartu kosong, detail sirkuit, dan pengisian berjalan', async () => {
+      const board = renderAt('/kanban', <Kanban />);
+      await settled(idKanban.page.title);
+      expect(await screen.findByText('1 sirkuit · 1 kartu kosong · 1 dalam pengisian.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Buat pengisian (1 kartu)' })).toBeInTheDocument();
+      expect(screen.getByText('Pembelian · PT Pemasok Ban', { exact: false })).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: idKanban.scan.title })).toBeInTheDocument();
+      noErrors();
+      board.unmount();
+
+      const detail = renderAt('/kanban?circuit=kb-1', <Kanban />);
+      await settled(idKanban.page.title);
+      const dialog = await screen.findByRole('dialog');
+      expect(await within(dialog).findByText('KB-202611-0001-02')).toBeInTheDocument();
+      expect(within(dialog).getByText(/SPP-202611-0009/, { selector: 'p' })).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idKanban.actions.receive })).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idKanban.actions.print })).toBeInTheDocument();
+      expect(within(dialog).getByText('2,5 hari')).toBeInTheDocument();
+      noErrors();
+      detail.unmount();
+
+      renderAt('/kanban?tab=replenishments', <Kanban />);
+      await settled(idKanban.page.title);
+      expect(await screen.findByText('Disetujui', { exact: false })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'SPP-202611-0009' })).toHaveAttribute('href', '/purchase-requisitions?pr=pr1');
+      noErrors();
     });
 
     it('Pusat Kerja & Kapasitas: beban berlebih ditandai, routing BOM, dan lapor pengerjaan dari antrian', async () => {

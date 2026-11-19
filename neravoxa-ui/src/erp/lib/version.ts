@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.21.0';
-export const APP_BUILD_DATE = '2026-11-18';
+export const APP_VERSION = '4.22.0';
+export const APP_BUILD_DATE = '2026-11-19';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,17 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.22.0',
+    date: '2026-11-19',
+    title: 'Kanban',
+    changes: [
+      'Menu baru Persediaan & Produksi → Kanban: pengisian ulang tarik dengan kartu per kontainer untuk tiap barang di gudang pakai',
+      'Kartu kosong (diklik atau dipindai) langsung menjadi SPK Draft, SPP Draft, atau transfer stok dari gudang lain',
+      'Papan kanban menandai sirkuit yang perlu diisi atau kehabisan kontainer, dengan saran jumlah kartu dari pemakaian rata-rata',
+      'Kartu kanban siap cetak, riwayat kartu, dan waktu siklus pengisian rata-rata per sirkuit',
+    ],
+  },
   {
     version: '4.21.0',
     date: '2026-11-18',

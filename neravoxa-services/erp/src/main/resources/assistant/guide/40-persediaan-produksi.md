@@ -228,3 +228,17 @@
   tambah jam/unit, atau lembur). Penjadwalan SPK tidak otomatis menghindari bentrok antar-SPK.
 - Hari libur/perawatan: tanggal (atau rentang) dengan jam tersedia (0 = tutup), untuk semua atau satu pusat kerja; jadwal
   SPK yang belum dikerjakan dihitung ulang otomatis.
+
+## Kanban
+- Menu: Persediaan & Produksi → Kanban. Tab: Papan kanban, Pengisian. Hak akses modul Persediaan; membuat pengisian juga
+  butuh hak ubah dokumen tujuannya (Produksi untuk SPK, SPP untuk pembelian, Transfer Stok untuk transfer).
+- Sirkuit = satu barang di satu gudang pakai: sumber pengisian (Produksi → SPK Draft dari BOM bawaan/terpilih, Pembelian →
+  SPP Draft dengan pemasok usulan, Transfer → transfer stok dari gudang sumber), isi per kartu (kontainer), jumlah kartu,
+  lead time. Form menampilkan saran jumlah kartu dari pemakaian rata-rata 90 hari.
+- Alur kartu: Terisi → (kontainer habis dipakai) Kosongkan → Buat pengisian (semua kartu kosong jadi satu dokumen, jumlah =
+  kartu × isi) → Dalam pengisian → Terima (kartu terisi kembali). Transfer langsung memindahkan stok dan kartunya langsung
+  terisi; bila stok sumber kurang, pengisian ditolak dan kartu tetap kosong.
+- Kartu bisa dipindai di papan (mode Kosongkan atau Isi kembali) dengan kodenya, mis. KB-202611-0001-03; kartu bisa dicetak
+  dari detail sirkuit. Status sirkuit: Aman, Perlu diisi (ada kartu kosong), Semua kartu keluar (tidak ada kontainer terisi).
+- Membatalkan pengisian mengembalikan kartu jadi kosong; SPK/SPP-nya dibatalkan terpisah. Jumlah kartu hanya bisa dikurangi
+  bila kartu yang dihapus sedang terisi.

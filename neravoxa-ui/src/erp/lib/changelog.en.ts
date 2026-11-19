@@ -8,6 +8,15 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.22.0': {
+    title: 'Kanban',
+    changes: [
+      'New Inventory & Production → Kanban menu: pull replenishment with one card per container for each item at its consuming warehouse',
+      'Empty cards (clicked or scanned) become a draft production order, a draft requisition, or a stock transfer from another warehouse',
+      'The kanban board flags circuits that need replenishment or have run out of containers, with a suggested card count from average usage',
+      'Printable kanban cards, card history, and the average replenishment cycle time per circuit',
+    ],
+  },
   '4.21.0': {
     title: 'Routing, Work Centers & Capacity',
     changes: [

@@ -72,6 +72,7 @@ const CostBudgetPage = lazyPage(() => import('./pages/CostBudget'));
 const CurrenciesPage = lazyPage(() => import('./pages/Currencies'));
 const SerialNumbersPage = lazyPage(() => import('./pages/SerialNumbers'));
 const WorkCentersPage = lazyPage(() => import('./pages/WorkCenters'));
+const KanbanPage = lazyPage(() => import('./pages/Kanban'));
 const PaymentRunsPage = lazyPage(() => import('./pages/PaymentRuns'));
 const CycleCountsPage = lazyPage(() => import('./pages/CycleCounts'));
 const PurchaseRequisitionsPage = lazyPage(() => import('./pages/PurchaseRequisitions'));
@@ -154,6 +155,7 @@ export default function ErpApp() {
           <Route path="bonded-zone" element={<Perm module="bonded_zone"><BondedZonePage /></Perm>} />
           <Route path="lot-bin" element={<Perm module="inventory"><LotBinPage /></Perm>} />
           <Route path="serial-numbers" element={<Perm module="inventory"><SerialNumbersPage /></Perm>} />
+          <Route path="kanban" element={<Perm module="inventory"><KanbanPage /></Perm>} />
           <Route path="production-orders" element={<Perm module="production"><ProductionOrdersPage /></Perm>} />
           <Route path="work-centers" element={<Perm module="production"><WorkCentersPage /></Perm>} />
           <Route path="quality" element={<Perm module="quality"><QualityPage /></Perm>} />

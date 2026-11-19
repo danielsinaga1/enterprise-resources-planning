@@ -122,6 +122,7 @@ public class ErpRouteGuard implements HandlerInterceptor {
             perm("inventory/movements", "inventory"),
             perm("lot-bin", "inventory"),
             perm("serial-numbers", "inventory"),
+            perm("kanban", "inventory"),
             perm("quality", "quality"),
             new Rule("stock-reservations", Mode.ANY, List.of("inventory", "sales_order", "production")),
             new Rule("pick-lists", Mode.ANY, List.of("inventory", "delivery_order")),

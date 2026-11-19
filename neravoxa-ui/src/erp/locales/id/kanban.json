@@ -1,0 +1,174 @@
+{
+  "page": {
+    "title": "Kanban",
+    "tabsLabel": "Bagian kanban",
+    "tabs": {
+      "board": "Papan kanban",
+      "replenishments": "Pengisian"
+    },
+    "description": {
+      "board": "Kartu tiap kontainer: kosongkan saat isinya habis dipakai, lalu buat pengisian dari kartu yang kosong.",
+      "replenishments": "Dokumen pengisian (SPK, SPP, transfer) dari kartu kosong; terima saat kontainer terisi kembali."
+    }
+  },
+  "common": {
+    "cancel": "Batal",
+    "close": "Tutup",
+    "save": "Simpan",
+    "actions": "Aksi",
+    "search": "Cari",
+    "loading": "Memuat…",
+    "failed": "Gagal memproses. Coba lagi.",
+    "warehouse": "Gudang",
+    "allWarehouses": "Semua gudang"
+  },
+  "supply": {
+    "Production": "Produksi (SPK)",
+    "Purchase": "Pembelian (SPP)",
+    "Transfer": "Transfer dari gudang lain"
+  },
+  "supplyFrom": {
+    "Production": "Produksi · BOM bawaan",
+    "ProductionBom": "Produksi · {{bom}}",
+    "Purchase": "Pembelian",
+    "PurchaseFrom": "Pembelian · {{supplier}}",
+    "Transfer": "Transfer dari {{source}}"
+  },
+  "cardStatus": {
+    "Full": "Terisi",
+    "Empty": "Kosong",
+    "InProcess": "Dalam pengisian"
+  },
+  "alert": {
+    "Ok": "Aman",
+    "Replenish": "Perlu diisi",
+    "Critical": "Semua kartu keluar"
+  },
+  "repStatus": {
+    "Open": "Berjalan",
+    "Received": "Diterima",
+    "Cancelled": "Dibatalkan"
+  },
+  "docTypes": {
+    "ProductionOrder": "SPK",
+    "PurchaseRequisition": "SPP",
+    "StockTransfer": "Transfer stok"
+  },
+  "docStatus": {
+    "Draft": "Draft",
+    "Released": "Dirilis",
+    "InProgress": "Dikerjakan",
+    "Completed": "Selesai",
+    "Cancelled": "Batal",
+    "Submitted": "Diajukan",
+    "Approved": "Disetujui",
+    "Rejected": "Ditolak",
+    "Closed": "Ditutup",
+    "Ordered": "Sudah PO"
+  },
+  "events": {
+    "Emptied": "dikosongkan",
+    "Ordered": "dipesan",
+    "Filled": "terisi",
+    "Reset": "kembali kosong"
+  },
+  "scan": {
+    "title": "Pindai kartu kanban",
+    "mode": "Mode pindai",
+    "empty": "Kosongkan",
+    "fill": "Isi kembali",
+    "placeholder": "Kode kartu, mis. KB-202611-0001-03",
+    "submit": "Proses"
+  },
+  "board": {
+    "hint": "Setiap kartu mewakili satu kontainer berisi jumlah tetap. Saat kontainer habis dipakai, kosongkan kartunya (klik atau pindai). Kartu kosong menjadi sinyal untuk membuat pengisian.",
+    "searchPlaceholder": "Cari kode sirkuit atau barang",
+    "needsOnly": "Hanya yang perlu diisi",
+    "add": "Tambah sirkuit",
+    "listLabel": "Sirkuit kanban",
+    "summary": "{{circuits}} sirkuit · {{empty}} kartu kosong · {{inProcess}} dalam pengisian.",
+    "critical_one": "{{count}} sirkuit semua kartunya keluar.",
+    "critical_other": "{{count}} sirkuit semua kartunya keluar.",
+    "cardsOf": "Kartu {{code}}",
+    "line": "{{container}} {{unit}}/kartu · {{full}}/{{total}} terisi · stok {{stock}}",
+    "empty": "Belum ada sirkuit kanban."
+  },
+  "actions": {
+    "empty": "Kosongkan",
+    "fill": "Isi",
+    "emptied": "Kartu {{code}} dikosongkan.",
+    "filled": "Kartu {{code}} terisi kembali.",
+    "replenish_one": "Buat pengisian ({{count}} kartu)",
+    "replenish_other": "Buat pengisian ({{count}} kartu)",
+    "replenished": "Pengisian dibuat.",
+    "replenishedDoc": "Pengisian {{number}} dibuat: {{doc}}.",
+    "receive": "Terima",
+    "received": "Pengisian {{number}} diterima; kartu terisi kembali.",
+    "cancel": "Batalkan",
+    "cancelled": "Pengisian {{number}} dibatalkan; kartu kembali kosong. Batalkan dokumennya terpisah bila perlu.",
+    "edit": "Ubah",
+    "print": "Cetak kartu"
+  },
+  "detail": {
+    "container": "Isi per kartu",
+    "cards": "Kartu terisi",
+    "cardsValue": "{{full}} dari {{total}}",
+    "stock": "Stok gudang",
+    "cycle": "Siklus rata-rata",
+    "days": "{{days}} hari",
+    "cardsTitle": "Kartu",
+    "replenishments": "Pengisian terakhir",
+    "history": "Riwayat kartu",
+    "cardNo": "kartu {{no}}",
+    "cycleHours": "siklus {{hours}} jam"
+  },
+  "reps": {
+    "hint": "Pengisian berjalan menunggu dokumennya selesai (SPK dikerjakan, SPP dibelikan). Klik Terima saat kontainer sudah terisi; transfer langsung diterima.",
+    "allStatuses": "Semua status",
+    "searchPlaceholder": "Cari nomor pengisian, dokumen, sirkuit, atau barang",
+    "tableLabel": "Daftar pengisian kanban",
+    "cols": {
+      "number": "Pengisian",
+      "circuit": "Sirkuit",
+      "document": "Dokumen",
+      "qty": "Jumlah",
+      "status": "Status"
+    },
+    "cards_one": "{{count}} kartu",
+    "cards_other": "{{count}} kartu",
+    "empty": "Tidak ada pengisian."
+  },
+  "form": {
+    "newTitle": "Tambah sirkuit kanban",
+    "editTitle": "Ubah sirkuit {{code}}",
+    "description": "Satu sirkuit untuk satu barang di satu gudang pakai. Pengisian = jumlah kartu kosong × isi per kartu.",
+    "item": "Barang",
+    "itemPlaceholder": "Pilih barang",
+    "warehouse": "Gudang pakai",
+    "warehouseHint": "Lokasi kontainer dipakai.",
+    "pickWarehouse": "Pilih gudang",
+    "supply": "Sumber pengisian",
+    "source": "Gudang sumber",
+    "supplier": "Pemasok usulan",
+    "supplierPlaceholder": "Pilih pemasok (opsional)",
+    "supplierHint": "Diisikan ke SPP sebagai pemasok usulan.",
+    "bom": "BOM",
+    "bomHint": "Kosongkan untuk memakai BOM bawaan barang.",
+    "defaultBom": "BOM bawaan",
+    "containerQty": "Isi per kartu",
+    "cardCount": "Jumlah kartu",
+    "leadTime": "Lead time (hari)",
+    "suggestion": "Pemakaian rata-rata {{daily}}/hari ({{days}} hari terakhir).",
+    "suggestedCards": "Saran: {{count}} kartu.",
+    "useSuggestion": "Pakai saran",
+    "notes": "Catatan",
+    "active": "Aktif",
+    "saved": "Sirkuit {{code}} disimpan."
+  },
+  "print": {
+    "qty": "Isi",
+    "location": "Lokasi",
+    "source": "Sumber",
+    "card": "Kartu"
+  }
+}

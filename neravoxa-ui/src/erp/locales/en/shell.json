@@ -46,6 +46,7 @@
     "bondedZone": "Bonded zone",
     "lotBin": "Lots & bins",
     "serialNumbers": "Serial numbers",
+    "kanban": "Kanban",
     "productionOrders": "Production orders & BOM",
     "workCenters": "Work centers & capacity",
     "quality": "Quality control",

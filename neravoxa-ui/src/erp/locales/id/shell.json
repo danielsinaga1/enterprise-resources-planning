@@ -46,6 +46,7 @@
     "bondedZone": "Kawasan Berikat",
     "lotBin": "Lot & Rak",
     "serialNumbers": "Nomor Seri",
+    "kanban": "Kanban",
     "productionOrders": "Perintah Produksi & BOM",
     "workCenters": "Pusat Kerja & Kapasitas",
     "quality": "Mutu (QC)",
