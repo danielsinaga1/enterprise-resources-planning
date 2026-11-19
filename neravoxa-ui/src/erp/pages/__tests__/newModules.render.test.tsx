@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -32,6 +32,7 @@ import SerialNumbers from '../SerialNumbers';
 import WorkCenters from '../WorkCenters';
 import Kanban from '../Kanban';
 import QualityImprovement from '../QualityImprovement';
+import Consolidation from '../Consolidation';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -49,6 +50,7 @@ import idSerial from '@/locales/id/serial.json';
 import idRouting from '@/locales/id/routing.json';
 import idKanban from '@/locales/id/kanban.json';
 import idQi from '@/locales/id/qimprove.json';
+import idKon from '@/locales/id/consolidation.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -175,6 +177,85 @@ const FAI = {
   id: 'fai-1', faiNumber: 'FAI-202611-0001', date: '2026-11-18', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', partyId: 's1',
   partyName: 'PT Pemasok', reason: 'NewSupplier', reference: 'STT-0001', status: 'Draft', decidedByName: null, decidedAt: null, decisionNote: null,
   notes: null, charCount: 2, passCount: 1, failCount: 1,
+};
+
+const KON_SUB = {
+  id: 'sub-1', code: 'ANAK1', name: 'PT Anak Satu', isParent: false, currencyCode: 'USD', ownershipPct: 80, method: 'Full', partyId: 'p1',
+  partyName: 'PT Anak Satu (pelanggan)', investmentAccountId: 'acc-inv', investmentAccountNumber: '1.9', investmentAccountName: 'Investasi entitas anak',
+  investmentCost: 12000000, acquisitionDate: '2026-01-01', acquisitionEquity: 1000, equityRate: 14000, isActive: true, notes: null, mapCount: 7,
+  lastPeriod: '2026-10',
+};
+const KON_PARENT = {
+  ...KON_SUB, id: 'parent', code: 'INDUK', name: 'PT Induk', isParent: true, currencyCode: 'IDR', ownershipPct: 100, partyId: null, partyName: null,
+  investmentAccountId: null, investmentAccountNumber: null, investmentAccountName: null, investmentCost: null, acquisitionDate: null,
+  acquisitionEquity: null, equityRate: null, mapCount: 0, lastPeriod: null,
+};
+const konTotals = (v: number) => ({ parent: v, 'sub-1': v, elimination: 0, adjustment: 0, consolidated: v });
+const KON_WS = {
+  period: '2026-10', periodStart: '2026-10-01', periodEnd: '2026-10-31', fiscalYearStart: '2026-01-01', computedAt: '2026-11-19T01:00:00.000Z',
+  status: 'Open', canFinalize: false, reopenReason: null, errorCount: 1,
+  entities: [
+    { id: 'parent', code: 'INDUK', name: 'PT Induk', isParent: true, currencyCode: 'IDR', ownershipPct: 100, method: 'Full', factor: 1, closingRate: 1,
+      averageRate: 1, equityRate: 1, hasData: true, included: true },
+    { id: 'sub-1', code: 'ANAK1', name: 'PT Anak Satu', isParent: false, currencyCode: 'USD', ownershipPct: 80, method: 'Full', factor: 1, closingRate: 16000,
+      averageRate: 15000, equityRate: 14000, hasData: true, included: true },
+  ],
+  rows: [
+    { key: 'acc-cash', accountId: 'acc-cash', accountNumber: '1.1.1', name: 'Kas Kecil', section: 'ASSET', special: false,
+      amounts: { parent: 5000000, 'sub-1': 15400000 }, elimination: 0, adjustment: 0, consolidated: 20400000 },
+    { key: 'acc-inv', accountId: 'acc-inv', accountNumber: '1.9', name: 'Investasi entitas anak', section: 'ASSET', special: false,
+      amounts: { parent: 12000000 }, elimination: -12000000, adjustment: 0, consolidated: 0 },
+    { key: '@GOODWILL', accountId: null, accountNumber: null, name: 'Goodwill', section: 'ASSET', special: true, amounts: {}, elimination: 800000,
+      adjustment: 0, consolidated: 800000 },
+    { key: 'acc-cap', accountId: 'acc-cap', accountNumber: '3.3', name: 'Modal Saham', section: 'EQUITY', special: false,
+      amounts: { parent: 17000000, 'sub-1': 9800000 }, elimination: -9800000, adjustment: 0, consolidated: 17000000 },
+    { key: '@CTA', accountId: null, accountNumber: null, name: 'Selisih kurs penjabaran', section: 'EQUITY', special: true, amounts: { 'sub-1': 2400000 },
+      elimination: -480000, adjustment: 0, consolidated: 1920000 },
+    { key: '@NCI', accountId: null, accountNumber: null, name: 'KNP', section: 'EQUITY', special: true, amounts: {}, elimination: 4480000, adjustment: 0,
+      consolidated: 4480000 },
+    { key: 'acc-rev', accountId: 'acc-rev', accountNumber: '4.1', name: 'Penjualan', section: 'REVENUE', special: false,
+      amounts: { parent: 3000000, 'sub-1': 12000000 }, elimination: 0, adjustment: 0, consolidated: 15000000 },
+    { key: 'acc-exp', accountId: 'acc-exp', accountNumber: '6.1', name: 'Beban Internet', section: 'EXPENSE', special: false, amounts: { 'sub-1': 6000000 },
+      elimination: 0, adjustment: 0, consolidated: 6000000 },
+    { key: '@NCI_PROFIT', accountId: null, accountNumber: null, name: 'Atribusi KNP', section: 'ATTRIBUTION', special: true, amounts: {},
+      elimination: 1200000, adjustment: 0, consolidated: 1200000 },
+  ],
+  totals: { ASSET: konTotals(1), LIABILITY: konTotals(0), EQUITY: konTotals(2), REVENUE: konTotals(3), EXPENSE: konTotals(4), ATTRIBUTION: konTotals(5) },
+  statements: {
+    profitLoss: { revenue: [{ key: 'acc-rev', accountNumber: '4.1', name: 'Penjualan', amount: 15000000 }],
+      expense: [{ key: 'acc-exp', accountNumber: '6.1', name: 'Beban Internet', amount: 6000000 }], totalRevenue: 15000000, totalExpense: 6000000,
+      netProfit: 9000000, nciProfit: 1200000, ownersProfit: 7800000 },
+    balanceSheet: { assets: [{ key: 'acc-cash', accountNumber: '1.1.1', name: 'Kas Kecil', amount: 20400000 }, { key: '@GOODWILL', accountNumber: null,
+      name: 'Goodwill', amount: 800000 }], liabilities: [], equity: [{ key: 'acc-cap', accountNumber: '3.3', name: 'Modal Saham', amount: 17000000 },
+      { key: '@NCI', accountNumber: null, name: 'KNP', amount: 4480000 }, { key: '@PROFIT', accountNumber: null, name: 'Laba', amount: 7800000 }],
+    totalAssets: 21200000, totalLiabilities: 0, totalEquity: 29280000, nci: 4480000, difference: -8080000 },
+  },
+  eliminations: [
+    { id: 'ic-INDUK-ANAK1', kind: 'Intercompany', title: 'Eliminasi antar perusahaan INDUK ↔ ANAK1', entityIds: ['parent', 'sub-1'],
+      lines: [{ key: 'acc-rev', accountNumber: '4.1', name: 'Penjualan', debit: 1600000, credit: 0 },
+        { key: '@IC_DIFF_PL', accountNumber: null, name: 'Selisih', debit: 0, credit: 100000 },
+        { key: 'acc-exp', accountNumber: '6.1', name: 'Beban Internet', debit: 0, credit: 1500000 }],
+      balanceDifference: 0, transactionDifference: -100000,
+      sides: [{ entityId: 'parent', code: 'INDUK', balance: 1000000, transaction: -1600000 }, { entityId: 'sub-1', code: 'ANAK1', balance: -1000000, transaction: 1500000 }] },
+    { id: 'inv-ANAK1', kind: 'Investment', title: 'Eliminasi investasi pada ANAK1', entityIds: ['sub-1'],
+      lines: [{ key: 'acc-cap', accountNumber: '3.3', name: 'Modal Saham', debit: 9800000, credit: 0 }, { key: '@GOODWILL', accountNumber: null,
+        name: 'Goodwill', debit: 800000, credit: 0 }, { key: 'acc-inv', accountNumber: '1.9', name: 'Investasi entitas anak', debit: 0, credit: 10600000 }],
+      investmentCost: 12000000, acquisitionEquity: 14000000, ownershipPct: 80, goodwill: 800000, equityAtPeriodEnd: 14000000, postAcquisitionShare: 0,
+      nciEquity: 2800000 },
+    { id: 'nci-pl-ANAK1', kind: 'NciProfit', title: 'Bagian laba kepentingan nonpengendali ANAK1', entityIds: ['sub-1'],
+      lines: [{ key: '@NCI_PROFIT', accountNumber: null, name: 'Atribusi', debit: 1200000, credit: 0 }, { key: '@NCI', accountNumber: null, name: 'KNP',
+        debit: 0, credit: 1200000 }], profit: 6000000, nciPct: 20 },
+  ],
+  adjustments: [],
+  issues: [
+    { severity: 'error', code: 'UNMAPPED', message: '2 kode akun ANAK1 belum dipetakan ke akun grup (2100, 5100).', entityId: 'sub-1' },
+    { severity: 'warning', code: 'IC_DIFFERENCE', message: 'Transaksi antar perusahaan INDUK ↔ ANAK1 tidak cocok.', entityId: 'sub-1' },
+  ],
+};
+const KON_IMPORT = {
+  entityId: 'sub-1', code: 'ANAK1', name: 'PT Anak Satu', currencyCode: 'USD', isActive: true, ownershipPct: 80, method: 'Full', importId: 'imp-1',
+  lineCount: 8, totalDebit: 1862.5, totalCredit: 1862.5, fileName: 'tb-anak.csv', notes: null, importedAt: '2026-11-18T02:00:00.000Z',
+  importedByName: 'Admin', unmappedCount: 2, icLineCount: 2,
 };
 
 const PICK = {
@@ -376,6 +457,32 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
   ])],
   [/\/pick-lists\/pl-9$/, () => ({ ...PICK, lines: [{ id: 'pll-1', lineNo: 1, salesOrderItemId: 'soi-1', itemId: ITEM.id, itemCode: ITEM.code,
     itemName: ITEM.name, unit: 'kg', quantity: 50, pickedQty: null, locationHint: 'A-01 · L-001 (50)', soRemaining: 50, reservedQty: 50 }] })],
+  // Konsolidasi
+  [/\/consolidation\/worksheet$/, () => KON_WS],
+  [/\/consolidation\/rates$/, (url) => ({ period: url.searchParams.get('period'), periodEnd: '2026-10-31', fiscalYearStart: '2026-01-01', status: 'Open',
+    currencies: [{ currencyCode: 'USD', defaultClosing: 15800, defaultClosingDate: '2026-10-30', defaultAverage: 15400, averageCount: 200, closingRate: 16000,
+      averageRate: 15000, effectiveClosing: 16000, effectiveAverage: 15000, averageSource: 'override', entities: ['ANAK1'] }] })],
+  [/\/consolidation\/imports\/sub-1\/\d{4}-\d{2}$/, () => ({ id: 'imp-1', fileName: 'tb-anak.csv', notes: null, lineCount: 2, totalDebit: 962.5,
+    totalCredit: 962.5, importedAt: '2026-11-18T02:00:00.000Z', importedByName: 'Admin', entity: KON_SUB, period: '2026-10', status: 'Open', unmappedCount: 1,
+    lines: [{ lineNo: 1, sourceCode: '1100', sourceName: 'Kas', counterpartyId: null, counterpartyCode: null, debit: 962.5, credit: 0, accountId: 'acc-cash',
+      accountNumber: '1.1.1', accountName: 'Kas Kecil', rootType: 'ASSET' },
+      { lineNo: 2, sourceCode: '2100', sourceName: 'Hutang ke induk', counterpartyId: 'parent', counterpartyCode: 'INDUK', debit: 0, credit: 962.5,
+        accountId: null, accountNumber: null, accountName: null, rootType: null }] })],
+  [/\/consolidation\/imports$/, (url) => ({ period: url.searchParams.get('period'), status: 'Open', entities: [KON_IMPORT,
+    { ...KON_IMPORT, entityId: 'jv-1', code: 'KSO1', name: 'KSO Satu', currencyCode: 'IDR', importId: null, lineCount: null, totalDebit: null, totalCredit: null,
+      fileName: null, importedAt: null, importedByName: null, unmappedCount: null, icLineCount: null }] })],
+  [/\/consolidation\/entities\/sub-1\/maps$/, () => ({ entity: KON_SUB, mappedCount: 1, unmappedCount: 1, codes: [
+    { sourceCode: '1100', sourceName: 'Kas', accountId: 'acc-cash', accountNumber: '1.1.1', accountName: 'Kas Kecil', rootType: 'ASSET', lastPeriod: '2026-10',
+      occurrences: 1 },
+    { sourceCode: '2100', sourceName: 'Hutang ke induk', accountId: null, accountNumber: null, accountName: null, rootType: null, lastPeriod: '2026-10',
+      occurrences: 1 }] })],
+  [/\/consolidation\/entities$/, () => [KON_PARENT, KON_SUB]],
+  [/\/consolidation\/adjustments$/, (url) => ({ period: url.searchParams.get('period'), status: 'Open', data: [{ id: 'adj-1', number: 'KON-202610-0001',
+    kind: 'Elimination', description: 'Laba belum terealisasi persediaan', entityId: 'sub-1', entityCode: 'ANAK1', createdByName: 'Admin',
+    createdAt: '2026-11-18T03:00:00.000Z', total: 200000, lines: [
+      { lineNo: 1, accountId: 'acc-rev', accountNumber: '4.1', accountName: 'Penjualan', specialLine: null, description: 'Margin induk', debit: 200000, credit: 0 },
+      { lineNo: 2, accountId: null, accountNumber: null, accountName: 'Kepentingan nonpengendali', specialLine: 'NCI', description: null, debit: 0,
+        credit: 200000 }] }] })],
   // NCR, FMEA & FAI
   [/\/quality-improvement\/ncr\/candidates$/, () => []],
   [/\/quality-improvement\/ncr\/ncr-1$/, () => ({ ...NCR, reviews: [{ id: 'rv1', reviewerId: 'u1', reviewerName: 'Admin', recommendation: 'ReturnToSupplier',
@@ -531,6 +638,8 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
+  { name: 'Konsolidasi', path: '/consolidation', element: <Consolidation />, title: idKon.page.title,
+    tabs: ['worksheet', 'balances', 'adjustments', 'entities'] },
   { name: 'NCR, FMEA & FAI', path: '/quality-improvement', element: <QualityImprovement />, title: idQi.page.title, tabs: ['ncr', 'fmea', 'fai'] },
   { name: 'Kanban', path: '/kanban', element: <Kanban />, title: idKanban.page.title, tabs: ['board', 'replenishments'] },
   { name: 'Pusat Kerja & Kapasitas', path: '/work-centers', element: <WorkCenters />, title: idRouting.page.title,
@@ -607,6 +716,53 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
   // Dialog bertahap (klik → muat → isi) bisa melewati batas bawaan 5 detik di mesin yang sedang sibuk.
   describe('form & dialog utama terbuka', { timeout: 20_000 }, () => {
     const noErrors = () => expect(errors, errors.join('\n')).toEqual([]);
+
+    it('Konsolidasi: atribusi KNP, masalah, lembar kerja per entitas, eliminasi, kurs, impor neraca saldo, dan pemetaan akun', async () => {
+      const user = userEvent.setup();
+      const ws = renderAt('/consolidation?period=2026-10', <Consolidation />);
+      await settled(idKon.page.title);
+      expect(screen.getByText(idKon.ws.pl.attribution)).toBeInTheDocument();
+      expect(screen.getByText(/2 kode akun ANAK1 belum dipetakan/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: idKon.ws.finalize })).toBeDisabled();
+      expect(screen.getByText(/Tidak seimbang: selisih/)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: idKon.ws.views.worksheet }));
+      const table = await screen.findByRole('region', { name: /Lembar kerja konsolidasi 2026-10/ });
+      expect(within(table).getByText('ANAK1')).toBeInTheDocument();
+      expect(within(table).getByText(idKon.special.GOODWILL)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: idKon.ws.views.eliminations }));
+      expect(await screen.findByText('Eliminasi investasi pada ANAK1')).toBeInTheDocument();
+      expect(screen.getByText(/ANAK1: saldo/)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: idKon.ws.rates }));
+      const rates = await screen.findByRole('dialog');
+      expect(await within(rates).findByText(/Dipakai: penutup 16\.000/)).toBeInTheDocument();
+      noErrors();
+      ws.unmount();
+
+      const bal = renderAt('/consolidation?tab=balances&period=2026-10', <Consolidation />);
+      await settled(idKon.page.title);
+      await user.click(await screen.findByText('KSO1'));
+      const imp = await screen.findByRole('dialog');
+      await user.click(within(imp).getByRole('textbox', { name: idKon.import.paste }));
+      await user.paste('Kode\tNama\tDebit\tKredit\tLawan\n1100\tKas\t1.500\t\t\n2100\tHutang\t\t1.500\tINDUK');
+      expect(await within(imp).findByText(/Seimbang/)).toBeInTheDocument();
+      expect(within(imp).getByRole('button', { name: idKon.import.save })).toBeEnabled();
+      await user.paste('\n3100\tModal\t\t10\tZZZ');
+      expect(await within(imp).findByText(/Kode lawan ZZZ tidak dikenal/)).toBeInTheDocument();
+      expect(within(imp).getByRole('button', { name: idKon.import.save })).toBeDisabled();
+      noErrors();
+      bal.unmount();
+
+      renderAt('/consolidation?tab=balances&period=2026-10', <Consolidation />);
+      await settled(idKon.page.title);
+      await user.click(await screen.findByText('ANAK1'));
+      const detail = await screen.findByRole('dialog');
+      expect(await within(detail).findByText(idKon.detail.unmapped)).toBeInTheDocument();
+      await user.click(within(detail).getByRole('button', { name: idKon.balances.map }));
+      const maps = await screen.findByRole('dialog');
+      expect(await within(maps).findByText('1 dipetakan · 1 belum')).toBeInTheDocument();
+      expect(within(maps).getByRole('button', { name: idKon.maps.auto })).toBeInTheDocument();
+      noErrors();
+    });
 
     it('Lot & Rak: dialog alokasi penyimpanan, saldo awal, dan pindah rak', async () => {
       const user = userEvent.setup();

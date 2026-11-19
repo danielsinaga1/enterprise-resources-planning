@@ -94,3 +94,33 @@
   terealisasi (8.5), dan dibalik otomatis tanggal 1 bulan berikutnya. Satu periode hanya bisa sekali; mata uang tanpa kurs
   penutup menahan posting.
 - Tanda valas bisa dihapus selama belum ada pelunasan dan belum ikut revaluasi.
+
+## Konsolidasi
+- Menu: Akuntansi → Konsolidasi. Tab: Lembar kerja, Neraca saldo, Penyesuaian, Entitas grup. Baca dengan izin Jurnal atau
+  Laporan; ubah butuh hak ubah Jurnal. Periode bulanan (bawaan bulan lalu) dipilih di atas tiap tab.
+- Entitas grup: induk = buku ERP ini (Rupiah, 100%). Tambah entitas anak dengan kode (dipakai sebagai kode lawan di neraca
+  saldo), mata uang fungsional, kepemilikan %, metode Penuh (seluruh saldo + kepentingan nonpengendali) atau Proporsional
+  (saldo × %, untuk ventura bersama), pihak di buku induk yang mewakili entitas itu (pelanggan/pemasok yang ditautkan), dan
+  data akuisisi: akun investasi di buku induk, biaya investasi, ekuitas saat akuisisi, kurs historis ekuitas.
+- Neraca saldo: impor per entitas per periode dengan menempel dari Excel atau berkas CSV — kode akun, nama, debit, kredit
+  (atau satu kolom saldo bertanda), lawan entitas untuk saldo/transaksi antar perusahaan. Akun neraca = saldo akhir periode,
+  akun laba rugi = akumulasi sejak awal tahun buku (sebelum jurnal penutup). Wajib seimbang. Kode baru dipetakan otomatis bila
+  nomor atau nama akunnya sama dengan akun grup; sisanya dipetakan di Pemetaan akun. Induk tidak diimpor (dari buku besar).
+- Kurs penjabaran: aset & liabilitas kurs penutup (kurs terakhir sampai akhir periode di Valas & Kurs), laba rugi kurs
+  rata-rata (rata-rata kurs harian sejak awal tahun buku, atau kurs penutup bila tidak ada), ekuitas kurs historis entitas.
+  Bisa ditimpa per periode lewat tombol Kurs penjabaran. Selisihnya menjadi Selisih kurs penjabaran laporan keuangan (ekuitas).
+- Eliminasi otomatis: (1) antar perusahaan — saldo induk dengan pihak yang ditautkan (piutang, hutang, uang muka) dan
+  pendapatan/beban di jurnal yang sama (bukan jurnal kas/bank) dibalik bersama baris neraca saldo anak yang bertanda lawan
+  entitas; sisa yang tidak cocok masuk Selisih rekonsiliasi/Selisih eliminasi antar perusahaan tanpa efek laba dan muncul
+  sebagai peringatan. (2) investasi — ekuitas entitas anak dihapus, akun investasi induk dikredit, goodwill = biaya −
+  kepemilikan × ekuitas saat akuisisi (negatif → laba ditahan); bagian kepentingan nonpengendali atas ekuitas dan selisih
+  penjabaran dipindah ke baris kepentingan nonpengendali. (3) bagian laba kepentingan nonpengendali ditampilkan sebagai
+  atribusi di bawah laba bersih konsolidasi.
+- Penyesuaian: jurnal manual seimbang pada akun grup atau baris khusus (goodwill, kepentingan nonpengendali, selisih
+  penjabaran, atribusi laba kepentingan nonpengendali), mis. laba belum terealisasi di persediaan atau eliminasi dividen.
+  Tidak pernah diposting ke buku entitas.
+- Lembar kerja: Laporan konsolidasi (laba rugi dengan atribusi ke pemilik entitas induk dan kepentingan nonpengendali, neraca
+  dengan cek seimbang), Lembar kerja (kolom per entitas, eliminasi, penyesuaian, konsolidasi; bisa diekspor ke Excel),
+  Eliminasi (rincian tiap jurnal eliminasi). Finalkan bila tidak ada masalah (neraca saldo belum diimpor, kode belum
+  dipetakan, kurs belum ada); periode final menyimpan arsip angka dan mengunci impor, kurs, serta penyesuaian sampai Dibuka
+  kembali dengan alasan.

@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.23.0';
+export const APP_VERSION = '4.24.0';
 export const APP_BUILD_DATE = '2026-11-19';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.24.0',
+    date: '2026-11-19',
+    title: 'Konsolidasi Grup',
+    changes: [
+      'Menu baru Akuntansi → Konsolidasi untuk laporan keuangan konsolidasi bulanan induk dan entitas anak',
+      'Impor neraca saldo entitas anak dari Excel/CSV dengan pemetaan akun otomatis dan manual ke bagan akun grup',
+      'Penjabaran mata uang asing dengan kurs penutup, rata-rata, dan historis, termasuk selisih kurs penjabaran',
+      'Eliminasi otomatis saldo dan transaksi antar perusahaan serta investasi pada entitas anak, dengan goodwill dan kepentingan nonpengendali',
+      'Metode penuh dan proporsional, jurnal penyesuaian konsolidasi, ekspor lembar kerja ke Excel, serta finalisasi periode yang terkunci',
+    ],
+  },
   {
     version: '4.23.0',
     date: '2026-11-19',

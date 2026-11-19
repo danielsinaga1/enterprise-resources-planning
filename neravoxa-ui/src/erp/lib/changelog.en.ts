@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.24.0': {
+    title: 'Group Consolidation',
+    changes: [
+      'New Accounting → Consolidation menu for monthly consolidated financial statements of the parent and its subsidiaries',
+      'Import subsidiary trial balances from Excel/CSV with automatic and manual account mapping to the group chart of accounts',
+      'Foreign currency translation at closing, average, and historical rates, including the translation reserve',
+      'Automatic elimination of intercompany balances and transactions and of investments in subsidiaries, with goodwill and non-controlling interests',
+      'Full and proportional methods, consolidation adjustments, worksheet export to Excel, and locked period finalization',
+    ],
+  },
   '4.23.0': {
     title: 'NCR & MRB, FMEA, First Article Inspection',
     changes: [

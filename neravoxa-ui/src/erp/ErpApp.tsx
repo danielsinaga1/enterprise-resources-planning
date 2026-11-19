@@ -70,6 +70,7 @@ const StockReservationsPage = lazyPage(() => import('./pages/StockReservations')
 const ApprovedSuppliersPage = lazyPage(() => import('./pages/ApprovedSuppliers'));
 const CostBudgetPage = lazyPage(() => import('./pages/CostBudget'));
 const CurrenciesPage = lazyPage(() => import('./pages/Currencies'));
+const ConsolidationPage = lazyPage(() => import('./pages/Consolidation'));
 const SerialNumbersPage = lazyPage(() => import('./pages/SerialNumbers'));
 const WorkCentersPage = lazyPage(() => import('./pages/WorkCenters'));
 const KanbanPage = lazyPage(() => import('./pages/Kanban'));
@@ -124,6 +125,7 @@ export default function ErpApp() {
           <Route path="approved-suppliers" element={<Perm module="purchase_order"><ApprovedSuppliersPage /></Perm>} />
           <Route path="cost-budget" element={<Perm module="journal"><CostBudgetPage /></Perm>} />
           <Route path="currencies" element={<Perm module="journal"><CurrenciesPage /></Perm>} />
+          <Route path="consolidation" element={<Perm module="journal"><ConsolidationPage /></Perm>} />
           <Route path="payment-runs" element={<Perm module="payment"><PaymentRunsPage /></Perm>} />
           <Route path="cycle-counts" element={<Perm module="stock_opname"><CycleCountsPage /></Perm>} />
           <Route path="sales-returns" element={<Perm module="sales_return"><SalesReturnsPage /></Perm>} />
