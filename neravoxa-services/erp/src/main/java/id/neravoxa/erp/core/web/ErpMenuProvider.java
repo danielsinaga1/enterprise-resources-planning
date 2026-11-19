@@ -69,6 +69,7 @@ public class ErpMenuProvider {
                     i("Kanban", "/kanban", "inventory"),
                     i("Reservasi & Pick List", "/stock-reservations", "inventory"),
                     i("Mutu (QC)", "/quality", "quality"),
+                    i("NCR, FMEA & FAI", "/quality-improvement", "quality"),
                     i("Jasa Maklon & Titipan", "/toll-service", "toll_service"),
                     i("Kawasan Berikat", "/bonded-zone", "bonded_zone"),
                     i("Stok Opname", "/stock-opname", "stock_opname"),

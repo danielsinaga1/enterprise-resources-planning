@@ -50,6 +50,7 @@
     "productionOrders": "Production orders & BOM",
     "workCenters": "Work centers & capacity",
     "quality": "Quality control",
+    "qualityImprovement": "NCR, FMEA & FAI",
     "costBudget": "Cost centers & budgets",
     "currencies": "Foreign currency",
     "stockReservations": "Reservations & pick lists",

@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.22.0';
+export const APP_VERSION = '4.23.0';
 export const APP_BUILD_DATE = '2026-11-19';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.23.0',
+    date: '2026-11-19',
+    title: 'NCR & MRB, FMEA, Inspeksi Artikel Pertama',
+    changes: [
+      'Menu baru Persediaan & Produksi → NCR, FMEA & FAI untuk peningkatan mutu',
+      'Laporan ketidaksesuaian (NCR) dari hasil QC yang ditolak, keluhan pelanggan, atau temuan internal, dengan rekomendasi dan keputusan dewan MRB',
+      'Keputusan MRB langsung menjadi tindak lanjut pemeriksaan QC; akar masalah dan tindakan perbaikan wajib sebelum NCR ditutup',
+      'FMEA proses/desain dengan RPN otomatis, kewajiban tindakan untuk risiko tinggi, dan RPN setelah tindakan',
+      'Inspeksi artikel pertama (FAI) per barang dan pemasok dengan penilaian otomatis dari batas ukur',
+    ],
+  },
   {
     version: '4.22.0',
     date: '2026-11-19',

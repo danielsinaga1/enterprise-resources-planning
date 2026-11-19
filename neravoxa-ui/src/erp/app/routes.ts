@@ -67,6 +67,7 @@ import {
   Banknote,
   Coins,
   ScanBarcode,
+  ShieldAlert,
   KanbanSquare,
   ListRestart,
 } from 'lucide-react';
@@ -220,6 +221,7 @@ export const ROUTES: readonly RouteEntry[] = [
   r({ path: '/production-orders', labelKey: 'nav.productionOrders', shortLabel: 'SPK', section: 'inventory', icon: Cog, module: 'production', keywords: ['spk', 'surat perintah kerja', 'perintah produksi', 'production order', 'work order', 'bom', 'bill of materials', 'resep', 'formula', 'kebutuhan bahan', 'mrp', 'rencana produksi', 'jadwal produksi'] }),
   r({ path: '/work-centers', labelKey: 'nav.workCenters', section: 'inventory', icon: Factory, module: 'production', keywords: ['pusat kerja', 'work center', 'mesin', 'lini produksi', 'routing', 'operasi', 'kapasitas', 'capacity', 'beban mesin', 'crp', 'jadwal produksi', 'antrian kerja', 'dispatch', 'laporan pengerjaan', 'jam mesin', 'biaya konversi', 'hari libur'] }),
   r({ path: '/quality', labelKey: 'nav.quality', shortLabel: 'QC', section: 'inventory', icon: BadgeCheck, module: 'quality', keywords: ['qc', 'quality control', 'mutu', 'kualitas', 'pemeriksaan', 'inspeksi', 'inspection', 'uji', 'lab', 'spesifikasi', 'kadar air', 'reject', 'tolak', 'ncr', 'ketidaksesuaian', 'coa'] }),
+  r({ path: '/quality-improvement', labelKey: 'nav.qualityImprovement', section: 'inventory', icon: ShieldAlert, module: 'quality', keywords: ['ncr', 'ketidaksesuaian', 'nonconformance', 'mrb', 'material review board', 'disposisi', 'capa', 'tindakan perbaikan', 'akar masalah', 'root cause', 'fmea', 'rpn', 'risiko', 'fai', 'first article', 'artikel pertama', 'keluhan pelanggan', 'komplain'] }),
   r({ path: '/stock-reservations', labelKey: 'nav.stockReservations', section: 'inventory', icon: PackageOpen, module: 'inventory', keywords: ['reservasi', 'reservation', 'pesan stok', 'sisihkan stok', 'alokasi stok', 'allocation', 'atp', 'available to promise', 'stok tersedia', 'pick list', 'picking', 'daftar ambil', 'ambil barang', 'gudang'] }),
   r({ path: '/lot-bin', labelKey: 'nav.lotBin', section: 'inventory', icon: Layers, module: 'inventory', keywords: ['lot', 'batch', 'nomor lot', 'kedaluwarsa', 'expired', 'expiry', 'fefo', 'fifo', 'rak', 'bin', 'lokasi rak', 'putaway', 'penyimpanan', 'picking', 'pengambilan', 'pindah rak', 'traceability', 'pelacakan lot', 'recall'] }),
   r({ path: '/serial-numbers', labelKey: 'nav.serialNumbers', section: 'inventory', icon: ScanBarcode, module: 'inventory', keywords: ['nomor seri', 'serial number', 'serial', 'sn', 'imei', 'nomor mesin', 'nomor rangka', 'garansi', 'warranty', 'lacak unit', 'pelacakan unit', 'traceability', 'barcode'] }),

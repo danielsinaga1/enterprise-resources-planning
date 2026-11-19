@@ -50,6 +50,7 @@
     "productionOrders": "Perintah Produksi & BOM",
     "workCenters": "Pusat Kerja & Kapasitas",
     "quality": "Mutu (QC)",
+    "qualityImprovement": "NCR, FMEA & FAI",
     "costBudget": "Pusat Biaya & Anggaran",
     "currencies": "Valas & Kurs",
     "stockReservations": "Reservasi & Pick List",

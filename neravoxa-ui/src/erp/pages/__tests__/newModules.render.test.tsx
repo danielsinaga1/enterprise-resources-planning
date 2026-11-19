@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -31,6 +31,7 @@ import Currencies from '../Currencies';
 import SerialNumbers from '../SerialNumbers';
 import WorkCenters from '../WorkCenters';
 import Kanban from '../Kanban';
+import QualityImprovement from '../QualityImprovement';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -47,6 +48,7 @@ import idFx from '@/locales/id/fx.json';
 import idSerial from '@/locales/id/serial.json';
 import idRouting from '@/locales/id/routing.json';
 import idKanban from '@/locales/id/kanban.json';
+import idQi from '@/locales/id/qimprove.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -156,6 +158,23 @@ const KB_REP = {
   id: 'r1', number: 'KBR-202611-0001', circuitId: 'kb-1', circuitCode: 'KB-202611-0001', itemName: 'Ban Dalam', unit: 'pcs', warehouseName: WH.name,
   date: '2026-11-17', supplyType: 'Purchase', cardCount: 1, quantity: 50, documentType: 'PurchaseRequisition', documentId: 'pr1',
   documentNumber: 'SPP-202611-0009', documentStatus: 'Approved', status: 'Open', receivedAt: null, createdByName: 'Admin',
+};
+
+const NCR = {
+  id: 'ncr-1', ncrNumber: 'NCR-202611-0001', date: '2026-11-18', source: 'Inspection', inspectionId: 'qc-1', inspectionNumber: 'QC-202611-0001',
+  itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', warehouseName: WH.name, partyId: 's1', partyName: 'PT Pemasok', quantity: 30,
+  defect: 'Kadar air tinggi', description: null, severity: 'Major', status: 'Review', disposition: null, dispositionNote: null, decidedByName: null,
+  decidedAt: null, rootCause: null, correctiveAction: null, preventiveAction: null, actionOwner: 'QA', actionDue: '2026-11-10', closedByName: null,
+  closedAt: null, cancelReason: null, createdByName: 'Admin', reviewCount: 1, isOverdue: true,
+};
+const FMEA = {
+  id: 'fm-1', fmeaNumber: 'FMEA-202611-0001', title: 'FMEA Penggilingan', fmeaType: 'Process', itemId: null, itemName: null, processName: 'Huller',
+  team: 'QA, Produksi', status: 'Draft', actionThreshold: 100, updatedAt: '2026-11-18T01:00:00.000Z', rowCount: 1, maxRpn: 160, highCount: 1, openActions: 0,
+};
+const FAI = {
+  id: 'fai-1', faiNumber: 'FAI-202611-0001', date: '2026-11-18', itemId: 'gabah', itemCode: 'GBH', itemName: 'Gabah', unit: 'kg', partyId: 's1',
+  partyName: 'PT Pemasok', reason: 'NewSupplier', reference: 'STT-0001', status: 'Draft', decidedByName: null, decidedAt: null, decisionNote: null,
+  notes: null, charCount: 2, passCount: 1, failCount: 1,
 };
 
 const PICK = {
@@ -357,6 +376,21 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
   ])],
   [/\/pick-lists\/pl-9$/, () => ({ ...PICK, lines: [{ id: 'pll-1', lineNo: 1, salesOrderItemId: 'soi-1', itemId: ITEM.id, itemCode: ITEM.code,
     itemName: ITEM.name, unit: 'kg', quantity: 50, pickedQty: null, locationHint: 'A-01 · L-001 (50)', soRemaining: 50, reservedQty: 50 }] })],
+  // NCR, FMEA & FAI
+  [/\/quality-improvement\/ncr\/candidates$/, () => []],
+  [/\/quality-improvement\/ncr\/ncr-1$/, () => ({ ...NCR, reviews: [{ id: 'rv1', reviewerId: 'u1', reviewerName: 'Admin', recommendation: 'ReturnToSupplier',
+    comment: 'Di luar spek', createdAt: '2026-11-18T02:00:00.000Z' }], tally: { UseAsIs: 0, Rework: 0, ReturnToSupplier: 1, Scrap: 0 } })],
+  [/\/quality-improvement\/ncr$/, () => ({ ...page([NCR]), stats: { open: 0, review: 1, dispositioned: 0, critical: 0, overdue: 1 } })],
+  [/\/quality-improvement\/fmea\/fm-1$/, () => ({ ...FMEA, rows: [{ id: 'r1', lineNo: 1, step: 'Giling', failureMode: 'Beras patah', effect: 'Mutu turun',
+    cause: 'Rol terlalu rapat', controls: 'Cek visual', severity: 8, occurrence: 5, detection: 4, rpn: 160, action: null, actionOwner: null, actionDue: null,
+    actionTaken: null, newSeverity: null, newOccurrence: null, newDetection: null, newRpn: null, isHigh: true, needsAction: true }] })],
+  [/\/quality-improvement\/fmea$/, () => ({ data: [FMEA], total: 1 })],
+  [/\/quality-improvement\/fai\/fai-1$/, () => ({ ...FAI, characteristics: [
+    { id: 'c1', lineNo: 1, characteristic: 'Kadar air', specification: null, minValue: null, maxValue: 14, unit: '%', measuredValue: 13.2, measuredText: null,
+      result: 'Pass', notes: null },
+    { id: 'c2', lineNo: 2, characteristic: 'Butir hampa', specification: null, minValue: 0, maxValue: 3, unit: '%', measuredValue: 4.1, measuredText: null,
+      result: 'Fail', notes: null }] })],
+  [/\/quality-improvement\/fai$/, () => ({ data: [FAI], total: 1 })],
   // Kanban
   [/\/kanban\/circuits\/kb-1$/, () => ({ ...KB_CIRCUIT, replenishments: [KB_REP],
     events: [{ id: 'e1', event: 'Emptied', cardNo: 2, at: '2026-11-18T01:00:00.000Z', cycleMinutes: null, replenishmentNumber: null, byName: 'Admin' }],
@@ -497,6 +531,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
   { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
+  { name: 'NCR, FMEA & FAI', path: '/quality-improvement', element: <QualityImprovement />, title: idQi.page.title, tabs: ['ncr', 'fmea', 'fai'] },
   { name: 'Kanban', path: '/kanban', element: <Kanban />, title: idKanban.page.title, tabs: ['board', 'replenishments'] },
   { name: 'Pusat Kerja & Kapasitas', path: '/work-centers', element: <WorkCenters />, title: idRouting.page.title,
     tabs: ['capacity', 'queue', 'routing', 'centers', 'calendar'] },
@@ -659,6 +694,38 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       expect(within(dialog).getByRole('button', { name: idCycleCount.sheet.submit })).toBeDisabled();
       noErrors();
       view.unmount();
+    });
+
+    it('NCR, FMEA & FAI: tindakan lewat batas, rekomendasi MRB, RPN tinggi, dan karakteristik FAI gagal', async () => {
+      const list = renderAt('/quality-improvement', <QualityImprovement />);
+      await settled(idQi.page.title);
+      expect(await screen.findByText(/1 tindakan lewat batas/)).toBeInTheDocument();
+      noErrors();
+      list.unmount();
+
+      const ncr = renderAt('/quality-improvement?open=ncr-1', <QualityImprovement />);
+      await settled(idQi.page.title);
+      let dialog = await screen.findByRole('dialog');
+      expect(await within(dialog).findByText('Di luar spek', { exact: false })).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idQi.ncr.decide })).toBeDisabled();
+      expect(within(dialog).getByText(idQi.ncr.overdue)).toBeInTheDocument();
+      noErrors();
+      ncr.unmount();
+
+      const fmea = renderAt('/quality-improvement?tab=fmea&open=fm-1', <QualityImprovement />);
+      await settled(idQi.page.title);
+      dialog = await screen.findByRole('dialog');
+      expect(await within(dialog).findByText('RPN 160')).toBeInTheDocument();
+      expect(within(dialog).getByText(idQi.fmea.needsAction)).toBeInTheDocument();
+      noErrors();
+      fmea.unmount();
+
+      renderAt('/quality-improvement?tab=fai&open=fai-1', <QualityImprovement />);
+      await settled(idQi.page.title);
+      dialog = await screen.findByRole('dialog');
+      expect(await within(dialog).findByText('1 lolos · 1 gagal · 0 belum dinilai.')).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idQi.fai.approve })).toBeInTheDocument();
+      noErrors();
     });
 
     it('Kanban: papan menandai kartu kosong, detail sirkuit, dan pengisian berjalan', async () => {

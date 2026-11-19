@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.23.0': {
+    title: 'NCR & MRB, FMEA, First Article Inspection',
+    changes: [
+      'New Inventory & Production → NCR, FMEA & FAI menu for quality improvement',
+      'Nonconformance reports (NCR) from QC rejections, customer complaints, or internal findings, with MRB recommendations and decisions',
+      'The MRB decision becomes the QC inspection\'s disposition; root cause and corrective action are required before an NCR is closed',
+      'Process/design FMEA with automatic RPN, mandatory actions for high risks, and the RPN after action',
+      'First article inspection (FAI) per item and supplier with automatic evaluation against measurement limits',
+    ],
+  },
   '4.22.0': {
     title: 'Kanban',
     changes: [

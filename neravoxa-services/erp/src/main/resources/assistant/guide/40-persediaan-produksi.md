@@ -242,3 +242,19 @@
   dari detail sirkuit. Status sirkuit: Aman, Perlu diisi (ada kartu kosong), Semua kartu keluar (tidak ada kontainer terisi).
 - Membatalkan pengisian mengembalikan kartu jadi kosong; SPK/SPP-nya dibatalkan terpisah. Jumlah kartu hanya bisa dikurangi
   bila kartu yang dihapus sedang terisi.
+
+## NCR, FMEA & FAI (peningkatan mutu)
+- Menu: Persediaan & Produksi → NCR, FMEA & FAI. Tab: Ketidaksesuaian (MRB), FMEA, Artikel pertama (FAI). Hak akses modul
+  Mutu (QC).
+- NCR: Buat NCR → Dari pemeriksaan QC (pilih pemeriksaan gagal/bersyarat yang belum ditindaklanjuti; barang, gudang, jumlah
+  ditolak, dan pemasok terisi otomatis) atau Manual (keluhan pelanggan / temuan internal). Anggota MRB mengirim rekomendasi
+  disposisi (pakai apa adanya, perbaiki, retur ke pemasok, buang); Putuskan menyimpan keputusan — pakai apa adanya wajib
+  alasan — dan untuk NCR dari pemeriksaan sekaligus menjadi tindak lanjut pemeriksaan itu sehingga tahanan QC lepas.
+  Isi akar masalah, tindakan perbaikan & pencegahan, penanggung jawab, batas waktu; Tutup NCR setelah akar masalah dan
+  tindakan perbaikan terisi. NCR yang belum diputuskan bisa dibatalkan dengan alasan. Tindakan lewat batas ditandai merah.
+- FMEA: per proses/desain (opsional barang). Tiap baris: langkah, mode kegagalan, dampak, penyebab, kontrol, nilai
+  keparahan/kejadian/deteksi 1–10 → RPN. Baris dengan RPN ≥ ambang (bawaan 100) atau keparahan ≥ 9 wajib punya tindakan
+  sebelum FMEA diaktifkan; setelah tindakan dilakukan, isi nilai baru → RPN setelah tindakan. FMEA aktif diarsipkan, bukan dihapus.
+- FAI: per barang (dan pemasok, atau produksi sendiri) dengan alasan (barang/pemasok baru, perubahan desain/proses,
+  kualifikasi ulang). Karakteristik dengan batas min/maks dinilai otomatis dari hasil ukur; karakteristik atribut diisi
+  Lolos/Gagal. Setujui hanya bila semua lolos; Tolak wajib catatan; Buka kembali untuk uji ulang.
