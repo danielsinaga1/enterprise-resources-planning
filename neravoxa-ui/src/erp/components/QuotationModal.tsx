@@ -23,7 +23,7 @@ import {
 import { formDialogClass, formShellClass, numberInputClass } from '@/components/sales-a/overlay-classes';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
-import { suggestPrice } from '@/components/pricing/common';
+import { suggestPrice, suggestionLabel } from '@/components/pricing/common';
 import { unitOptions } from '@/components/sales-a/invoice-units';
 
 interface QuotationItem {
@@ -209,7 +209,7 @@ const QuotationModal: React.FC<Props> = ({ isOpen, onClose, editTarget, onCreate
     const p = await suggestPrice({ partyId, date, quantity, ...target });
     if (!p) return;
     setItems((arr) => arr.map((it) => (it.id === row.id && it.inventoryItemId === row.inventoryItemId && it.serviceItemId === row.serviceItemId
-      ? { ...it, rate: p.rate, discount: p.discount, priceFrom: p.priceListCode } : it)));
+      ? { ...it, rate: p.rate ?? it.rate, discount: p.discount, priceFrom: suggestionLabel(p, tp) } : it)));
   };
   const addItem = () => setItems([...items, defaultItem()]);
   const removeItem = (i: number) => setItems(items.filter((_, idx) => idx !== i));
@@ -437,7 +437,7 @@ const QuotationModal: React.FC<Props> = ({ isOpen, onClose, editTarget, onCreate
                         )}
                       </Field>
                       <Field label={t('quotationModal.items.rate')} className="col-span-4 md:col-span-3"
-                        hint={it.priceFrom ? tp('suggest.fromList', { code: it.priceFrom }) : undefined}>
+                        hint={it.priceFrom || undefined}>
                         <NumberInput min={0} value={it.rate || ''} className={compactNum}
                           onChange={(e) => updateItem(idx, 'rate', Number(e.target.value) || 0)} />
                       </Field>

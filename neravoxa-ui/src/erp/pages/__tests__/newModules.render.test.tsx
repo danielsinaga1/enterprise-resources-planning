@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -33,6 +33,7 @@ import WorkCenters from '../WorkCenters';
 import Kanban from '../Kanban';
 import QualityImprovement from '../QualityImprovement';
 import Consolidation from '../Consolidation';
+import SalesIncentives from '../SalesIncentives';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -51,6 +52,7 @@ import idRouting from '@/locales/id/routing.json';
 import idKanban from '@/locales/id/kanban.json';
 import idQi from '@/locales/id/qimprove.json';
 import idKon from '@/locales/id/consolidation.json';
+import idIncentive from '@/locales/id/incentive.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -118,6 +120,38 @@ const CREDIT = {
   available: -100000, usagePct: 110, isOverLimit: true, isOnHold: true, holdReason: 'Giro tolak', priceListId: 'pl-1', priceListCode: 'VIP',
   priceListName: 'Harga VIP', updatedAt: '2026-11-16T01:00:00.000Z', mode: 'Block',
 };
+const SCOPE_NONE = {
+  partyId: null, partyName: null, customerGroupId: null, customerGroupCode: null, customerGroupName: null, itemGroupId: null, itemGroupCode: null,
+  itemGroupName: null, inventoryItemId: null, serviceItemId: null, itemCode: null, itemName: null, itemUnit: null,
+};
+const CUST_GROUP = { id: 'cg-1', code: 'DIST', name: 'Distributor', notes: null, isActive: true, memberCount: 1, discountRuleCount: 1, rebateCount: 1,
+  updatedAt: '2026-11-20T01:00:00.000Z' };
+const ITEM_GROUP = { id: 'ig-1', code: 'PUPUK', name: 'Pupuk', notes: null, isActive: true, memberCount: 1, discountRuleCount: 1, rebateCount: 0,
+  updatedAt: '2026-11-20T01:00:00.000Z' };
+const DISCOUNT_RULE = { ...SCOPE_NONE, id: 'dr-1', code: 'DIST-PUPUK', name: 'Distributor pupuk', customerGroupId: 'cg-1', customerGroupCode: 'DIST',
+  customerGroupName: 'Distributor', itemGroupId: 'ig-1', itemGroupCode: 'PUPUK', itemGroupName: 'Pupuk', minQty: 100, discountPct: 3, validFrom: null,
+  validTo: null, isActive: true, notes: null, status: 'Active', updatedAt: '2026-11-20T01:00:00.000Z' };
+const SALESPERSON = { id: 'sp-1', code: 'AND', name: 'Andi Sales', userId: null, userName: null, partyId: 's1', partyName: 'PT Agen', phone: '0812',
+  email: null, isActive: true, notes: null, customerCount: 2, ruleCount: 1, updatedAt: '2026-11-20T01:00:00.000Z' };
+const INCENTIVE_SETTINGS = { discountMode: 'Cascade', commissionBasis: 'Invoiced', rebateAccountId: 'acc-r', rebateAccountNumber: '4.5',
+  rebateAccountName: 'Rebate Penjualan', commissionExpenseAccountId: 'acc-e', commissionExpenseAccountNumber: '6.2', commissionExpenseAccountName: 'Beban Komisi',
+  commissionPayableAccountId: 'acc-p', commissionPayableAccountNumber: '2.2.8', commissionPayableAccountName: 'Hutang Komisi Penjualan', updatedAt: null,
+  canPost: true };
+const REBATE = { ...SCOPE_NONE, id: 'rb-1', code: 'RB-DIST', name: 'Rebate distributor', customerGroupId: 'cg-1', customerGroupCode: 'DIST',
+  customerGroupName: 'Distributor', basis: 'Value', method: 'Retro', validFrom: '2026-01-01', validTo: '2026-12-31', accountId: null, accountNumber: null,
+  accountName: null, isActive: true, notes: null, status: 'Active', tierCount: 2, maxRate: 2, settledTotal: 60000, lastSettledTo: '2026-11-15',
+  memberCount: 1, updatedAt: '2026-11-20T01:00:00.000Z' };
+const SETTLEMENT = { id: 'rs-1', settlementNumber: 'RBT-202611-0001', agreementId: 'rb-1', agreementCode: 'RB-DIST', agreementName: 'Rebate distributor',
+  date: '2026-11-15', periodFrom: '2026-01-01', periodTo: '2026-11-15', totalAmount: 60000, status: 'Posted', notes: null, cancelReason: null,
+  journalNumber: 'JV-RBT-202611-0001', journalEntryId: 'je-1', createdByName: 'Admin', createdAt: '2026-11-15T03:00:00.000Z', cancelledByName: null,
+  cancelledAt: null, partyCount: 1 };
+const COMMISSION_LINE = { lineId: 'l1', invoiceId: 'si-1', invoiceNumber: 'SI-202611-0007', invoiceDate: '2026-11-18T00:00:00.000Z',
+  partyName: 'PT Pelanggan Uji', itemName: 'Urea', salespersonId: 'sp-1', salespersonCode: 'AND', salespersonName: 'Andi Sales', kind: 'New', ratePct: 5,
+  baseAmount: 1000000, commission: 50000, previous: 0, amount: 50000 };
+const COMMISSION_RUN = { id: 'run-1', runNumber: 'KMS-202611-0001', date: '2026-11-15', basis: 'Invoiced', salespersonId: null, salespersonCode: null,
+  salespersonName: null, totalAmount: 70000, status: 'Posted', notes: null, cancelReason: null, journalEntryId: 'je-2', journalNumber: 'JV-KMS-202611-0001',
+  createdByName: 'Admin', createdAt: '2026-11-15T03:00:00.000Z', cancelledByName: null, cancelledAt: null, lineCount: 2, invoiceCount: 1,
+  salespersonCount: 1 };
 const PRICE_LIST = {
   id: 'pl-1', code: 'VIP', name: 'Harga VIP', validFrom: '2026-01-01', validTo: null, isActive: true, isDefault: false, notes: null, status: 'Active',
   itemCount: 2, customerCount: 1, updatedAt: '2026-11-16T01:00:00.000Z',
@@ -406,6 +440,40 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
     { id: 'pi2', inventoryItemId: ITEM.id, serviceItemId: null, code: ITEM.code, name: ITEM.name, unit: 'kg', minQty: 100, price: 11500, discountPct: 2 },
   ] })],
   [/\/service-items$/, () => ({ data: [] })],
+  // Grup diskon, rebate & komisi
+  [/\/sales-pricing\/incentive-settings$/, () => INCENTIVE_SETTINGS],
+  [/\/sales-pricing\/discount-rules$/, () => page([DISCOUNT_RULE])],
+  [/\/sales-pricing\/customer-groups\/members$/, () => [{ partyId: 'c1', groupId: 'cg-1', groupCode: 'DIST', groupName: 'Distributor' }]],
+  [/\/sales-pricing\/customer-groups\/cg-1$/, () => ({ ...CUST_GROUP, members: [{ partyId: 'c1', partyName: 'PT Pelanggan Uji', isActive: true }] })],
+  [/\/sales-pricing\/customer-groups$/, () => page([CUST_GROUP])],
+  [/\/sales-pricing\/item-groups\/members$/, () => [{ inventoryItemId: ITEM.id, serviceItemId: null, groupId: 'ig-1', groupCode: 'PUPUK', groupName: 'Pupuk' }]],
+  [/\/sales-pricing\/item-groups\/ig-1$/, () => ({ ...ITEM_GROUP, members: [{ inventoryItemId: ITEM.id, serviceItemId: null, code: ITEM.code, name: ITEM.name,
+    unit: 'kg' }] })],
+  [/\/sales-pricing\/item-groups$/, () => page([ITEM_GROUP])],
+  [/\/sales-pricing\/salespeople$/, () => page([SALESPERSON])],
+  [/\/sales-incentives\/rebates\/rb-1\/statement$/, () => ({ asOf: '2026-11-20', periodFrom: '2026-01-01', periodTo: '2026-11-20', started: true,
+    tiers: [{ threshold: 0, ratePct: 1 }, { threshold: 10000000, ratePct: 2 }],
+    lines: [{ partyId: 'c1', partyName: 'PT Pelanggan Uji', basisValue: 7500000, basisQty: 0, reachedThreshold: 0, ratePct: 1, nextThreshold: 10000000,
+      nextRate: 2, toNextTier: 2500000, earned: 75000, previouslySettled: 60000, due: 15000, overSettled: 0 }],
+    totals: { basisValue: 7500000, earned: 75000, previouslySettled: 60000, due: 15000, overSettled: 0 }, agreement: REBATE })],
+  [/\/sales-incentives\/rebates\/rb-1$/, () => ({ ...REBATE, tiers: [{ threshold: 0, ratePct: 1 }, { threshold: 10000000, ratePct: 2 }],
+    settlements: [SETTLEMENT] })],
+  [/\/sales-incentives\/rebates$/, () => page([REBATE])],
+  [/\/sales-incentives\/rebate-settlements\/rs-1$/, () => ({ ...SETTLEMENT, lines: [{ partyId: 'c1', partyName: 'PT Pelanggan Uji', basisValue: 6000000,
+    basisQty: 0, ratePct: 1, earned: 60000, previouslySettled: 0, amount: 60000, depositPaymentId: 'pay-1', depositNumber: 'PAY-202611-0009',
+    depositStatus: 'Submitted', refunded: 0, applied: 20000 }] })],
+  [/\/sales-incentives\/commission\/preview$/, () => ({ date: '2026-11-20', basis: 'Invoiced', salespersonId: null,
+    lines: [COMMISSION_LINE, { ...COMMISSION_LINE, lineId: 'l2', invoiceId: 'si-2', invoiceNumber: 'SI-202611-0003', kind: 'Adjustment', baseAmount: 0,
+      commission: 0, previous: 20000, amount: -20000 }],
+    salespeople: [{ salespersonId: 'sp-1', salespersonCode: 'AND', salespersonName: 'Andi Sales', partyName: 'PT Agen', invoiceCount: 2, base: 1000000,
+      newAmount: 50000, adjustment: -20000, amount: 30000 }],
+    totals: { lineCount: 2, invoiceCount: 2, amount: 30000, skippedNoRule: 1 } })],
+  [/\/sales-incentives\/commission-runs\/run-1$/, () => ({ ...COMMISSION_RUN, salespeople: [{ salespersonId: 'sp-1', salespersonCode: 'AND',
+    salespersonName: 'Andi Sales', amount: 70000, lineCount: 2 }], lines: [COMMISSION_LINE] })],
+  [/\/sales-incentives\/commission-runs$/, () => page([COMMISSION_RUN])],
+  [/\/sales-incentives\/commission-rules$/, () => page([{ ...SCOPE_NONE, id: 'cr-1', salespersonId: 'sp-1', salespersonCode: 'AND',
+    salespersonName: 'Andi Sales', itemGroupId: 'ig-1', itemGroupCode: 'PUPUK', itemGroupName: 'Pupuk', ratePct: 5, validFrom: null, validTo: null,
+    isActive: true, notes: null, status: 'Active', updatedAt: '2026-11-20T01:00:00.000Z' }])],
   // Reservasi & Pick List
   [/\/stock-reservations\/settings$/, () => ({ isEnabled: true, activeReservations: 1, openPickLists: 1 })],
   [/\/stock-reservations\/availability$/, () => page([{ itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg', warehouseId: WH.id,
@@ -663,7 +731,9 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Lot & Rak', path: '/lot-bin', element: <LotBin />, title: idLotbin.page.title, tabs: ['stock', 'pending', 'expiry', 'transfers', 'master'] },
   { name: 'Perintah Produksi & BOM', path: '/production-orders', element: <ProductionOrders />, title: idManufacturing.page.title, tabs: ['orders', 'mrp', 'boms'] },
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
-  { name: 'Harga & Batas Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title, tabs: ['credit', 'lists', 'settings'] },
+  { name: 'Harga, Diskon & Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title,
+    tabs: ['credit', 'lists', 'discounts', 'settings'] },
+  { name: 'Rebate & Komisi', path: '/sales-incentives', element: <SalesIncentives />, title: idIncentive.page.title, tabs: ['rebates', 'commission', 'setup'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
   { name: 'Konsolidasi', path: '/consolidation', element: <Consolidation />, title: idKon.page.title,
     tabs: ['worksheet', 'balances', 'adjustments', 'entities'] },
@@ -779,6 +849,48 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       await settled(idBonded.page.title);
       expect(await screen.findByText('KBS-202611-0002')).toBeInTheDocument();
       expect(screen.getByText(idBonded.check.scraps, { exact: false })).toBeInTheDocument();
+      noErrors();
+    });
+
+    it('Grup diskon, rebate & komisi: aturan diskon, grup pelanggan, rebate berjalan, penyelesaian, dan pratinjau komisi', async () => {
+      const user = userEvent.setup();
+      const pricing = renderAt('/sales-pricing?tab=discounts', <SalesPricing />);
+      await settled(idPricing.page.title);
+      expect(screen.getByText(idPricing.discounts.mode.Cascade.label)).toBeInTheDocument();
+      expect(screen.getByText('Grup DIST · Distributor')).toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Distributor pupuk' }));
+      const rule = await screen.findByRole('dialog');
+      expect(within(rule).getByText(idPricing.discounts.rules.priorityNote)).toBeInTheDocument();
+      expect(within(rule).getByDisplayValue('DIST-PUPUK')).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      await user.click(screen.getByRole('button', { name: idPricing.discounts.sections.customerGroups }));
+      await user.click(await screen.findByRole('button', { name: 'Distributor' }));
+      const group = await screen.findByRole('dialog');
+      expect(await within(group).findByText('PT Pelanggan Uji')).toBeInTheDocument();
+      expect(within(group).getByRole('button', { name: 'Keluarkan PT Pelanggan Uji' })).toBeInTheDocument();
+      noErrors();
+      pricing.unmount();
+
+      const rebates = renderAt('/sales-incentives', <SalesIncentives />);
+      await settled(idIncentive.page.title);
+      await user.click(await screen.findByRole('button', { name: 'Rebate distributor' }));
+      const detail = await screen.findByRole('dialog');
+      expect(await within(detail).findByText('PT Pelanggan Uji')).toBeInTheDocument();
+      expect(within(detail).getByText(idIncentive.rebates.settleNote)).toBeInTheDocument();
+      await waitFor(() => expect(within(detail).getByRole('button', { name: idIncentive.rebates.settle })).toBeEnabled());
+      await user.click(within(detail).getByRole('button', { name: 'RBT-202611-0001' }));
+      const settlement = (await screen.findAllByRole('dialog')).at(-1)!;
+      expect(await within(settlement).findByText('PAY-202611-0009')).toBeInTheDocument();
+      expect(within(settlement).getByRole('button', { name: idIncentive.rebates.cancel })).toBeInTheDocument();
+      noErrors();
+      rebates.unmount();
+
+      renderAt('/sales-incentives?tab=commission', <SalesIncentives />);
+      await settled(idIncentive.page.title);
+      expect(await screen.findByText('SI-202611-0007')).toBeInTheDocument();
+      expect(screen.getByText(idIncentive.commission.adjustmentNote)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'KMS-202611-0001' })).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByRole('button', { name: idIncentive.commission.post })).toBeEnabled());
       noErrors();
     });
 

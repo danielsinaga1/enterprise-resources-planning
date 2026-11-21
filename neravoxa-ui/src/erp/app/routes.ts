@@ -71,6 +71,7 @@ import {
   ShieldAlert,
   KanbanSquare,
   ListRestart,
+  Gift,
 } from 'lucide-react';
 import i18n from '@/i18n';
 import { LOCALE } from '@/lib/format';
@@ -194,7 +195,8 @@ export const ROUTES: readonly RouteEntry[] = [
   r({ path: '/inquiries', labelKey: 'nav.inquiries', section: 'sales', icon: Inbox, module: 'quotation', keywords: ['inquiry', 'pertanyaan pelanggan', 'permintaan', 'tanya harga', 'prospek'] }),
   r({ path: '/quotations', labelKey: 'nav.quotations', section: 'sales', icon: FileSignature, module: 'quotation', keywords: ['quotation', 'sq', 'penawaran harga'] }),
   r({ path: '/sales-orders', labelKey: 'nav.salesOrders', shortLabel: 'SO', section: 'sales', icon: ClipboardList, module: 'sales_order', keywords: ['so', 'sales order', 'pesanan penjualan', 'pesanan'] }),
-  r({ path: '/sales-pricing', labelKey: 'nav.salesPricing', section: 'sales', icon: BadgePercent, module: 'sales_order', keywords: ['harga', 'daftar harga', 'price list', 'pricelist', 'harga jual', 'harga khusus', 'harga pelanggan', 'diskon', 'tier', 'batas kredit', 'credit limit', 'plafon', 'limit kredit', 'kredit pelanggan', 'tahan kredit', 'credit hold', 'piutang'] }),
+  r({ path: '/sales-pricing', labelKey: 'nav.salesPricing', section: 'sales', icon: BadgePercent, module: 'sales_order', keywords: ['harga', 'daftar harga', 'price list', 'pricelist', 'harga jual', 'harga khusus', 'harga pelanggan', 'diskon', 'tier', 'batas kredit', 'credit limit', 'plafon', 'limit kredit', 'kredit pelanggan', 'tahan kredit', 'credit hold', 'piutang', 'grup diskon', 'discount group', 'aturan diskon', 'discount agreement', 'grup pelanggan', 'customer group', 'grup barang', 'diskon bertingkat'] }),
+  r({ path: '/sales-incentives', labelKey: 'nav.salesIncentives', section: 'sales', icon: Gift, module: 'sales_order', keywords: ['rebate', 'potongan volume', 'volume rebate', 'rabat', 'bonus pelanggan', 'komisi', 'commission', 'sales', 'salesman', 'salesperson', 'agen', 'agent', 'insentif', 'incentive', 'utang komisi', 'kredit pelanggan', 'perjanjian rebate', 'rebate agreement'] }),
   r({ path: '/delivery-orders', labelKey: 'nav.deliveryOrders', shortLabel: 'DO', section: 'sales', icon: Truck, module: 'delivery_order', keywords: ['do', 'delivery order', 'pengiriman'] }),
   r({ path: '/sales', labelKey: 'nav.salesInvoices', section: 'sales', icon: Receipt, module: 'sales_invoice', keywords: ['faktur penjualan', 'invoice penjualan', 'sales invoice', 'tagihan pelanggan', 'tagihan customer', 'piutang'] }),
   r({ path: '/sales-returns', labelKey: 'nav.salesReturns', section: 'sales', icon: Undo2, module: 'sales_return', keywords: ['retur', 'sales return', 'pengembalian'] }),

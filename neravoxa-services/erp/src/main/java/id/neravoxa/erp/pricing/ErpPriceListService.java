@@ -33,6 +33,8 @@ import static id.neravoxa.erp.pricing.PricingSql.qty;
  *   Baris   : harga per barang atau jasa, bertingkat menurut kuantitas minimum, dengan diskon %.
  *   Resolusi: daftar harga pelanggan (party_sales_terms.price_list_id) lebih dulu, lalu daftar bawaan; hanya daftar
  *             aktif yang berlaku pada tanggal dokumen; tingkat = kuantitas minimum terbesar yang ≤ kuantitas baris.
+ *   Diskon  : diskon daftar harga digabung dengan aturan diskon terbaik ({@link ErpDiscountRuleService}) — bertingkat atau
+ *             dijumlah menurut pengaturan; aturan diskon tetap berlaku walau barang tidak ada di daftar harga.
  * </pre>
  * Harga hasil resolusi hanya usulan untuk form penjualan — pengguna tetap boleh mengubahnya.
  */
@@ -40,9 +42,14 @@ import static id.neravoxa.erp.pricing.PricingSql.qty;
 public class ErpPriceListService {
 
     private final NamedParameterJdbcTemplate jdbc;
+    private final ErpDiscountRuleService discountRules;
+    private final ErpSalesIncentiveSettingsService incentiveSettings;
 
-    public ErpPriceListService(@Qualifier("erpNamedJdbcTemplate") NamedParameterJdbcTemplate jdbc) {
+    public ErpPriceListService(@Qualifier("erpNamedJdbcTemplate") NamedParameterJdbcTemplate jdbc, ErpDiscountRuleService discountRules,
+                               ErpSalesIncentiveSettingsService incentiveSettings) {
         this.jdbc = jdbc;
+        this.discountRules = discountRules;
+        this.incentiveSettings = incentiveSettings;
     }
 
     /** Status daftar pada tanggal {@code :today}: Inactive | Scheduled | Expired | Active. */
@@ -191,8 +198,9 @@ public class ErpPriceListService {
     }
 
     /**
-     * GET /sales-pricing/price — harga usulan satu barang/jasa untuk pelanggan pada tanggal dokumen.
-     * {@code found = false} bila tidak ada daftar harga yang memuatnya.
+     * GET /sales-pricing/price — harga & diskon usulan satu barang/jasa untuk pelanggan pada tanggal dokumen.
+     * {@code found = false} bila tidak ada daftar harga maupun aturan diskon yang cocok; {@code rate = null} bila hanya
+     * aturan diskon yang cocok (harga tetap dari form). {@code discount} = gabungan diskon daftar harga + aturan diskon.
      */
     @ErpTx(readOnly = true)
     public Map<String, Object> resolve(String partyId, String inventoryItemId, String serviceItemId, BigDecimal quantity, String date) {
@@ -211,12 +219,29 @@ public class ErpPriceListService {
                 + " ORDER BY c.rank, li.min_qty DESC LIMIT 1",
                 map("party", partyId == null ? "" : partyId, "d", (d == null ? ErpDates.businessToday() : d).toString(), "qty", q,
                         "target", has(inventoryItemId) ? inventoryItemId : serviceItemId));
-        if (rows.isEmpty()) {
+        ErpDiscountRuleService.Match rule = discountRules.best(partyId, inventoryItemId, serviceItemId, q, d);
+        if (rows.isEmpty() && rule == null) {
             return map("found", false);
         }
-        Map<String, Object> r = rows.get(0);
-        return map("found", true, "rate", money(r.get("price")), "discount", money(r.get("discount_pct")), "minQty", qty(r.get("min_qty")),
-                "priceListId", r.get("id"), "priceListCode", r.get("code"), "priceListName", r.get("name"),
-                "source", ((Number) r.get("rank")).intValue() == 1 ? "Customer" : "Default");
+        String mode = incentiveSettings.current().discountMode();
+        Map<String, Object> out;
+        BigDecimal listDiscount;
+        if (rows.isEmpty()) {
+            listDiscount = BigDecimal.ZERO.setScale(2);
+            out = map("found", true, "rate", null, "minQty", null, "priceListId", null, "priceListCode", null, "priceListName", null, "source", null);
+        } else {
+            Map<String, Object> r = rows.get(0);
+            listDiscount = money(r.get("discount_pct"));
+            out = map("found", true, "rate", money(r.get("price")), "minQty", qty(r.get("min_qty")), "priceListId", r.get("id"),
+                    "priceListCode", r.get("code"), "priceListName", r.get("name"), "source", ((Number) r.get("rank")).intValue() == 1 ? "Customer" : "Default");
+        }
+        out.put("discount", ErpDiscountRuleService.combine(listDiscount, rule == null ? null : rule.discountPct(), mode));
+        out.put("listDiscount", listDiscount);
+        out.put("ruleDiscount", rule == null ? null : rule.discountPct());
+        out.put("ruleId", rule == null ? null : rule.id());
+        out.put("ruleCode", rule == null ? null : rule.code());
+        out.put("ruleName", rule == null ? null : rule.name());
+        out.put("discountMode", mode);
+        return out;
     }
 }

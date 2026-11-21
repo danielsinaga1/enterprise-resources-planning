@@ -28,8 +28,8 @@ Sales Order. Retur dan uang muka customer melengkapi alur ini.
 - Status: Draft → Submitted → Sebagian Terkirim (PartiallyDelivered) → Terkirim Penuh (FullyDelivered); atau Dibatalkan.
 - SO tidak mengubah stok maupun jurnal. Langkah berikutnya setelah SO diajukan: buat Surat Jalan dari SO.
 
-## Harga & Batas Kredit
-- Menu: Penjualan → Harga & Batas Kredit. Tiga tab: Batas kredit, Daftar harga, Pengaturan.
+## Harga, Diskon & Kredit
+- Menu: Penjualan → Harga, Diskon & Kredit. Empat tab: Batas kredit, Daftar harga, Diskon, Pengaturan.
 - Daftar harga: harga per barang atau jasa, boleh bertingkat menurut kuantitas minimum (mis. 0 kg Rp 12.000,
   100 kg ke atas Rp 11.000 diskon 2%), dengan masa berlaku opsional. Satu daftar bisa ditandai bawaan.
 - Harga usulan di form Sales Order dan Penawaran: daftar harga pelanggan dulu, lalu daftar bawaan; harga tetap
@@ -40,6 +40,44 @@ Sales Order. Retur dan uang muka customer melengkapi alur ini.
 - Penahanan kredit (dengan alasan) menolak pengajuan Sales Order dan Surat Jalan pelanggan itu sampai dilepas.
 - Mengubah batas, penahanan, dan pengaturan butuh kapabilitas tersebut; memilih daftar harga pelanggan cukup hak
   ubah Sales Order.
+- Klik pelanggan di tab Batas kredit untuk memilih grup pelanggan dan sales bawaannya.
+
+## Grup diskon dan aturan diskon
+- Tab Diskon punya tiga bagian: Aturan diskon, Grup pelanggan, Grup barang.
+- Grup pelanggan (mis. Distributor, Retail) dan grup barang (grup diskon, mis. Pupuk) dipakai aturan diskon, rebate,
+  dan komisi. Satu pelanggan atau barang hanya masuk satu grup; menambahkannya ke grup lain memindahkannya.
+- Aturan diskon: pelanggan tertentu, grup pelanggan, atau semua pelanggan × barang/jasa tertentu, grup barang, atau
+  semua; dengan kuantitas minimum baris dan masa berlaku. Bila beberapa aturan cocok, dipakai yang paling spesifik
+  (tertentu lebih spesifik daripada grup, grup daripada semua; bila sama, cakupan pelanggan didahulukan), lalu
+  kuantitas minimum terbesar, lalu diskon terbesar. Hanya satu aturan per baris.
+- Diskon aturan digabung dengan diskon daftar harga: Bertingkat (5% + 3% = 7,85%) atau Dijumlah (8%); pilih caranya di
+  bagian atas Aturan diskon. Hasilnya mengisi kolom diskon baris Sales Order dan Penawaran, dengan keterangan
+  "Daftar … · diskon …" di bawah harga; nilainya tetap bisa diubah manual.
+- Grup yang masih dipakai aturan atau perjanjian rebate tidak bisa dihapus; nonaktifkan saja (grup nonaktif diabaikan).
+
+## Rebate & Komisi
+- Menu: Penjualan → Rebate & Komisi. Tab: Rebate, Komisi, Sales & aturan.
+- Perjanjian rebate untuk satu pelanggan atau grup pelanggan (tiap anggota grup dihitung sendiri), cakupan barang,
+  dasar nilai penjualan (DPP setelah diskon, tanpa PPN dan biaya lain) atau kuantitas, dan tingkat rebate: Retro
+  (seluruh penjualan memakai tarif tingkat tertinggi yang tercapai) atau Progresif (tiap lapisan memakai tarifnya).
+- Klik perjanjian untuk melihat rebate berjalan per pelanggan s.d. tanggal: penjualan, tarif, hak rebate, yang sudah
+  dibayarkan, dan sisa yang perlu dibayarkan, plus kekurangan menuju tingkat berikutnya. Retur dalam masa berlaku
+  mengurangi penjualan.
+- Selesaikan rebate (butuh kapabilitas posting rebate & komisi): jurnal Rebate Penjualan (debit) / Uang Muka
+  Pelanggan (kredit) dan kredit pelanggan baru yang bisa dipakai di invoice berikutnya atau dikembalikan. Perhitungannya
+  kumulatif, jadi penyelesaian berikutnya hanya membayar selisihnya. PPN keluaran tidak dikoreksi.
+- Membatalkan penyelesaian butuh alasan dan ditolak bila kredit rebatenya sudah dipakai atau dikembalikan. Setelah ada
+  penyelesaian, pelanggan, cakupan barang, dasar, cara hitung, dan tanggal mulai perjanjian dikunci.
+- Sales: daftar sales/agen dengan mitra penerima komisi. Sales bawaan pelanggan mengisi Sales Order otomatis; sales
+  sebuah invoice = sales di invoice → sales Sales Order asal → sales bawaan pelanggan. Ganti sales invoice di detail
+  invoice selama komisinya belum dihitung.
+- Aturan komisi: tarif per sales (atau semua sales) × pelanggan/grup × barang/grup, dengan masa berlaku. Aturan khusus
+  sales didahulukan, lalu yang paling spesifik, lalu tarif terbesar.
+- Tab Komisi: pratinjau komisi s.d. tanggal per sales, lalu Posting komisi: jurnal Beban Komisi (debit) / Hutang Komisi
+  (kredit, per mitra sales). Dasar komisi diatur di Sales & aturan → Pengaturan: invoice terbit, atau invoice lunas.
+- Tarif dan sales baris invoice dikunci sejak komisinya pertama kali dihitung. Retur atau invoice yang dibatalkan
+  menjadi koreksi pada perhitungan berikutnya. Membatalkan perhitungan komisi membalik jurnalnya. Bayar komisi lewat
+  transaksi kas/bank ke akun hutang komisi.
 
 ## Surat Jalan (Delivery Order)
 - Menu: Penjualan → Surat Jalan. Dokumen pengiriman fisik; stok keluar saat surat jalan disimpan.

@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.25.0';
+export const APP_VERSION = '4.26.0';
 export const APP_BUILD_DATE = '2026-11-21';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.26.0',
+    date: '2026-11-21',
+    title: 'Grup Diskon, Rebate & Komisi Penjualan',
+    changes: [
+      'Harga, Diskon & Kredit → Diskon: grup pelanggan, grup barang, dan aturan diskon per pelanggan atau grup × barang atau grup, dengan kuantitas minimum dan masa berlaku',
+      'Diskon aturan otomatis digabung dengan diskon daftar harga (bertingkat atau dijumlah) di Sales Order dan Penawaran, dengan keterangan asalnya',
+      'Menu baru Penjualan → Rebate & Komisi: perjanjian rebate retro atau progresif per pelanggan atau grup, rebate berjalan, dan penyelesaian menjadi kredit pelanggan',
+      'Komisi sales per baris invoice dari aturan komisi, dengan koreksi otomatis untuk retur dan invoice batal, lalu diposting ke beban dan hutang komisi',
+      'Sales bawaan pelanggan mengisi Sales Order; sales invoice bisa diganti di detail invoice selama komisinya belum dihitung',
+    ],
+  },
   {
     version: '4.25.0',
     date: '2026-11-21',

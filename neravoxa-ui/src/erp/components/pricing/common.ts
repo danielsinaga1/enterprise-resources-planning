@@ -1,6 +1,6 @@
 /**
- * Harga jual & batas kredit: tipe respons API /sales-pricing/** dan helper bersama
- * (harga usulan untuk form penjualan, status kredit pelanggan).
+ * Harga jual, diskon & batas kredit: tipe respons API /sales-pricing/** dan helper bersama
+ * (harga & diskon usulan untuk form penjualan, status kredit pelanggan, grup, sales, pengaturan insentif).
  */
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -37,6 +37,12 @@ export interface CreditStatus {
   priceListId: string | null;
   priceListCode: string | null;
   priceListName: string | null;
+  customerGroupId: string | null;
+  customerGroupCode: string | null;
+  customerGroupName: string | null;
+  salespersonId: string | null;
+  salespersonCode: string | null;
+  salespersonName: string | null;
   updatedAt: string | null;
   mode: CreditMode;
 }
@@ -74,14 +80,23 @@ export interface PriceListDetail extends PriceListRow {
   items: PriceListItem[];
 }
 
+export type DiscountMode = 'Cascade' | 'Additive';
+
 export interface SuggestedPrice {
-  rate: number;
+  /** Null bila hanya aturan diskon yang cocok (harga tetap dari form). */
+  rate: number | null;
+  /** Gabungan diskon daftar harga + aturan diskon. */
   discount: number;
-  minQty: number;
-  priceListId: string;
-  priceListCode: string;
-  priceListName: string;
-  source: 'Customer' | 'Default';
+  minQty: number | null;
+  priceListId: string | null;
+  priceListCode: string | null;
+  priceListName: string | null;
+  source: 'Customer' | 'Default' | null;
+  listDiscount: number;
+  ruleDiscount: number | null;
+  ruleCode: string | null;
+  ruleName: string | null;
+  discountMode: DiscountMode;
 }
 
 export const STATUS_TONE: Record<PriceListStatus, 'success' | 'info' | 'neutral' | 'warning'> = {
@@ -148,16 +163,208 @@ export async function suggestPrice(params: {
     });
     const d = res.data;
     if (!d.found) return null;
+    const text = (v: unknown) => (v == null ? null : String(v));
     return {
-      rate: toNumber(d.rate as Num) ?? 0,
+      rate: d.rate == null ? null : toNumber(d.rate as Num) ?? 0,
       discount: toNumber(d.discount as Num) ?? 0,
-      minQty: toNumber(d.minQty as Num) ?? 0,
-      priceListId: String(d.priceListId),
-      priceListCode: String(d.priceListCode),
-      priceListName: String(d.priceListName),
-      source: d.source === 'Customer' ? 'Customer' : 'Default',
+      minQty: d.minQty == null ? null : toNumber(d.minQty as Num) ?? 0,
+      priceListId: text(d.priceListId),
+      priceListCode: text(d.priceListCode),
+      priceListName: text(d.priceListName),
+      source: d.source === 'Customer' ? 'Customer' : d.source === 'Default' ? 'Default' : null,
+      listDiscount: toNumber(d.listDiscount as Num) ?? 0,
+      ruleDiscount: d.ruleDiscount == null ? null : toNumber(d.ruleDiscount as Num) ?? 0,
+      ruleCode: text(d.ruleCode),
+      ruleName: text(d.ruleName),
+      discountMode: d.discountMode === 'Additive' ? 'Additive' : 'Cascade',
     };
   } catch {
     return null;
   }
+}
+
+type TFn = (key: string, opts?: Record<string, unknown>) => string;
+
+/** Keterangan asal harga & diskon usulan untuk baris form ("Harga dari daftar STD · diskon DIST 3%"). */
+export function suggestionLabel(p: SuggestedPrice, t: TFn): string {
+  const fmt = (v: number) => v.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+  if (p.priceListCode && p.ruleCode) {
+    return t('suggest.fromListAndRule', { code: p.priceListCode, rule: p.ruleCode, pct: fmt(p.ruleDiscount ?? 0), total: fmt(p.discount) });
+  }
+  if (p.ruleCode) return t('suggest.fromRule', { rule: p.ruleCode, pct: fmt(p.ruleDiscount ?? 0) });
+  return t('suggest.fromList', { code: p.priceListCode ?? '' });
+}
+
+// ───────────────────────────── grup, sales, aturan diskon, pengaturan insentif ─────────────────────────────
+
+export interface CustomerGroup {
+  id: string;
+  code: string;
+  name: string;
+  notes: string | null;
+  isActive: boolean;
+  memberCount: number;
+  discountRuleCount: number;
+  rebateCount: number;
+  updatedAt: string;
+  members?: Array<{ partyId: string; partyName: string; isActive: boolean }>;
+}
+
+export interface ItemGroup {
+  id: string;
+  code: string;
+  name: string;
+  notes: string | null;
+  isActive: boolean;
+  memberCount: number;
+  discountRuleCount: number;
+  rebateCount: number;
+  updatedAt: string;
+  members?: Array<{ inventoryItemId: string | null; serviceItemId: string | null; code: string; name: string; unit: string }>;
+}
+
+export interface Membership {
+  partyId?: string;
+  inventoryItemId?: string | null;
+  serviceItemId?: string | null;
+  groupId: string;
+  groupCode: string;
+  groupName: string;
+}
+
+/** Kolom cakupan pelanggan × barang pada aturan diskon, rebate, dan komisi. */
+export interface ScopeRow {
+  partyId: string | null;
+  partyName: string | null;
+  customerGroupId: string | null;
+  customerGroupCode: string | null;
+  customerGroupName: string | null;
+  itemGroupId: string | null;
+  itemGroupCode: string | null;
+  itemGroupName: string | null;
+  inventoryItemId: string | null;
+  serviceItemId: string | null;
+  itemCode: string | null;
+  itemName: string | null;
+  itemUnit: string | null;
+}
+
+export type ValidityStatus = PriceListStatus;
+
+export interface DiscountRule extends ScopeRow {
+  id: string;
+  code: string;
+  name: string;
+  minQty: Num;
+  discountPct: Num;
+  validFrom: string | null;
+  validTo: string | null;
+  isActive: boolean;
+  notes: string | null;
+  status: ValidityStatus;
+  updatedAt: string;
+}
+
+export interface Salesperson {
+  id: string;
+  code: string;
+  name: string;
+  userId: string | null;
+  userName: string | null;
+  partyId: string | null;
+  partyName: string | null;
+  phone: string | null;
+  email: string | null;
+  isActive: boolean;
+  notes: string | null;
+  customerCount: number;
+  ruleCount: number;
+  updatedAt: string;
+}
+
+export interface IncentiveSettings {
+  discountMode: DiscountMode;
+  commissionBasis: 'Invoiced' | 'Paid';
+  rebateAccountId: string | null;
+  rebateAccountNumber: string | null;
+  rebateAccountName: string | null;
+  commissionExpenseAccountId: string | null;
+  commissionExpenseAccountNumber: string | null;
+  commissionExpenseAccountName: string | null;
+  commissionPayableAccountId: string | null;
+  commissionPayableAccountNumber: string | null;
+  commissionPayableAccountName: string | null;
+  updatedAt: string | null;
+  canPost: boolean;
+}
+
+export const INCENTIVE_POST_CAP = 'sales.incentive_post';
+
+export function useCustomerGroups(activeOnly = false) {
+  return useQuery({
+    queryKey: ['sales-pricing', 'customer-groups', 'options', activeOnly],
+    queryFn: async () => (await api.get<{ data: CustomerGroup[] }>(`${SP_BASE}/customer-groups`, { params: { limit: 500, activeOnly: activeOnly || undefined } })).data.data,
+    staleTime: 30_000,
+  });
+}
+
+export function useItemGroups(activeOnly = false) {
+  return useQuery({
+    queryKey: ['sales-pricing', 'item-groups', 'options', activeOnly],
+    queryFn: async () => (await api.get<{ data: ItemGroup[] }>(`${SP_BASE}/item-groups`, { params: { limit: 500, activeOnly: activeOnly || undefined } })).data.data,
+    staleTime: 30_000,
+  });
+}
+
+export function useSalespeople(activeOnly = false, enabled = true) {
+  return useQuery({
+    queryKey: ['sales-pricing', 'salespeople', 'options', activeOnly],
+    queryFn: async () => (await api.get<{ data: Salesperson[] }>(`${SP_BASE}/salespeople`, { params: { limit: 500, activeOnly: activeOnly || undefined } })).data.data,
+    staleTime: 30_000,
+    enabled,
+  });
+}
+
+export function useIncentiveSettings() {
+  return useQuery({
+    queryKey: ['sales-pricing', 'incentive-settings'],
+    queryFn: async () => (await api.get<IncentiveSettings>(`${SP_BASE}/incentive-settings`)).data,
+    staleTime: 30_000,
+  });
+}
+
+export function useServiceItemOptions(enabled = true) {
+  return useQuery({
+    queryKey: ['service-items', 'pricing-options'],
+    queryFn: async () => {
+      const res = await api.get('/service-items', { params: { limit: 500 } });
+      const all = (res.data.data ?? res.data) as Array<{ id: string; code: string; name: string; unit?: string; isActive?: boolean }>;
+      return all.filter((s) => s.isActive !== false).map((s) => ({ value: s.id, label: `${s.code} · ${s.name}`, name: s.name, unit: s.unit ?? '' }));
+    },
+    staleTime: 60_000,
+    enabled,
+  });
+}
+
+export interface AccountOption {
+  id: string;
+  accountNumber: string;
+  name: string;
+  rootType: string;
+  isGroup: boolean;
+  isActive?: boolean;
+}
+
+/** Akun detail aktif (untuk akun rebate & komisi). */
+export function usePostingAccounts(enabled = true) {
+  return useQuery({
+    queryKey: ['coa', 'flat', 'posting'],
+    queryFn: async () => {
+      const res = await api.get('/coa/flat');
+      const all = (res.data?.data ?? res.data) as AccountOption[];
+      return all.filter((a) => !a.isGroup && a.isActive !== false);
+    },
+    staleTime: 60_000,
+    enabled,
+  });
 }

@@ -108,7 +108,8 @@ public final class PricingRequests {
      * yang dikirim, termasuk yang sengaja dikosongkan dengan null).
      */
     public record TermsInput(boolean creditLimitPresent, BigDecimal creditLimit, Boolean isOnHold, boolean holdReasonPresent, String holdReason,
-                             boolean priceListPresent, String priceListId) {
+                             boolean priceListPresent, String priceListId, boolean customerGroupPresent, String customerGroupId,
+                             boolean salespersonPresent, String salespersonId) {
         public static TermsInput parse(JsonNode raw) {
             if (raw == null || raw.isNull() || !raw.isObject()) {
                 throw ErpException.business("Body request tidak valid.");
@@ -130,7 +131,8 @@ public final class PricingRequests {
                 throw ErpException.business("Status penahanan kredit tidak valid.");
             }
             return new TermsInput(raw.has("creditLimit"), limit, hold == null || hold.isNull() ? null : hold.asBoolean(),
-                    raw.has("holdReason"), text(raw.get("holdReason")), raw.has("priceListId"), text(raw.get("priceListId")));
+                    raw.has("holdReason"), text(raw.get("holdReason")), raw.has("priceListId"), text(raw.get("priceListId")),
+                    raw.has("customerGroupId"), text(raw.get("customerGroupId")), raw.has("salespersonId"), text(raw.get("salespersonId")));
         }
 
         private static String text(JsonNode n) {

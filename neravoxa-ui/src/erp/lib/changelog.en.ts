@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.26.0': {
+    title: 'Discount Groups, Rebates & Sales Commissions',
+    changes: [
+      'Prices, Discounts & Credit → Discounts: customer groups, item groups, and discount rules per customer or group × item or group, with a minimum quantity and validity period',
+      'Rule discounts combine automatically with the price list discount (compounded or added) on sales orders and quotations, with a note on where they came from',
+      'New Sales → Rebates & Commissions menu: retroactive or progressive rebate agreements per customer or group, running rebates, and settlement as customer credit',
+      'Salesperson commission per invoice line from commission rules, with automatic corrections for returns and cancelled invoices, posted to commission expense and payable',
+      'A customer\'s default salesperson fills in sales orders; an invoice\'s salesperson can be changed on the invoice until its commission is calculated',
+    ],
+  },
   '4.25.0': {
     title: 'Automatic Supplier × Item Withholding & Bonded Zone Scrap',
     changes: [

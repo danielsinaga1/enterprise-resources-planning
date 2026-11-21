@@ -1,4 +1,7 @@
-/** Batas kredit per pelanggan: pemakaian (piutang + pesanan terbuka), sisa, penahanan kredit, dan daftar harga pelanggan. */
+/**
+ * Batas kredit per pelanggan: pemakaian (piutang + pesanan terbuka), sisa, penahanan kredit, daftar harga, grup pelanggan,
+ * dan sales bawaan pelanggan.
+ */
 import { useMemo, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -17,7 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { DataTable, DocumentLink, Field, FilterBar, StatusBadge, listTableProps, type Paginated } from '@/components/shared';
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader } from '../sales/dialog-parts-b';
 import { dialogShellClass } from '../sales/dialog-classes-b';
-import { SP_BASE, errorMessage, num, type CreditStatus, type PriceListRow } from './common';
+import { SP_BASE, errorMessage, num, useCustomerGroups, useSalespeople, type CreditStatus, type PriceListRow } from './common';
 
 const FILTERS = ['filter'] as const;
 const NO_LIST = '__none__';
@@ -48,8 +51,12 @@ export default function CreditTab({ canEdit, canManageCredit }: { canEdit: boole
           <div className="flex min-w-0 flex-col items-start gap-0.5">
             {canEdit ? <DocumentLink className="font-sans text-sm" onClick={() => setEditing(row.original)}>{row.original.partyName}</DocumentLink>
               : <span className="font-medium">{row.original.partyName}</span>}
-            {row.original.priceListCode && (
-              <span className="text-xs text-muted-foreground">{t('credit.priceList', { code: row.original.priceListCode })}</span>
+            {(row.original.priceListCode || row.original.customerGroupCode || row.original.salespersonName) && (
+              <span className="text-xs text-muted-foreground">
+                {[row.original.priceListCode && t('credit.priceList', { code: row.original.priceListCode }),
+                  row.original.customerGroupCode && t('credit.group', { code: row.original.customerGroupCode }),
+                  row.original.salespersonName && t('credit.salesperson', { name: row.original.salespersonName })].filter(Boolean).join(' · ')}
+              </span>
             )}
           </div>
         ),
@@ -103,11 +110,15 @@ function TermsDialog({ row, canManageCredit, onClose }: { row: CreditStatus; can
     queryKey: ['sales-pricing', 'price-lists', 'options'],
     queryFn: async () => (await api.get<Paginated<PriceListRow>>(`${SP_BASE}/price-lists`, { params: { limit: 500 } })).data.data,
   });
+  const { data: groups } = useCustomerGroups();
+  const { data: salespeople } = useSalespeople();
   const [f, setF] = useState({
     creditLimit: row.creditLimit == null ? '' : String(num(row.creditLimit)),
     isOnHold: row.isOnHold,
     holdReason: row.holdReason ?? '',
     priceListId: row.priceListId ?? NO_LIST,
+    customerGroupId: row.customerGroupId ?? NO_LIST,
+    salespersonId: row.salespersonId ?? NO_LIST,
   });
   const [error, setError] = useState('');
   const save = useMutation({
@@ -118,6 +129,8 @@ function TermsDialog({ row, canManageCredit, onClose }: { row: CreditStatus; can
         holdReason: f.isOnHold ? f.holdReason.trim() || null : null,
       } : {}),
       priceListId: f.priceListId === NO_LIST ? null : f.priceListId,
+      customerGroupId: f.customerGroupId === NO_LIST ? null : f.customerGroupId,
+      salespersonId: f.salespersonId === NO_LIST ? null : f.salespersonId,
     }),
     onSuccess: () => {
       toast.success(t('credit.saved'));
@@ -168,6 +181,34 @@ function TermsDialog({ row, canManageCredit, onClose }: { row: CreditStatus; can
               </Select>
             )}
           </Field>
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label={t('credit.dialog.group')} hint={t('credit.dialog.groupHint')}>
+              {(control) => (
+                <Select value={f.customerGroupId} onValueChange={(v) => setF({ ...f, customerGroupId: v })}>
+                  <SelectTrigger {...control}><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_LIST}>{t('credit.dialog.noGroup')}</SelectItem>
+                    {(groups ?? []).map((g) => (
+                      <SelectItem key={g.id} value={g.id}>{g.code} · {g.name}{g.isActive ? '' : ` (${t('lists.status.Inactive')})`}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+            <Field label={t('credit.dialog.salesperson')} hint={t('credit.dialog.salespersonHint')}>
+              {(control) => (
+                <Select value={f.salespersonId} onValueChange={(v) => setF({ ...f, salespersonId: v })}>
+                  <SelectTrigger {...control}><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_LIST}>{t('credit.dialog.noSalesperson')}</SelectItem>
+                    {(salespeople ?? []).filter((sp) => sp.isActive || sp.id === row.salespersonId).map((sp) => (
+                      <SelectItem key={sp.id} value={sp.id}>{sp.code} · {sp.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+          </div>
           <FormError message={error} />
         </OverlayBody>
         <OverlayFooter>

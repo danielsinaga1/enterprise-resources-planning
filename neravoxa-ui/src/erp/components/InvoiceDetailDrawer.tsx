@@ -34,6 +34,7 @@ import { InvoiceSummary } from './invoice-detail/InvoiceSummary';
 import { InvoiceMarginAnalysis } from './invoice-detail/InvoiceMarginAnalysis';
 import { InvoicePaymentTimeline, type PaymentTimelineEntry } from './invoice-detail/InvoicePaymentTimeline';
 import { InvoiceRevisePriceDialog } from './invoice-detail/InvoiceRevisePriceDialog';
+import InvoiceSalespersonPanel from './incentive/InvoiceSalespersonPanel';
 
 interface Props {
   type: 'sales' | 'purchase';
@@ -464,6 +465,8 @@ const InvoiceDetailDrawer: React.FC<Props> = ({ type, invoiceId, onClose, onEdit
                   onEditDueDate={setEditDueDate}
                   onEditTerms={setEditTerms}
                 />
+
+                {isSales && invoiceId && <InvoiceSalespersonPanel invoiceId={invoiceId} cancelled={invoice.status === 'Cancelled'} />}
 
                 <InvoiceItemsSection
                   invoice={invoice}

@@ -1,7 +1,7 @@
 /**
- * Harga & Batas Kredit (/sales-pricing); tab di ?tab= (credit | lists | settings).
- * Daftar harga jual per pelanggan / bawaan dan batas & penahanan kredit pelanggan; hak akses modul Sales Order,
- * pengaturan kredit butuh kapabilitas sales.credit_manage.
+ * Harga, Diskon & Kredit (/sales-pricing); tab di ?tab= (credit | lists | discounts | settings).
+ * Daftar harga jual per pelanggan / bawaan, aturan & grup diskon, dan batas & penahanan kredit pelanggan; hak akses modul
+ * Sales Order, pengaturan kredit butuh kapabilitas sales.credit_manage.
  */
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,10 +10,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared';
 import CreditTab from '@/components/pricing/CreditTab';
 import PriceListsTab from '@/components/pricing/PriceListsTab';
+import DiscountsTab from '@/components/pricing/DiscountsTab';
 import SettingsCard from '@/components/pricing/SettingsCard';
 import { CREDIT_MANAGE_CAP } from '@/components/pricing/common';
 
-const TABS = ['credit', 'lists', 'settings'] as const;
+const TABS = ['credit', 'lists', 'discounts', 'settings'] as const;
 type Tab = (typeof TABS)[number];
 
 export default function SalesPricing() {
@@ -37,6 +38,9 @@ export default function SalesPricing() {
       </TabsContent>
       <TabsContent value="lists" className="mt-0">
         {tab === 'lists' && <PriceListsTab canEdit={canEdit} />}
+      </TabsContent>
+      <TabsContent value="discounts" className="mt-0">
+        {tab === 'discounts' && <DiscountsTab canEdit={canEdit} />}
       </TabsContent>
       <TabsContent value="settings" className="mt-0">
         {tab === 'settings' && <SettingsCard />}

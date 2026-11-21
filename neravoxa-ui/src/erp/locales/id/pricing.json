@@ -8,16 +8,18 @@
     "status": "Status"
   },
   "page": {
-    "title": "Harga & Batas Kredit",
-    "tabsLabel": "Bagian harga & batas kredit",
+    "title": "Harga, Diskon & Kredit",
+    "tabsLabel": "Bagian harga, diskon & kredit",
     "tabs": {
       "credit": "Batas kredit",
       "lists": "Daftar harga",
+      "discounts": "Diskon",
       "settings": "Pengaturan"
     },
     "description": {
       "credit": "Pemakaian kredit tiap pelanggan: piutang ditambah Sales Order yang belum ditagih.",
       "lists": "Harga jual per barang dan jasa, untuk pelanggan tertentu atau sebagai harga bawaan.",
+      "discounts": "Aturan diskon per pelanggan atau grup pelanggan × barang atau grup barang, digabung dengan diskon daftar harga.",
       "settings": "Cara batas kredit diberlakukan saat Sales Order diajukan."
     }
   },
@@ -27,6 +29,8 @@
     "tableLabel": "Batas kredit pelanggan",
     "itemLabel": "pelanggan",
     "priceList": "Daftar harga {{code}}",
+    "group": "Grup {{code}}",
+    "salesperson": "Sales {{name}}",
     "usage": "terpakai {{pct}}%",
     "saved": "Syarat penjualan pelanggan disimpan.",
     "cols": {
@@ -65,7 +69,13 @@
       "noCap": "Batas dan penahanan kredit hanya bisa diubah pengelola kredit.",
       "priceList": "Daftar harga",
       "priceListHint": "Dipakai untuk harga usulan di Sales Order dan Penawaran.",
-      "defaultList": "Ikuti daftar harga bawaan"
+      "defaultList": "Ikuti daftar harga bawaan",
+      "group": "Grup pelanggan",
+      "groupHint": "Dipakai aturan diskon, rebate, dan komisi.",
+      "noGroup": "Tanpa grup",
+      "salesperson": "Sales bawaan",
+      "salespersonHint": "Diisi otomatis di Sales Order; dipakai menghitung komisi invoice.",
+      "noSalesperson": "Tanpa sales"
     }
   },
   "lists": {
@@ -128,6 +138,132 @@
       "remove": "Hapus baris {{n}}"
     }
   },
+  "salesperson": {
+    "label": "Sales",
+    "none": "Tanpa sales",
+    "fromCustomer": "Sales bawaan pelanggan"
+  },
+  "scope": {
+    "customer": "Berlaku untuk",
+    "customerTypes": {
+      "all": "Semua pelanggan",
+      "party": "Pelanggan tertentu",
+      "group": "Grup pelanggan"
+    },
+    "party": "Pelanggan",
+    "partyPlaceholder": "Pilih pelanggan",
+    "customerGroup": "Grup pelanggan",
+    "groupPlaceholder": "Pilih grup",
+    "allCustomersHint": "Semua pelanggan, termasuk yang tidak punya grup.",
+    "item": "Barang/jasa",
+    "itemTypes": {
+      "all": "Semua barang & jasa",
+      "item": "Barang tertentu",
+      "service": "Jasa tertentu",
+      "group": "Grup barang"
+    },
+    "inventoryItem": "Barang",
+    "serviceItem": "Jasa",
+    "itemGroup": "Grup barang",
+    "allItemsHint": "Semua barang dan jasa yang dijual.",
+    "allCustomers": "Semua pelanggan",
+    "allItems": "Semua barang & jasa",
+    "groupLabel": "Grup {{code}} · {{name}}"
+  },
+  "discounts": {
+    "sectionsLabel": "Bagian diskon",
+    "sections": {
+      "rules": "Aturan diskon",
+      "customerGroups": "Grup pelanggan",
+      "itemGroups": "Grup barang"
+    },
+    "allStatus": "Semua status",
+    "mode": {
+      "title": "Cara menggabungkan diskon",
+      "hint": "Diskon dari aturan digabung dengan diskon di daftar harga, lalu diisi ke kolom diskon baris Sales Order dan Penawaran.",
+      "saved": "Cara menggabungkan diskon disimpan.",
+      "Cascade": {
+        "label": "Bertingkat",
+        "hint": "Diskon kedua dihitung dari harga setelah diskon pertama: 5% + 3% = 7,85%."
+      },
+      "Additive": {
+        "label": "Dijumlah",
+        "hint": "Kedua diskon dijumlahkan: 5% + 3% = 8%."
+      }
+    },
+    "rules": {
+      "hint": "Diskon otomatis untuk pelanggan atau grup pelanggan, per barang atau grup barang, mulai kuantitas tertentu. Bila beberapa aturan cocok, dipakai yang paling spesifik.",
+      "searchPlaceholder": "Cari kode, nama, pelanggan, atau barang",
+      "tableLabel": "Aturan diskon",
+      "itemLabel": "aturan",
+      "create": "Aturan diskon baru",
+      "editTitle": "Ubah aturan diskon",
+      "dialogDescription": "Diskon yang diusulkan otomatis di Sales Order dan Penawaran. Pengguna tetap bisa mengubahnya di form.",
+      "saved": "Aturan diskon disimpan.",
+      "deleted": "Aturan diskon dihapus.",
+      "delete": "Hapus aturan",
+      "deleteConfirm": "Hapus aturan diskon ini?",
+      "deleteHint": "Diskon di dokumen yang sudah dibuat tidak berubah.",
+      "priorityNote": "Urutan pemakaian: aturan paling spesifik (pelanggan atau barang tertentu lebih spesifik daripada grup, grup lebih spesifik daripada semua; bila sama, cakupan pelanggan didahulukan), lalu kuantitas minimum terbesar, lalu diskon terbesar. Hanya satu aturan yang dipakai per baris.",
+      "cols": {
+        "rule": "Aturan",
+        "customer": "Pelanggan",
+        "item": "Barang/jasa",
+        "minQty": "Kuantitas min.",
+        "discount": "Diskon"
+      },
+      "fields": {
+        "discount": "Diskon %",
+        "minQty": "Kuantitas minimum",
+        "minQtyHint": "Berlaku bila kuantitas baris sama atau lebih besar."
+      },
+      "empty": {
+        "title": "Belum ada aturan diskon",
+        "description": "Buat grup pelanggan dan grup barang, lalu aturan diskonnya."
+      }
+    },
+    "groups": {
+      "customerHint": "Grup pelanggan dipakai aturan diskon, perjanjian rebate, dan aturan komisi. Satu pelanggan hanya bisa masuk satu grup.",
+      "itemHint": "Grup barang (grup diskon) dipakai aturan diskon, perjanjian rebate, dan aturan komisi. Satu barang atau jasa hanya bisa masuk satu grup.",
+      "searchPlaceholder": "Cari kode atau nama grup",
+      "itemLabel": "grup",
+      "createCustomer": "Grup pelanggan baru",
+      "editCustomer": "Ubah grup pelanggan",
+      "customerDescription": "Anggota yang sedang di grup lain akan dipindahkan ke grup ini.",
+      "createItem": "Grup barang baru",
+      "editItem": "Ubah grup barang",
+      "itemDescription": "Barang atau jasa yang sedang di grup lain akan dipindahkan ke grup ini.",
+      "members_one": "Anggota ({{count}})",
+      "members_other": "Anggota ({{count}})",
+      "memberList": "Daftar anggota",
+      "noMembers": "Belum ada anggota.",
+      "addCustomer": "Tambah pelanggan",
+      "addItem": "Tambah barang/jasa",
+      "removeMember": "Keluarkan {{name}}",
+      "moveFrom": "pindah dari grup {{code}}",
+      "active": "Aktif",
+      "saved": "Grup disimpan.",
+      "deleted": "Grup dihapus.",
+      "delete": "Hapus grup",
+      "deleteConfirm": "Hapus grup ini?",
+      "deleteHint": "Grup yang masih dipakai aturan diskon, aturan komisi, atau perjanjian rebate tidak bisa dihapus; nonaktifkan saja.",
+      "cols": {
+        "group": "Grup",
+        "customers": "Pelanggan",
+        "items": "Barang/jasa",
+        "rules": "Aturan diskon",
+        "rebates": "Perjanjian rebate"
+      },
+      "emptyCustomer": {
+        "title": "Belum ada grup pelanggan",
+        "description": "Kelompokkan pelanggan, mis. Distributor, Retail, atau Proyek."
+      },
+      "emptyItem": {
+        "title": "Belum ada grup barang",
+        "description": "Kelompokkan barang dan jasa yang diskon, rebate, atau komisinya sama."
+      }
+    }
+  },
   "settings": {
     "title": "Pemeriksaan batas kredit",
     "mode": "Cara pemeriksaan",
@@ -161,7 +297,9 @@
     "notEnforced": "Pemeriksaan batas kredit sedang nonaktif."
   },
   "suggest": {
-    "fromList": "Harga dari daftar {{code}}"
+    "fromList": "Harga dari daftar {{code}}",
+    "fromRule": "Diskon {{rule}} {{pct}}%",
+    "fromListAndRule": "Daftar {{code}} · diskon {{rule}} {{pct}}% (total {{total}}%)"
   },
   "submit": {
     "overrideTitle": "Setujui pelampauan batas kredit?",

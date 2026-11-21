@@ -26,6 +26,7 @@ import id.neravoxa.erp.entity.SalesOrder;
 import id.neravoxa.erp.entity.SalesOrderItem;
 import id.neravoxa.erp.entity.SalesOrderStatus;
 import id.neravoxa.erp.pricing.ErpCreditService;
+import id.neravoxa.erp.pricing.ErpSalespersonService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
@@ -66,6 +67,7 @@ public class ErpSalesOrderService {
     private final ErpDeliveryOrderSubmitService doSubmitter;
     private final ErpDeliveryOrderService deliveryOrders;
     private final ErpCreditService credit;
+    private final ErpSalespersonService salespeople;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -216,6 +218,7 @@ public class ErpSalesOrderService {
             n.put("creditOverrideBy", parts[0]);
             n.put("creditOverrideAt", parts.length > 1 ? parts[1] : null);
         }
+        putSalesperson(n, id);
 
         List<SalesOrderItem> items = em.createQuery(
                         "select i from SalesOrderItem i left join fetch i.inventoryItem where i.salesOrderId = :id "
@@ -379,7 +382,16 @@ public class ErpSalesOrderService {
         ObjectNode n = FulfillmentJson.obj(so);
         n.set("items", FulfillmentJson.array(items));
         n.set("customer", FulfillmentJson.scalars(em.find(Party.class, so.getPartyId())));
+        putSalesperson(n, id);
         return n;
+    }
+
+    /** Sales SO (26_sales_incentives.sql; kolom di luar entity). */
+    private void putSalesperson(ObjectNode n, String id) {
+        Map<String, Object> sp = salespeople.ofOrder(id);
+        n.put("salespersonId", sp == null ? null : (String) sp.get("salespersonId"));
+        n.put("salespersonCode", sp == null ? null : (String) sp.get("salespersonCode"));
+        n.put("salespersonName", sp == null ? null : (String) sp.get("salespersonName"));
     }
 
     /** POST / — SO baru berstatus Draft (nomor PSN-YYYYMM-NNNN). */
@@ -414,6 +426,8 @@ public class ErpSalesOrderService {
         em.persist(so);
         em.flush();
         createItems(so.getId(), body.items());
+        em.flush();
+        salespeople.applyToOrder(so.getId(), raw, so.getPartyId(), true);
         return reloadWithItemsAndCustomer(so.getId());
     }
 
@@ -446,6 +460,8 @@ public class ErpSalesOrderService {
         so.setUpdatedAt(Instant.now());
         em.flush();
         createItems(so.getId(), body.items());
+        em.flush();
+        salespeople.applyToOrder(so.getId(), raw, so.getPartyId(), false);
         return reloadWithItemsAndCustomer(so.getId());
     }
 

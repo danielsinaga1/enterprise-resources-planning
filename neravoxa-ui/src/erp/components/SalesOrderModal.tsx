@@ -23,7 +23,7 @@ import {
 import { formDialogClass, formShellClass, numberInputClass } from '@/components/sales-a/overlay-classes';
 import { toast } from 'sonner';
 import CreditStatusNote from '@/components/pricing/CreditStatusNote';
-import { suggestPrice } from '@/components/pricing/common';
+import { suggestPrice, suggestionLabel, useCreditStatus, useSalespeople } from '@/components/pricing/common';
 import { unitOptions } from '@/components/sales-a/invoice-units';
 
 interface SOItem {
@@ -38,7 +38,7 @@ interface SOItem {
   rate: number;
   discount: number;
   description: string;
-  /** Kode daftar harga asal harga & diskon baris ini; kosong bila diisi manual. */
+  /** Keterangan asal harga & diskon baris ini (daftar harga / aturan diskon); kosong bila diisi manual. */
   priceFrom: string;
 }
 
@@ -82,11 +82,24 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
   // Source quotation link (edit keeps it; "dari penawaran" prefill sets it).
   const [quotationId, setQuotationId] = useState<string | null>(null);
   const [quotationNumber, setQuotationNumber] = useState('');
+  // Sales: bawaan pelanggan sampai dipilih manual (atau SO yang diedit sudah punya sales).
+  const [salespersonId, setSalespersonId] = useState('');
+  const [salespersonTouched, setSalespersonTouched] = useState(false);
   const [error, setError] = useState('');
 
   const queryClient = useQueryClient();
 
   const partyPicker = usePartyPicker({ type: 'Customer', selectedId: partyId || null, known: editTarget?.customer ?? null });
+  const { data: customerTerms } = useCreditStatus(isOpen ? partyId || null : null);
+  const { data: salespeople } = useSalespeople(false, isOpen);
+  useEffect(() => {
+    if (!isOpen || salespersonTouched || !customerTerms || customerTerms.partyId !== partyId) return;
+    setSalespersonId(customerTerms.salespersonId ?? '');
+  }, [isOpen, salespersonTouched, customerTerms, partyId]);
+  const salespersonOptions = useMemo(
+    () => (salespeople ?? []).filter((sp) => sp.isActive || sp.id === salespersonId).map((sp) => ({ value: sp.id, label: `${sp.code} · ${sp.name}` })),
+    [salespeople, salespersonId],
+  );
 
   const { data: inventoryItems } = useQuery({
     queryKey: ['inventory-items-active'],
@@ -124,7 +137,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
     if (!p) return;
     setItems((arr) => arr.map((it) => (it.id === rowId
       && (target.inventoryItemId ? it.inventoryItemId === target.inventoryItemId : it.serviceItemId === target.serviceItemId)
-      ? { ...it, rate: p.rate, discount: p.discount, priceFrom: p.priceListCode } : it)));
+      ? { ...it, rate: p.rate ?? it.rate, discount: p.discount, priceFrom: suggestionLabel(p, tp) } : it)));
   };
   const rowTarget = (it: SOItem) => (it.itemType === 'service'
     ? (it.serviceItemId ? { serviceItemId: it.serviceItemId } : null)
@@ -153,6 +166,8 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
       setPotongan(Number(editTarget.potongan) || 0);
       setBiayaLain(Number(editTarget.biayaLain) || 0);
       setTaxPct(Number(editTarget.taxPct) || 0);
+      setSalespersonId(editTarget.salespersonId || '');
+      setSalespersonTouched(!!editTarget.id);
       if (editTarget.items?.length) {
         setItems(editTarget.items.map((it: any) => ({
           id: crypto.randomUUID(),
@@ -182,6 +197,8 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
       setItems([defaultItem()]);
       setQuotationId(null);
       setQuotationNumber('');
+      setSalespersonId('');
+      setSalespersonTouched(false);
     }
     setError('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -238,6 +255,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
         partyId,
         customerRefNo: customerRefNo || null,
         quotationId,
+        salespersonId: salespersonId || null,
         notes: notes || null,
         potongan,
         biayaLain,
@@ -324,8 +342,20 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
                   />
                 )}
               </Field>
-              <Field label={t('salesOrderModal.fields.customerRefNo')} className="md:col-span-2">
+              <Field label={t('salesOrderModal.fields.customerRefNo')}>
                 <Input value={customerRefNo} onChange={(e) => setCustomerRefNo(e.target.value)} placeholder={t('salesOrderModal.fields.optional')} autoComplete="off" />
+              </Field>
+              <Field label={tp('salesperson.label')} hint={!salespersonTouched && customerTerms?.salespersonId ? tp('salesperson.fromCustomer') : undefined}>
+                {(c) => (
+                  <OptionSelect
+                    id={c.id}
+                    aria-label={tp('salesperson.label')}
+                    value={salespersonId}
+                    onChange={(v) => { setSalespersonId(v); setSalespersonTouched(true); }}
+                    options={salespersonOptions}
+                    emptyLabel={tp('salesperson.none')}
+                  />
+                )}
               </Field>
               <Field label={t('salesOrderModal.fields.notes')} className="md:col-span-2">
                 <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('salesOrderModal.fields.optional')} autoComplete="off" />
@@ -410,7 +440,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
                             className={numberInputClass}
                             min={0}
                           />
-                          {it.priceFrom && <p className="mt-0.5 truncate text-right text-[11px] text-muted-foreground">{tp('suggest.fromList', { code: it.priceFrom })}</p>}
+                          {it.priceFrom && <p className="mt-0.5 truncate text-right text-[11px] text-muted-foreground" title={it.priceFrom}>{it.priceFrom}</p>}
                         </td>
                         <td className="px-3 py-2">
                           <NumberInput

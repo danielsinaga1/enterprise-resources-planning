@@ -319,6 +319,7 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
                     {so.expectedDelivery && <p className="text-sm"><span className={metaLabel}>{t('salesOrderDetailDrawer.meta.expectedDelivery')}</span> {formatDate(so.expectedDelivery)}</p>}
                     <p className="text-sm"><span className={metaLabel}>{t('salesOrderDetailDrawer.meta.customer')}</span> <span className="font-medium">{so.customer?.name}</span></p>
                     {so.customerRefNo && <p className="text-sm"><span className={metaLabel}>{t('salesOrderDetailDrawer.meta.customerRef')}</span> {so.customerRefNo}</p>}
+                    {so.salespersonName && <p className="text-sm"><span className={metaLabel}>{tp('salesperson.label')}</span> {so.salespersonName}</p>}
                     {so.quotation?.quotationNumber && (
                       <p className="text-sm"><span className={metaLabel}>{t('salesOrderDetailDrawer.meta.quotation')}</span> <span className="font-mono">{so.quotation.quotationNumber}</span></p>
                     )}

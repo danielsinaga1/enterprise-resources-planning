@@ -89,11 +89,13 @@ public class ErpCreditService {
 
     // ───────────────────────────── status kredit ─────────────────────────────
 
-    private static final String FROM = " FROM parties p LEFT JOIN party_sales_terms t ON t.party_id = p.id LEFT JOIN price_lists pl ON pl.id = t.price_list_id";
+    private static final String FROM = " FROM parties p LEFT JOIN party_sales_terms t ON t.party_id = p.id LEFT JOIN price_lists pl ON pl.id = t.price_list_id "
+            + "LEFT JOIN sales_customer_groups cg ON cg.id = t.customer_group_id LEFT JOIN sales_people sp ON sp.id = t.salesperson_id";
 
     private static final String COLUMNS = "p.id AS \"partyId\", p.name AS \"partyName\", p.is_active AS \"isActive\", p.outstanding_amount, "
             + "t.credit_limit, COALESCE(t.is_on_hold, FALSE) AS on_hold, t.hold_reason, t.price_list_id, pl.code AS pl_code, pl.name AS pl_name, "
-            + iso("t.updated_at") + " AS terms_updated_at, sales_open_order_value(p.id) AS open_orders";
+            + iso("t.updated_at") + " AS terms_updated_at, sales_open_order_value(p.id) AS open_orders, t.customer_group_id, cg.code AS cg_code, "
+            + "cg.name AS cg_name, t.salesperson_id, sp.code AS sp_code, sp.name AS sp_name";
 
     private static Map<String, Object> shape(Map<String, Object> r, Settings s) {
         BigDecimal ar = money(r.get("outstanding_amount"));
@@ -107,11 +109,13 @@ public class ErpCreditService {
                 "isOverLimit", limit != null && exposure.compareTo(limit) > 0,
                 "isOnHold", Boolean.TRUE.equals(r.get("on_hold")), "holdReason", r.get("hold_reason"),
                 "priceListId", r.get("price_list_id"), "priceListCode", r.get("pl_code"), "priceListName", r.get("pl_name"),
+                "customerGroupId", r.get("customer_group_id"), "customerGroupCode", r.get("cg_code"), "customerGroupName", r.get("cg_name"),
+                "salespersonId", r.get("salesperson_id"), "salespersonCode", r.get("sp_code"), "salespersonName", r.get("sp_name"),
                 "updatedAt", r.get("terms_updated_at"), "mode", s.mode());
         return out;
     }
 
-    /** GET /sales-pricing/customers (?search, filter=limited|hold|over). */
+    /** GET /sales-pricing/customers (?search, filter=limited|hold|over, customerGroupId, salespersonId). */
     @ErpTx(readOnly = true)
     public Map<String, Object> customers(Map<String, String> query) {
         em.flush();
@@ -123,6 +127,13 @@ public class ErpCreditService {
         if (search != null) {
             where.append(" AND p.name ILIKE :like");
             p.put("like", "%" + search + "%");
+        }
+        for (String[] f : new String[][]{{"customerGroupId", "t.customer_group_id"}, {"salespersonId", "t.salesperson_id"}}) {
+            String v = ListQuery.str(query, f[0]);
+            if (v != null) {
+                where.append(" AND ").append(f[1]).append(" = :").append(f[0]);
+                p.put(f[0], v);
+            }
         }
         String filter = ListQuery.str(query, "filter");
         if ("limited".equals(filter)) {
@@ -170,17 +181,21 @@ public class ErpCreditService {
         if ("Supplier".equals(party.get(0).get("party_type"))) {
             throw ErpException.business("Syarat penjualan hanya untuk pelanggan.");
         }
-        List<Map<String, Object>> cur = jdbc.queryForList("SELECT credit_limit, is_on_hold, hold_reason, price_list_id FROM party_sales_terms "
-                + "WHERE party_id = :id", map("id", partyId));
+        List<Map<String, Object>> cur = jdbc.queryForList("SELECT credit_limit, is_on_hold, hold_reason, price_list_id, customer_group_id, salesperson_id "
+                + "FROM party_sales_terms WHERE party_id = :id", map("id", partyId));
         BigDecimal limit = cur.isEmpty() || cur.get(0).get("credit_limit") == null ? null : money(cur.get(0).get("credit_limit"));
         boolean hold = !cur.isEmpty() && Boolean.TRUE.equals(cur.get(0).get("is_on_hold"));
         String reason = cur.isEmpty() ? null : (String) cur.get(0).get("hold_reason");
         String priceList = cur.isEmpty() ? null : (String) cur.get(0).get("price_list_id");
+        String group = cur.isEmpty() ? null : (String) cur.get(0).get("customer_group_id");
+        String salesperson = cur.isEmpty() ? null : (String) cur.get(0).get("salesperson_id");
 
         BigDecimal newLimit = b.creditLimitPresent() ? (b.creditLimit() == null ? null : money(b.creditLimit())) : limit;
         boolean newHold = b.isOnHold() == null ? hold : b.isOnHold();
         String newReason = newHold ? (b.holdReasonPresent() ? b.holdReason() : reason) : null;
         String newPriceList = b.priceListPresent() ? b.priceListId() : priceList;
+        String newGroup = b.customerGroupPresent() ? b.customerGroupId() : group;
+        String newSalesperson = b.salespersonPresent() ? b.salespersonId() : salesperson;
 
         boolean creditChanged = !same(limit, newLimit) || hold != newHold || !Objects.equals(reason, newReason);
         if (creditChanged && !canManageCredit) {
@@ -195,11 +210,28 @@ public class ErpCreditService {
                 throw ErpException.business("Daftar harga tidak ditemukan.");
             }
         }
-        jdbc.update("INSERT INTO party_sales_terms (party_id, credit_limit, is_on_hold, hold_reason, price_list_id, updated_by_id, updated_at) "
-                + "VALUES (:id, :limit, :hold, :reason, :pl, :uid, " + PricingSql.NOW_UTC + ") ON CONFLICT (party_id) DO UPDATE SET "
-                + "credit_limit = EXCLUDED.credit_limit, is_on_hold = EXCLUDED.is_on_hold, hold_reason = EXCLUDED.hold_reason, "
-                + "price_list_id = EXCLUDED.price_list_id, updated_by_id = EXCLUDED.updated_by_id, updated_at = EXCLUDED.updated_at",
-                map("id", partyId, "limit", newLimit, "hold", newHold, "reason", newReason, "pl", newPriceList, "uid", userId));
+        if (newGroup != null && !newGroup.equals(group)) {
+            Integer n = jdbc.queryForObject("SELECT CAST(count(*) AS int) FROM sales_customer_groups WHERE id = :id", map("id", newGroup), Integer.class);
+            if (n == null || n == 0) {
+                throw ErpException.business("Grup pelanggan tidak ditemukan.");
+            }
+        }
+        if (newSalesperson != null && !newSalesperson.equals(salesperson)) {
+            List<Boolean> active = jdbc.queryForList("SELECT is_active FROM sales_people WHERE id = :id", map("id", newSalesperson), Boolean.class);
+            if (active.isEmpty()) {
+                throw ErpException.business("Sales tidak ditemukan.");
+            }
+            if (!Boolean.TRUE.equals(active.get(0))) {
+                throw ErpException.business("Sales nonaktif; pilih sales yang aktif.");
+            }
+        }
+        jdbc.update("INSERT INTO party_sales_terms (party_id, credit_limit, is_on_hold, hold_reason, price_list_id, customer_group_id, salesperson_id, "
+                + "updated_by_id, updated_at) VALUES (:id, :limit, :hold, :reason, :pl, :cg, :sp, :uid, " + PricingSql.NOW_UTC + ") ON CONFLICT (party_id) "
+                + "DO UPDATE SET credit_limit = EXCLUDED.credit_limit, is_on_hold = EXCLUDED.is_on_hold, hold_reason = EXCLUDED.hold_reason, "
+                + "price_list_id = EXCLUDED.price_list_id, customer_group_id = EXCLUDED.customer_group_id, salesperson_id = EXCLUDED.salesperson_id, "
+                + "updated_by_id = EXCLUDED.updated_by_id, updated_at = EXCLUDED.updated_at",
+                map("id", partyId, "limit", newLimit, "hold", newHold, "reason", newReason, "pl", newPriceList, "cg", newGroup, "sp", newSalesperson,
+                        "uid", userId));
         return status(partyId, settingsRef());
     }
 
@@ -222,7 +254,7 @@ public class ErpCreditService {
         if (!rows.isEmpty()) {
             String reason = (String) rows.get(0).get("hold_reason");
             throw ErpException.business("Kredit pelanggan " + rows.get(0).get("name") + " sedang ditahan" + (PricingSql.has(reason) ? ": " + reason : "")
-                    + ". Lepas penahanannya di menu Harga & Batas Kredit dulu.", HOLD_CODE);
+                    + ". Lepas penahanannya di menu Harga, Diskon & Kredit dulu.", HOLD_CODE);
         }
     }
 
