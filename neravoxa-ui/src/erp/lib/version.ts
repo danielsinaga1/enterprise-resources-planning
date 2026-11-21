@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.26.0';
+export const APP_VERSION = '4.27.0';
 export const APP_BUILD_DATE = '2026-11-21';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.27.0',
+    date: '2026-11-21',
+    title: 'Jadwal Kirim Sales Order',
+    changes: [
+      'Jadwal kirim per baris Sales Order: pecah pesanan ke beberapa tanggal kirim, atau bagi rata tiap minggu, dua minggu, atau bulan',
+      'Pengiriman dihitung untuk jadwal paling awal lebih dulu; status terlambat, hari ini, dan akan datang tampil di detail Sales Order',
+      'Menu baru Penjualan → Jadwal Kirim: rencana kirim lintas Sales Order dengan kekurangan stok, dan ketepatan kirim per bulan dan per pelanggan',
+      'Buat Surat Jalan dari Sales Order dengan Isi sesuai jadwal; perubahan jadwal setelah submit wajib beralasan dan tercatat di riwayat',
+      'Daftar Sales Order menampilkan tanggal kirim berikutnya dan jumlah jadwal yang terlambat',
+    ],
+  },
   {
     version: '4.26.0',
     date: '2026-11-21',

@@ -48,6 +48,8 @@ interface SalesOrderRow {
   grandTotal: Money;
   customer?: { id: string; name: string } | null;
   _count?: { items: number; deliveryOrders: number };
+  /** Jadwal kirim SO terbuka: tanggal kirim berikutnya & jumlah jadwal terlambat. */
+  deliverySchedule?: { nextDelivery: string | null; overdue: number; unscheduled: number } | null;
 }
 
 interface SalesOrderSummary {
@@ -71,6 +73,7 @@ const withUnit = (label: string) => (
 
 export const SalesOrders = () => {
   const { t } = useTranslation('sales');
+  const { t: ts } = useTranslation('schedule');
   // Built per render so status labels follow language changes.
   const statusFilter = statusOptions(STATUS_VALUES, 'sales_order');
   const list = useListState({ filters: FILTER_KEYS, defaultSort: { id: 'date', desc: true } });
@@ -183,7 +186,18 @@ export const SalesOrders = () => {
         header: t('salesOrdersPage.columns.expectedDelivery'),
         enableSorting: true,
         meta: { hideBelow: 'lg', cellClassName: 'num whitespace-nowrap text-muted-foreground' },
-        cell: ({ row }) => (row.original.expectedDelivery ? formatDate(row.original.expectedDelivery) : '—'),
+        cell: ({ row }) => {
+          const r = row.original;
+          const next = r.deliverySchedule?.nextDelivery;
+          return (
+            <div className="flex flex-col">
+              <span>{r.expectedDelivery ? formatDate(r.expectedDelivery) : '—'}</span>
+              {next && next !== r.expectedDelivery?.slice(0, 10) && (
+                <span className="text-xs">{ts('list.next', { date: formatDate(next) })}</span>
+              )}
+            </div>
+          );
+        },
       },
       {
         id: 'items',
@@ -209,7 +223,14 @@ export const SalesOrders = () => {
         id: 'status',
         header: t('salesOrdersPage.columns.status'),
         meta: { hideBelow: 'sm' },
-        cell: ({ row }) => <StatusBadge status={row.original.status} docType="sales_order" />,
+        cell: ({ row }) => (
+          <div className="flex flex-col items-start gap-1">
+            <StatusBadge status={row.original.status} docType="sales_order" />
+            {(row.original.deliverySchedule?.overdue ?? 0) > 0 && (
+              <span className="text-xs font-medium text-danger-text">{ts('list.overdue', { count: row.original.deliverySchedule?.overdue ?? 0 })}</span>
+            )}
+          </div>
+        ),
       },
       {
         id: 'deliveryOrders',
@@ -229,7 +250,7 @@ export const SalesOrders = () => {
         ),
       },
     ],
-    [t],
+    [t, ts],
   );
 
   const count = (v: number | undefined) => (v === undefined ? '—' : formatNumber(v));

@@ -27,6 +27,8 @@ Sales Order. Retur dan uang muka customer melengkapi alur ini.
   "invoice dulu, kirim barang nanti" maupun pengiriman bertahap.
 - Status: Draft → Submitted → Sebagian Terkirim (PartiallyDelivered) → Terkirim Penuh (FullyDelivered); atau Dibatalkan.
 - SO tidak mengubah stok maupun jurnal. Langkah berikutnya setelah SO diajukan: buat Surat Jalan dari SO.
+- Tiap baris barang bisa dikirim bertahap sesuai jadwal kirim (lihat bagian Jadwal kirim). Daftar Sales Order
+  menampilkan tanggal kirim berikutnya dan jumlah jadwal yang terlambat.
 
 ## Harga, Diskon & Kredit
 - Menu: Penjualan → Harga, Diskon & Kredit. Empat tab: Batas kredit, Daftar harga, Diskon, Pengaturan.
@@ -79,10 +81,36 @@ Sales Order. Retur dan uang muka customer melengkapi alur ini.
   menjadi koreksi pada perhitungan berikutnya. Membatalkan perhitungan komisi membalik jurnalnya. Bayar komisi lewat
   transaksi kas/bank ke akun hutang komisi.
 
+## Jadwal kirim
+- Menu: Penjualan → Jadwal Kirim. Dua tab: Rencana kirim dan Ketepatan kirim.
+- Tiap baris barang Sales Order punya jadwal kirim: tanggal rencana × kuantitas. Tanpa pengaturan, seluruh kuantitas
+  dijadwalkan pada tanggal kirim SO (tanpa tanggal bila kosong). Baris jasa tidak punya jadwal kirim.
+- Atur di detail Sales Order → bagian Jadwal kirim → Atur jadwal kirim: pecah baris ke beberapa tanggal (total harus
+  sama dengan kuantitas pesanan, tanggal tidak boleh sebelum tanggal SO), atau pakai Bagi rata (jumlah kiriman, kiriman
+  pertama, tiap minggu / 2 minggu / bulan). Bisa diubah selama SO masih Draft, Submitted, atau Sebagian Terkirim.
+  Setelah SO disubmit, alasan perubahan wajib diisi dan tercatat di riwayat perubahan jadwal.
+- Mengedit SO Draft tetap membawa jadwalnya; bila kuantitas baris berubah, jadwal terakhir ditambah atau jadwal paling
+  akhir dikurangi.
+- Kuantitas terkirim (Surat Jalan yang tidak batal) dihitung untuk jadwal paling awal lebih dulu. Jadwal yang lengkap
+  mencatat tanggal dan nomor Surat Jalan yang melengkapinya; membatalkan Surat Jalan menghitung ulang semuanya.
+- Status jadwal per hari ini: Terlambat (lewat tanggal rencana dan belum terkirim penuh), Hari ini, 7 hari ke depan,
+  Akan datang, Tanpa tanggal, dan Terkirim (tepat waktu, atau terlambat sekian hari).
+- Tab Rencana kirim: semua jadwal terbuka dari SO yang sudah disubmit, urut tanggal rencana, dengan filter status,
+  tanggal, pelanggan, dan pencarian. Kolom Stok membagikan stok saat ini (semua gudang) ke jadwal paling awal lebih
+  dulu; "Kurang" berarti stok saat ini tidak cukup untuk jadwal itu (barang yang belum diterima tidak dihitung). Klik
+  baris untuk membuka Sales Order-nya.
+- Membuat Surat Jalan dari SO: tombol Isi sesuai jadwal mengisi kuantitas dengan sisa jadwal yang jatuh tempo sampai
+  tanggal Surat Jalan.
+- Tab Ketepatan kirim: jadwal bertanggal rencana dalam periode; tepat waktu bila terkirim penuh paling lambat tanggal
+  rencana ditambah toleransi (0–30 hari). Persentase tepat waktu = tepat / (tepat + terlambat + belum terkirim yang
+  sudah lewat). Ada rincian per bulan, per pelanggan, dan daftar jadwal terlambat.
+- Melihat Jadwal Kirim cukup hak lihat Sales Order atau Surat Jalan; mengubah jadwal butuh hak ubah Sales Order.
+
 ## Surat Jalan (Delivery Order)
 - Menu: Penjualan → Surat Jalan. Dokumen pengiriman fisik; stok keluar saat surat jalan disimpan.
 - Surat jalan tidak mencatat rupiah; invoice menyusul setelah pengiriman.
-- Saat dibuat dari SO, baris diisi dari sisa SO dan status SO diperbarui otomatis.
+- Saat dibuat dari SO, baris diisi dari sisa SO (atau sesuai jadwal kirim lewat Isi sesuai jadwal) dan status SO
+  diperbarui otomatis.
 - Membatalkan surat jalan mengembalikan stok ke gudang asal (tercatat di jejak audit).
 - Surat Jalan Sementara (SJS): dipakai bila barang harus dikirim sebelum produksi diinput. SJS tidak memotong stok,
   tanpa jurnal, dan tidak bisa diinvoice; tautkan ke surat jalan resmi setelah produksi selesai.

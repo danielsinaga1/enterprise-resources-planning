@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.27.0': {
+    title: 'Sales Order Delivery Schedules',
+    changes: [
+      'Delivery schedule per sales order line: split an order across several delivery dates, or evenly every week, two weeks, or month',
+      'Deliveries count toward the earliest dates first; late, today, and upcoming statuses show on the sales order',
+      'New Sales → Delivery schedule menu: a delivery plan across sales orders with stock shortages, and on-time delivery by month and by customer',
+      'Create delivery orders from a sales order with Fill from schedule; schedule changes after submission need a reason and are kept in the history',
+      'The sales order list shows the next delivery date and how many deliveries are late',
+    ],
+  },
   '4.26.0': {
     title: 'Discount Groups, Rebates & Sales Commissions',
     changes: [

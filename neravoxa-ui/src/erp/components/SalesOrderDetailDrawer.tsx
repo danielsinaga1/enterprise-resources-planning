@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { Pencil, Send, Ban, Truck, CheckCircle2, Download, Receipt, PackageOpen, ListChecks } from 'lucide-react';
+import { Pencil, Send, Ban, Truck, CheckCircle2, Download, Receipt, PackageOpen, ListChecks, CalendarCheck } from 'lucide-react';
 import SalesInvoiceModal from './SalesInvoiceModal';
 import { LOCALE, formatRupiah, formatDate } from '@/lib/format';
 import { Button } from '@/components/ui/button';
@@ -32,6 +32,8 @@ import ReserveDialog from './reservation/ReserveDialog';
 import { useNavigate } from '@/lib/router';
 import { can } from '@/lib/permissions';
 import { CREDIT_MANAGE_CAP, errorCode } from './pricing/common';
+import OrderScheduleSection from './schedule/OrderScheduleSection';
+import { DS_KEY, dueBy, qty as scheduleQty, scheduleKey, useOrderSchedule } from './schedule/common';
 
 interface Props {
   soId: string | null;
@@ -49,6 +51,7 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
   const [reserveOpen, setReserveOpen] = useState(false);
   const navigate = useNavigate();
   const { t: tr } = useTranslation('reservation');
+  const { t: ts } = useTranslation('schedule');
   const [genDOOpen, setGenDOOpen] = useState(false);
   const [genItems, setGenItems] = useState<Record<string, number>>({});
   const [genWarehouseId, setGenWarehouseId] = useState('');
@@ -80,6 +83,8 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
     },
     enabled: Boolean(soId),
   });
+  // Jadwal kirim per baris (27_delivery_schedule.sql) — juga dipakai "Isi sesuai jadwal" saat membuat Surat Jalan.
+  const { data: schedule } = useOrderSchedule(soId, Boolean(so) && so?.status !== 'Cancelled');
 
   // Lampiran SO (PNG/PDF) untuk digabung ke PDF unduhan.
   const { data: attachments = [] } = useQuery({
@@ -205,6 +210,8 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
       queryClient.invalidateQueries({ queryKey: ['sales-orders'] });
       queryClient.invalidateQueries({ queryKey: ['sales-order', soId] });
       queryClient.invalidateQueries({ queryKey: ['sales-pricing'] });
+      queryClient.invalidateQueries({ queryKey: scheduleKey(soId) });
+      queryClient.invalidateQueries({ queryKey: [DS_KEY] });
       setCreditOverrideMsg('');
       if (data?.creditWarning) toast.warning(data.creditWarning, { duration: 10_000 });
       else toast.success(t('salesOrderDetailDrawer.toast.submitted'));
@@ -259,6 +266,8 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
       queryClient.invalidateQueries({ queryKey: ['sales-orders'] });
       queryClient.invalidateQueries({ queryKey: ['sales-order', soId] });
       queryClient.invalidateQueries({ queryKey: ['delivery-orders'] });
+      queryClient.invalidateQueries({ queryKey: scheduleKey(soId) });
+      queryClient.invalidateQueries({ queryKey: [DS_KEY] });
       toast.success(t('salesOrderDetailDrawer.toast.doCreated', { number: data.doNumber }));
       setGenDOOpen(false);
       setGenError('');
@@ -279,6 +288,17 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
   const canCancel = so && (so.status === 'Draft' || so.status === 'Submitted');
   const showFooter = so && (so.status === 'Draft' || canGenerateDO || canCancel);
   const metaLabel = 'text-muted-foreground';
+  const scheduleLine = (itemId: string) => schedule?.lines.find((l) => l.salesOrderItemId === itemId);
+  // Isi kuantitas Surat Jalan dengan sisa jadwal yang jatuh tempo s.d. tanggal SJ (dibatasi sisa baris).
+  const fillFromSchedule = () => {
+    const next: Record<string, number> = {};
+    so?.items?.forEach((it: any) => {
+      const remaining = Number(it.quantity) - Number(it.deliveredQty);
+      if (it.itemType === 'service' || remaining <= 0) return;
+      next[it.id] = Math.round(Math.min(remaining, dueBy(scheduleLine(it.id), genDate)) * 1000) / 1000;
+    });
+    setGenItems(next);
+  };
 
   return (
     <>
@@ -411,6 +431,8 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
                     </tfoot>
                   </table>
                 </TableRegion>
+
+                {so.status !== 'Cancelled' && <OrderScheduleSection soId={so.id} canEdit={can('sales_order', 'edit')} />}
 
                 {/* Panel Uang Muka (DP) */}
                 {so.depositSummary && so.status !== 'Cancelled' && (
@@ -556,12 +578,23 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
                     <Field label={t('salesOrderDetailDrawer.generateDo.notes')}>
                       <Input value={genNotes} onChange={(e) => setGenNotes(e.target.value)} placeholder={t('salesOrderDetailDrawer.generateDo.optional')} autoComplete="off" />
                     </Field>
+                    {schedule && schedule.lines.length > 0 && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-card px-3 py-2">
+                        <p className="text-xs text-muted-foreground">{ts('generate.hint')}</p>
+                        <Button variant="outline" size="sm" className="max-sm:h-11" onClick={fillFromSchedule}>
+                          <CalendarCheck aria-hidden /> {ts('generate.fill')}
+                        </Button>
+                      </div>
+                    )}
                     <TableRegion label={t('salesOrderDetailDrawer.generateDo.table.label')} className="bg-card">
                       <table className="min-w-[420px] w-full text-sm">
                         <thead className="bg-muted/40">
                           <tr>
                             <th scope="col" className="px-2 py-1 text-left text-xs">{t('salesOrderDetailDrawer.generateDo.table.item')}</th>
                             <th scope="col" className="px-2 py-1 text-right text-xs">{t('salesOrderDetailDrawer.generateDo.table.remaining')}</th>
+                            {schedule && schedule.lines.length > 0 && (
+                              <th scope="col" className="px-2 py-1 text-right text-xs">{ts('generate.due', { date: formatDate(genDate) })}</th>
+                            )}
                             <th scope="col" className="w-36 px-2 py-1 text-right text-xs">{t('salesOrderDetailDrawer.generateDo.table.qty')}</th>
                           </tr>
                         </thead>
@@ -574,6 +607,9 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
                               <tr key={it.id} className="border-t border-border">
                                 <td className="px-2 py-1.5">{it.itemName}</td>
                                 <td className="px-2 py-1.5 text-right tabular-nums">{remaining.toLocaleString(LOCALE)} {it.unit}</td>
+                                {schedule && schedule.lines.length > 0 && (
+                                  <td className="px-2 py-1.5 text-right tabular-nums">{scheduleQty(Math.min(remaining, dueBy(scheduleLine(it.id), genDate)))}</td>
+                                )}
                                 <td className="px-2 py-1.5">
                                   <NumberInput
                                     aria-label={t('salesOrderDetailDrawer.generateDo.table.qtyFor', { name: it.itemName })}

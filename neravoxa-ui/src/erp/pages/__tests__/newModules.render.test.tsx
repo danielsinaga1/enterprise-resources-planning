@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi, jadwal kirim) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -34,6 +34,8 @@ import Kanban from '../Kanban';
 import QualityImprovement from '../QualityImprovement';
 import Consolidation from '../Consolidation';
 import SalesIncentives from '../SalesIncentives';
+import DeliverySchedule from '../DeliverySchedule';
+import OrderScheduleSection from '@/components/schedule/OrderScheduleSection';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
 import idRequisition from '@/locales/id/requisition.json';
@@ -53,6 +55,7 @@ import idKanban from '@/locales/id/kanban.json';
 import idQi from '@/locales/id/qimprove.json';
 import idKon from '@/locales/id/consolidation.json';
 import idIncentive from '@/locales/id/incentive.json';
+import idSchedule from '@/locales/id/schedule.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -306,7 +309,57 @@ const PICK = {
 };
 
 /** Respons tiruan per endpoint GET; yang tidak terdaftar menjawab daftar kosong berhalaman dan dicatat. */
+const PLAN_ROW = {
+  key: 'sch-1', slotId: 'sch-1', explicit: true, salesOrderId: 'so-1', soNumber: 'PSN-202611-0001', soDate: '2026-11-01', customerRefNo: 'PO-77',
+  partyId: 'c1', partyName: 'PT Pelanggan Uji', salesOrderItemId: 'soi-1', inventoryItemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: 'kg',
+  plannedDate: '2026-11-18', quantity: 40, delivered: 10, remaining: 30, status: 'Overdue', partial: true, daysLate: 3, onHand: 5, shortage: 25,
+  notes: 'Truk pagi',
+};
+const PLAN = {
+  ...page([PLAN_ROW, { ...PLAN_ROW, key: 'soi-2:default', slotId: null, explicit: false, salesOrderItemId: 'soi-2', inventoryItemId: null, itemCode: null,
+    itemName: 'Karung', unit: 'pcs', plannedDate: null, status: 'Unscheduled', partial: false, daysLate: 0, onHand: null, shortage: null, delivered: 0,
+    remaining: 100, quantity: 100, notes: null }]),
+  asOf: '2026-11-21',
+  summary: { overdue: { rows: 1, orders: 1 }, dueToday: { rows: 0, orders: 0 }, soon: { rows: 0, orders: 0 }, upcoming: { rows: 0, orders: 0 },
+    unscheduled: { rows: 1, orders: 1 }, short: { rows: 1 } },
+};
+const PERF_TALLY = { rows: 4, onTime: 2, late: 1, openLate: 1, notDue: 0, onTimePct: 50, avgDaysLate: 2.5 };
+const PERF = {
+  from: '2026-09-01', to: '2026-11-21', toleranceDays: 0, asOf: '2026-11-21', totals: PERF_TALLY,
+  byCustomer: [{ partyId: 'c1', partyName: 'PT Pelanggan Uji', ...PERF_TALLY }], byMonth: [{ month: '2026-11', ...PERF_TALLY }],
+  lateRows: [
+    { key: 'sch-1', salesOrderId: 'so-1', soNumber: 'PSN-202611-0001', partyName: 'PT Pelanggan Uji', itemName: ITEM.name, unit: 'kg',
+      plannedDate: '2026-11-18', quantity: 40, delivered: 10, completedOn: null, completedBy: null, daysLate: 3, outcome: 'OpenLate' },
+    { key: 'sch-0', salesOrderId: 'so-1', soNumber: 'PSN-202611-0001', partyName: 'PT Pelanggan Uji', itemName: ITEM.name, unit: 'kg',
+      plannedDate: '2026-11-10', quantity: 40, delivered: 40, completedOn: '2026-11-12', completedBy: 'SJ-202611-0003', daysLate: 2, outcome: 'Late' },
+  ],
+  lateRowCount: 2,
+};
+const SLOT = { notes: null, partial: false, completedOn: null, completedBy: null, daysLate: 0, onTime: null };
+const ORDER_SCHEDULE = {
+  salesOrderId: 'so-1', soNumber: 'PSN-202611-0001', status: 'PartiallyDelivered', soDate: '2026-11-01', expectedDelivery: '2026-11-18',
+  asOf: '2026-11-21', editable: true, reasonRequired: true,
+  lines: [
+    { salesOrderItemId: 'soi-1', itemName: ITEM.name, itemCode: ITEM.code, unit: 'kg', quantity: 100, delivered: 50, explicit: true, slots: [
+      { ...SLOT, id: 'sch-0', date: '2026-11-10', quantity: 40, delivered: 40, remaining: 0, status: 'Delivered', completedOn: '2026-11-12',
+        completedBy: 'SJ-202611-0003', daysLate: 2, onTime: false },
+      { ...SLOT, id: 'sch-1', date: '2026-11-18', quantity: 40, notes: 'Truk pagi', delivered: 10, remaining: 30, status: 'Overdue', partial: true, daysLate: 3 },
+      { ...SLOT, id: 'sch-2', date: '2026-12-02', quantity: 20, delivered: 0, remaining: 20, status: 'Upcoming' },
+    ] },
+    { salesOrderItemId: 'soi-2', itemName: 'Karung', itemCode: null, unit: 'pcs', quantity: 100, delivered: 0, explicit: false, slots: [
+      { ...SLOT, id: null, date: '2026-11-18', quantity: 100, delivered: 0, remaining: 100, status: 'Overdue', daysLate: 3 },
+    ] },
+  ],
+  logs: [{ id: 'log-1', createdAt: '2026-11-15T03:00:00.000Z', changedBy: 'Admin', reason: 'Permintaan pelanggan', changes: [
+    { salesOrderItemId: 'soi-1', itemName: ITEM.name, unit: 'kg', before: null,
+      after: [{ date: '2026-11-10', quantity: 40 }, { date: '2026-11-18', quantity: 40 }, { date: '2026-12-02', quantity: 20 }] },
+  ] }],
+};
+
 const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
+  [/\/delivery-schedule\/performance$/, () => PERF],
+  [/\/delivery-schedule$/, () => PLAN],
+  [/\/sales-orders\/so-1\/schedule$/, () => ORDER_SCHEDULE],
   [/\/warehouses$/, () => [WH]],
   [/\/inventory\/items$/, () => ({ data: [ITEM] })],
   [/\/inventory\/production-processes$/, () => ({ data: [{ id: 'p1', name: 'Huller', isActive: true }] })],
@@ -734,6 +787,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Harga, Diskon & Kredit', path: '/sales-pricing', element: <SalesPricing />, title: idPricing.page.title,
     tabs: ['credit', 'lists', 'discounts', 'settings'] },
   { name: 'Rebate & Komisi', path: '/sales-incentives', element: <SalesIncentives />, title: idIncentive.page.title, tabs: ['rebates', 'commission', 'setup'] },
+  { name: 'Jadwal Kirim', path: '/delivery-schedule', element: <DeliverySchedule />, title: idSchedule.page.title, tabs: ['plan', 'performance'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
   { name: 'Konsolidasi', path: '/consolidation', element: <Consolidation />, title: idKon.page.title,
     tabs: ['worksheet', 'balances', 'adjustments', 'entities'] },
@@ -891,6 +945,51 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       expect(screen.getByText(idIncentive.commission.adjustmentNote)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'KMS-202611-0001' })).toBeInTheDocument();
       await waitFor(() => expect(screen.getByRole('button', { name: idIncentive.commission.post })).toBeEnabled());
+      noErrors();
+    });
+
+    it('Jadwal Kirim: rencana terlambat & stok kurang, ketepatan kirim, bagian jadwal di SO, dan dialog atur jadwal', async () => {
+      const user = userEvent.setup();
+      const plan = renderAt('/delivery-schedule', <DeliverySchedule />);
+      await settled(idSchedule.page.title);
+      expect(await screen.findByText('Kurang 25 kg')).toBeInTheDocument();
+      expect(screen.getByText('Terlambat 3 hari')).toBeInTheDocument();
+      expect(screen.getByText(idSchedule.plan.noStockItem)).toBeInTheDocument();
+      expect(screen.getByText('terkirim 10 dari 40')).toBeInTheDocument();
+      const cards = within(screen.getByRole('group', { name: idSchedule.plan.summaryLabel })).getAllByRole('button');
+      expect(cards).toHaveLength(6);
+      await user.click(cards[0]);
+      await waitFor(() => expect(cards[0]).toHaveAttribute('aria-pressed', 'true'));
+      noErrors();
+      plan.unmount();
+
+      const perf = renderAt('/delivery-schedule?tab=performance', <DeliverySchedule />);
+      await settled(idSchedule.page.title);
+      expect((await screen.findAllByText('50%')).length).toBeGreaterThan(0);
+      expect(screen.getByText('SJ-202611-0003')).toBeInTheDocument();
+      expect(screen.getByText('Belum lengkap · terkirim 10 kg')).toBeInTheDocument();
+      expect(screen.getByText('2,5 hari')).toBeInTheDocument();
+      noErrors();
+      perf.unmount();
+
+      renderAt('/sales-orders', <OrderScheduleSection soId="so-1" canEdit />);
+      expect(await screen.findByText('Terkirim, terlambat 2 hari')).toBeInTheDocument();
+      expect(screen.getByText(idSchedule.status.partial)).toBeInTheDocument();
+      expect(screen.getByText('Lengkap 12 Nov 2026 · SJ-202611-0003')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Riwayat perubahan jadwal (1)' }));
+      expect(screen.getByText('Alasan: Permintaan pelanggan')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: idSchedule.section.edit }));
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText('Terjadwal 100 kg, sudah sama dengan pesanan.')).toBeInTheDocument();
+      expect(within(dialog).getByText('Ikut tanggal kirim SO: 18 Nov 2026.')).toBeInTheDocument();
+      await user.click(within(dialog).getAllByRole('button', { name: idSchedule.dialog.split.open })[0]);
+      await user.click(within(dialog).getByRole('button', { name: idSchedule.dialog.split.apply }));
+      expect(within(dialog).getAllByLabelText(/Tanggal kirim \d/)).toHaveLength(4);
+      expect(within(dialog).getByText('Terjadwal 100 kg, sudah sama dengan pesanan.')).toBeInTheDocument();
+      const save = within(dialog).getByRole('button', { name: idSchedule.dialog.save });
+      expect(save).toBeDisabled();
+      await user.type(within(dialog).getByLabelText(/Alasan perubahan/), 'Permintaan pelanggan');
+      expect(save).toBeEnabled();
       noErrors();
     });
 

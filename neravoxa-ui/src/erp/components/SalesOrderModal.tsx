@@ -28,6 +28,8 @@ import { unitOptions } from '@/components/sales-a/invoice-units';
 
 interface SOItem {
   id: string;
+  /** Id baris SO yang diedit (jadwal kirim baris itu ikut pindah ke baris baru). */
+  sourceItemId?: string;
   /** product = dikirim lewat Surat Jalan; service = jasa, langsung ditagih di invoice. */
   itemType: 'product' | 'service';
   serviceItemId: string;
@@ -171,6 +173,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
       if (editTarget.items?.length) {
         setItems(editTarget.items.map((it: any) => ({
           id: crypto.randomUUID(),
+          sourceItemId: editTarget.id ? it.id : undefined,
           itemType: it.itemType === 'service' ? 'service' : 'product',
           serviceItemId: it.serviceItemId || '',
           inventoryItemId: it.inventoryItemId || '',
@@ -271,6 +274,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
           discount: it.discount,
           amount: computeAmount(it.quantity, it.rate, it.discount),
           description: it.description || null,
+          sourceItemId: isEdit ? (it.sourceItemId ?? null) : null,
         })),
       };
       if (isEdit) {
@@ -282,6 +286,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sales-orders'] });
+      if (isEdit) queryClient.invalidateQueries({ queryKey: ['sales-order-schedule', editTarget.id] });
       toast.success(isEdit ? t('salesOrderModal.toast.updated') : t('salesOrderModal.toast.created'));
       onClose();
     },

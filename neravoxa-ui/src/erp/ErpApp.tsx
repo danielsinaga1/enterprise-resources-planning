@@ -67,6 +67,7 @@ const ProductionOrdersPage = lazyPage(() => import('./pages/ProductionOrders'));
 const QualityPage = lazyPage(() => import('./pages/Quality'));
 const SalesPricingPage = lazyPage(() => import('./pages/SalesPricing'));
 const SalesIncentivesPage = lazyPage(() => import('./pages/SalesIncentives'));
+const DeliverySchedulePage = lazyPage(() => import('./pages/DeliverySchedule'));
 const StockReservationsPage = lazyPage(() => import('./pages/StockReservations'));
 const ApprovedSuppliersPage = lazyPage(() => import('./pages/ApprovedSuppliers'));
 const CostBudgetPage = lazyPage(() => import('./pages/CostBudget'));
@@ -124,6 +125,7 @@ export default function ErpApp() {
           <Route path="sales-orders" element={<Perm module="sales_order"><SalesOrders /></Perm>} />
           <Route path="sales-pricing" element={<Perm module="sales_order"><SalesPricingPage /></Perm>} />
           <Route path="sales-incentives" element={<Perm module="sales_order"><SalesIncentivesPage /></Perm>} />
+          <Route path="delivery-schedule" element={<Perm module="sales_order"><DeliverySchedulePage /></Perm>} />
           <Route path="approved-suppliers" element={<Perm module="purchase_order"><ApprovedSuppliersPage /></Perm>} />
           <Route path="cost-budget" element={<Perm module="journal"><CostBudgetPage /></Perm>} />
           <Route path="currencies" element={<Perm module="journal"><CurrenciesPage /></Perm>} />

@@ -22,8 +22,10 @@ final class FulfillmentRequests {
     // ───────────────────────────── Sales Order ─────────────────────────────
 
     /** {@code itemType}: product (dikirim lewat Surat Jalan) | service (jasa, langsung ditagih di invoice). */
+    /** {@code sourceItemId}: id baris SO lama saat edit Draft — jadwal kirimnya ikut pindah ke baris ini. */
     record SoItem(String inventoryItemId, String itemName, BigDecimal quantity, String unit, BigDecimal rate,
-                  BigDecimal discount, BigDecimal amount, String description, String itemType, String serviceItemId) {
+                  BigDecimal discount, BigDecimal amount, String description, String itemType, String serviceItemId,
+                  String sourceItemId) {
         boolean service() {
             return "service".equals(itemType);
         }
@@ -65,8 +67,9 @@ final class FulfillmentRequests {
             }
             boolean service = "service".equals(itemType);
             String serviceItemId = service ? Zod.truthy(Zod.nullableString(it, "serviceItemId")) : null;
+            String sourceItemId = Zod.truthy(Zod.nullableString(it, "sourceItemId"));
             items.add(new SoItem(service ? null : Zod.truthy(inventoryItemId), itemName, quantity, unit, rate, discount, amount,
-                    description, service ? "service" : "product", serviceItemId));
+                    description, service ? "service" : "product", serviceItemId, sourceItemId));
         }
         Zod.minItems(rawItems, 1, null);
         String notes = Zod.nullableString(o, "notes");

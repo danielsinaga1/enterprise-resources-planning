@@ -42,6 +42,7 @@ public class ErpMenuProvider {
                     i("Sales Order", "/sales-orders", "sales_order"),
                     i("Harga, Diskon & Kredit", "/sales-pricing", "sales_order"),
                     i("Rebate & Komisi", "/sales-incentives", "sales_order"),
+                    i("Jadwal Kirim", "/delivery-schedule", "sales_order"),
                     i("Surat Jalan", "/delivery-orders", "delivery_order"),
                     i("Invoice Penjualan", "/sales", "sales_invoice"),
                     i("Retur Penjualan", "/sales-returns", "sales_return"),
