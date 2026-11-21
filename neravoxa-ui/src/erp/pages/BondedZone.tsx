@@ -1,5 +1,5 @@
 /**
- * Kawasan Berikat (/bonded-zone); tab di ?tab= (documents | reports | check | master).
+ * Kawasan Berikat (/bonded-zone); tab di ?tab= (documents | scrap | reports | check | master).
  * IT Inventory: dokumen pabean ditautkan ke STT / surat jalan / gerakan stok; laporan pemasukan, pengeluaran, dan
  * mutasi dihitung dari ledger stok barang ber-kelompok KB di gudang berikat.
  */
@@ -14,10 +14,11 @@ import { PageHeader } from '@/components/shared';
 import DocumentsTab from '@/components/bonded/DocumentsTab';
 import ReportsTab from '@/components/bonded/ReportsTab';
 import CheckTab from '@/components/bonded/CheckTab';
+import ScrapTab from '@/components/bonded/ScrapTab';
 import MasterTab, { type MasterSection } from '@/components/bonded/MasterTab';
 import { useKbSettings } from '@/components/bonded/common';
 
-const TABS = ['documents', 'reports', 'check', 'master'] as const;
+const TABS = ['documents', 'scrap', 'reports', 'check', 'master'] as const;
 type Tab = (typeof TABS)[number];
 
 export default function BondedZone() {
@@ -50,6 +51,9 @@ export default function BondedZone() {
 
       <TabsContent value="documents" className="mt-0">
         {tab === 'documents' && <DocumentsTab canEdit={canEdit} canCancel={canCancel} />}
+      </TabsContent>
+      <TabsContent value="scrap" className="mt-0">
+        {tab === 'scrap' && <ScrapTab canEdit={canEdit} canCancel={canCancel} />}
       </TabsContent>
       <TabsContent value="reports" className="mt-0">
         {tab === 'reports' && <ReportsTab />}

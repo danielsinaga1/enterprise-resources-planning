@@ -312,7 +312,7 @@
   },
   "master": {
     "sectionsLabel": "Bagian master pajak",
-    "sections": { "company": "Perusahaan", "parties": "Mitra", "codes": "Jenis PPh", "units": "Kode satuan", "items": "Kode barang/jasa" },
+    "sections": { "company": "Perusahaan", "parties": "Mitra", "codes": "Jenis PPh", "units": "Kode satuan", "items": "Kode barang/jasa", "pphRules": "PPh pemasok × barang" },
     "company": {
       "title": "Profil pajak perusahaan",
       "incomplete": "Lengkapi agar berkas Coretax bisa diekspor",
@@ -355,7 +355,7 @@
       "trxCodeHint": "Otomatis: 03 untuk WAPU, 04 bila ada DPP nilai lain, selain itu 01.",
       "trxAuto": "Otomatis",
       "pphCode": "Jenis PPh default",
-      "pphCodeHint": "Untuk pemasok: jenis PPh bukti potong dan akun hutang PPh.",
+      "pphCodeHint": "Untuk pemasok: jenis PPh bukti potong, akun hutang PPh, dan PPh otomatis baris jasa (tanpa barang) di faktur pembelian.",
       "saved": "Identitas pajak disimpan."
     },
     "codes": {
@@ -399,12 +399,47 @@
       "unitHint": "Kosong = ikut pemetaan satuan \"{{unit}}\".",
       "fromUnit": "Ikut pemetaan satuan",
       "fallback": "default",
-      "pphHint": "Dipakai saat membuat bukti potong dari invoice.",
+      "pphHint": "Mengisi PPh % baris faktur pembelian secara otomatis dan dipakai saat membuat bukti potong. Aturan pemasok × barang menimpanya.",
       "edit": "Ubah kode pajak",
       "tableLabel": "Kode pajak item",
       "itemLabel": "item",
       "empty": "Tidak ada item.",
       "saved": "Kode pajak item disimpan."
+    },
+    "pphRules": {
+      "description": "Aturan PPh untuk pasangan pemasok × barang tertentu, menimpa jenis PPh default barang. Saat faktur pembelian dibuat, PPh % baris barang terisi otomatis dari aturan ini (lalu dari jenis PPh barang); baris jasa tanpa barang memakai jenis PPh default pemasok. Bukti potong memakai jenis PPh yang sama.",
+      "searchPlaceholder": "Pemasok / barang / kode PPh…",
+      "add": "Tambah aturan",
+      "addTitle": "Aturan PPh pemasok × barang",
+      "editTitle": "Ubah aturan PPh",
+      "dialogDescription": "Pilih pemasok dan barang, lalu tentukan jenis PPh-nya atau tandai tidak dipotong.",
+      "party": "Pemasok",
+      "partyPlaceholder": "Pilih pemasok",
+      "item": "Barang",
+      "itemPlaceholder": "Pilih barang",
+      "pph": "Jenis PPh",
+      "rate": "Tarif",
+      "special": "tarif khusus",
+      "exempt": "Tidak dipotong",
+      "inactiveCode": "Jenis PPh nonaktif; aturan diabaikan",
+      "mode": "Perlakuan PPh",
+      "modes": {
+        "withhold": "Dipotong PPh",
+        "exempt": "Tidak dipotong"
+      },
+      "rateOverride": "Tarif khusus (%)",
+      "rateOverrideHint": "Kosong = tarif jenis PPh ({{rate}}).",
+      "exemptHint": "Baris barang ini dari pemasok ini tidak dipotong PPh (mis. pemasok punya Surat Keterangan Bebas).",
+      "edit": "Ubah aturan",
+      "delete": "Hapus aturan",
+      "deleteTitle": "Hapus aturan PPh {{party}} × {{item}}?",
+      "deleteDescription": "Faktur pembelian berikutnya memakai jenis PPh default barang. Faktur yang sudah ada tidak berubah.",
+      "deleted": "Aturan PPh dihapus.",
+      "saved": "Aturan PPh disimpan.",
+      "tableLabel": "Aturan PPh pemasok × barang",
+      "itemLabel": "aturan",
+      "empty": "Belum ada aturan PPh pemasok × barang.",
+      "emptyHint": "Tanpa aturan, PPh baris faktur pembelian diambil dari jenis PPh default barang."
     }
   }
 }

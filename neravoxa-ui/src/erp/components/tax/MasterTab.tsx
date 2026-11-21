@@ -1,6 +1,7 @@
 /**
  * Master pajak: profil pajak perusahaan (PKP, NPWP, NITKU, tarif PPN, mode PPN Masukan terpisah), identitas pajak
- * mitra, jenis PPh (kode objek pajak), pemetaan satuan → kode satuan Coretax, dan kode barang/jasa per item.
+ * mitra, jenis PPh (kode objek pajak), pemetaan satuan → kode satuan Coretax, kode barang/jasa per item, dan aturan PPh
+ * pemasok × barang.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ConfirmDialog, DataTable, Field, FilterBar, RowActions, StatusBadge, listTableProps, type Paginated } from '@/components/shared';
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader } from '../sales/dialog-parts-b';
+import PphRulesSection from './PphRulesSection';
 import { dialogShellClass, NONE_VALUE } from '../sales/dialog-classes-b';
 import {
   ARTICLES,
@@ -36,7 +38,7 @@ import {
   type WhtCode,
 } from './common';
 
-const SECTIONS = ['company', 'parties', 'codes', 'units', 'items'] as const;
+const SECTIONS = ['company', 'parties', 'codes', 'units', 'items', 'pphRules'] as const;
 type Section = (typeof SECTIONS)[number];
 
 export default function MasterTab({ canEdit }: { canEdit: boolean }) {
@@ -63,6 +65,7 @@ export default function MasterTab({ canEdit }: { canEdit: boolean }) {
       {section === 'codes' && <CodesSection canEdit={canEdit} />}
       {section === 'units' && <UnitsSection canEdit={canEdit} />}
       {section === 'items' && <ItemsSection canEdit={canEdit} />}
+      {section === 'pphRules' && <PphRulesSection canEdit={canEdit} />}
     </div>
   );
 }

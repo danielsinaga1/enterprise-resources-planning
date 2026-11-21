@@ -83,6 +83,9 @@ public class ErpCogsService {
         } else if ("SalesReturn".equals(referenceType)) {
             label = "retur penjualan";
             where = "halaman Retur Penjualan";
+        } else if ("KbScrap".equals(referenceType)) {
+            label = "dokumen scrap Kawasan Berikat";
+            where = "menu Kawasan Berikat → Scrap";
         } else {
             return null;
         }

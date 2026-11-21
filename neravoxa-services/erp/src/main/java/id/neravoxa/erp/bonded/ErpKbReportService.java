@@ -280,6 +280,11 @@ public class ErpKbReportService {
                 + "WHERE m.is_cancelled = FALSE AND (m.reference_type IS NULL OR m.reference_type = 'Manual') AND m.movement_type IN ('In', 'Out') "
                 + "AND m.date >= " + utc("since") + " AND " + scope.warehouse("m.warehouse_id") + " AND "
                 + String.format(noLink, "StockMovement", "m.id") + " ORDER BY m.date LIMIT 500", p);
+        List<Map<String, Object>> scraps = jdbc.queryForList("SELECT e.id AS \"sourceId\", e.entry_number AS \"number\", "
+                + iso("CAST(e.date AS timestamp)") + " AS \"date\", e.source, CAST(count(m.id) AS int) AS \"lineCount\" FROM kb_scrap_entries e "
+                + String.format(kbMoves, KbSql.SRC_SCRAP, "e.id") + " WHERE e.kind = 'Dispose' AND e.status = 'Posted' AND CAST(e.date AS timestamp) >= "
+                + utc("since") + " AND " + String.format(noLink, KbSql.SRC_SCRAP, "e.id") + " GROUP BY e.id, e.entry_number, e.date, e.source "
+                + "ORDER BY e.date LIMIT 500", p);
         List<Map<String, Object>> unclassified = jdbc.queryForList("SELECT i.id AS \"itemId\", i.code AS \"itemCode\", i.name AS \"itemName\", "
                 + "i.unit, CAST(count(m.id) AS int) AS \"movementCount\" FROM stock_movements m JOIN inventory_items i ON i.id = m.item_id "
                 + "WHERE m.is_cancelled = FALSE AND m.date >= " + utc("since") + " AND " + scope.warehouse("m.warehouse_id")
@@ -287,10 +292,10 @@ public class ErpKbReportService {
                 + "GROUP BY i.id, i.code, i.name, i.unit ORDER BY count(m.id) DESC, i.code LIMIT 200", p);
         List<Map<String, Object>> enabled = jdbc.queryForList("SELECT is_enabled FROM kb_settings WHERE id = 'default'", map());
         return map("since", since.toString(), "enabled", !enabled.isEmpty() && Boolean.TRUE.equals(enabled.get(0).get("is_enabled")),
-                "receipts", receipts, "deliveries", deliveries, "movements", movements, "unclassifiedItems", unclassified,
+                "receipts", receipts, "deliveries", deliveries, "movements", movements, "scraps", scraps, "unclassifiedItems", unclassified,
                 "summary", map("receipts", receipts.size(), "deliveries", deliveries.size(), "movements", movements.size(),
-                        "unclassifiedItems", unclassified.size(),
-                        "total", receipts.size() + deliveries.size() + movements.size() + unclassified.size()));
+                        "scraps", scraps.size(), "unclassifiedItems", unclassified.size(),
+                        "total", receipts.size() + deliveries.size() + movements.size() + scraps.size() + unclassified.size()));
     }
 
 }

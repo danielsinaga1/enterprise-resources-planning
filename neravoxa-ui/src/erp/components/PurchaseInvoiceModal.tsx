@@ -19,6 +19,7 @@ import { defaultItem, computeLine, type InvoiceItem } from './purchase/invoice-i
 import { ThreeWayMatchPanel } from './purchase/ThreeWayMatchPanel';
 import { useMatchPreview } from './purchase/useMatchPreview';
 import { hasMatchVariance } from './purchase/three-way-match';
+import { defaultRate, lineDefault, usePphDefaults } from './purchase/usePphDefaults';
 
 const MAX_ATTACHMENTS = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -48,6 +49,8 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
   const [notes, setNotes] = useState(prefill?.notes ?? '');
   const [biayaLain, setBiayaLain] = useState(prefill?.biayaLain ?? 0);
   const [items, setItems] = useState<InvoiceItem[]>(prefill?.items && prefill.items.length > 0 ? prefill.items : [defaultItem()]);
+  // Baris yang PPh %-nya diisi pengguna (atau berasal dari invoice/pengajuan yang dibuka ulang) tidak ditimpa PPh otomatis.
+  const [pphTouched, setPphTouched] = useState<Set<string>>(() => new Set((prefill?.items ?? []).map((i) => i.id)));
 
   // Reset state when prefill changes (e.g. user edits a different invoice)
   React.useEffect(() => {
@@ -58,6 +61,7 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
       setNotes(prefill.notes ?? '');
       setBiayaLain(prefill.biayaLain ?? 0);
       if (prefill.items && prefill.items.length > 0) setItems(prefill.items);
+      setPphTouched(new Set((prefill.items ?? []).map((i) => i.id)));
     }
   }, [isOpen, prefill]);
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
@@ -202,6 +206,7 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
       setNotes('');
       setBiayaLain(0);
       setItems([defaultItem()]);
+      setPphTouched(new Set());
       setStagedFiles([]);
       setError('');
       onClose();
@@ -213,6 +218,7 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
   const addServiceItem = () => setItems([...items, defaultItem('service')]);
   const removeItem = (i: number) => setItems(items.filter((_, idx) => idx !== i));
   const updateItem = (i: number, field: keyof InvoiceItem, value: any) => {
+    if (field === 'pphPct') setPphTouched((prev) => new Set(prev).add(items[i].id));
     const next = [...items];
     next[i] = { ...next[i], [field]: value };
     // Auto-derive timbanganDiterima when refaksi/timbanganTruk change
@@ -257,6 +263,37 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
   const removeStagedFile = (idx: number) => setStagedFiles(stagedFiles.filter((_, i) => i !== idx));
 
   const lineCalcs = useMemo(() => items.map(computeLine), [items]);
+
+  // PPh otomatis: aturan pemasok × barang → jenis PPh barang (baris barang), default pemasok (baris jasa).
+  const pph = usePphDefaults(partyId, items.map((i) => i.inventoryItemId));
+  const pphLinesKey = items.map((i) => `${i.id}:${i.inventoryItemId}:${i.itemType}`).join('|');
+  React.useEffect(() => {
+    const d = pph.data;
+    if (!d || d.partyId !== partyId) return;
+    setItems((cur) => {
+      let changed = false;
+      const next = cur.map((it) => {
+        if (pphTouched.has(it.id)) return it;
+        const rate = defaultRate(lineDefault(d, it));
+        if (it.pphPct === rate) return it;
+        changed = true;
+        return { ...it, pphPct: rate };
+      });
+      return changed ? next : cur;
+    });
+  }, [pph.data, partyId, pphTouched, pphLinesKey]);
+  const pphHints = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const it of items) {
+      const def = pphTouched.has(it.id) ? null : lineDefault(pph.data, it);
+      if (!def) continue;
+      const source = t(`lineEditor.pphSource.${def.source}`);
+      out[it.id] = def.source === 'party-item-exempt'
+        ? t('lineEditor.pphAutoExempt', { source })
+        : t('lineEditor.pphAutoRate', { code: def.code ?? '', rate: formatNumber(Number(def.rate), { maxDecimals: 2 }), source });
+    }
+    return out;
+  }, [items, pph.data, pphTouched, t]);
   const subtotalItems = lineCalcs.reduce((s, c) => s + c.hargaAkhir, 0);
   const totalPpn = lineCalcs.reduce((s, c) => s + c.ppn, 0);
   const totalPph = lineCalcs.reduce((s, c) => s + c.pph, 0);
@@ -449,6 +486,7 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
           lineCalcs={lineCalcs}
           inventoryItems={inventoryItems}
           onUpdate={(i, field, value) => updateItem(i, field, value)}
+          pphHints={pphHints}
           onSelectInventory={selectInventoryItem}
           onRemove={removeItem}
           onAddMaterial={addItem}

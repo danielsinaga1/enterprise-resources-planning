@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.25.0': {
+    title: 'Automatic Supplier × Item Withholding & Bonded Zone Scrap',
+    changes: [
+      'Tax → Master → Supplier × item withholding: withholding type rules per supplier and item pair, with a special rate or not withheld',
+      'The withholding % on purchase invoice lines fills in automatically from supplier × item rules, the item\'s type, or the supplier default for service lines',
+      'Withholding slips use the type from the same rules',
+      'Bonded Zone → Scrap: record scrap as it arises (production, damaged goods, process waste) and its destruction, with where scrap came from and went to',
+      'Scrap destruction can be recorded on a destruction report customs document right away and shows up in Checks until it is',
+    ],
+  },
   '4.24.0': {
     title: 'Group Consolidation',
     changes: [

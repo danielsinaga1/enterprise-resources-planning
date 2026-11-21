@@ -312,7 +312,7 @@
   },
   "master": {
     "sectionsLabel": "Tax master sections",
-    "sections": { "company": "Company", "parties": "Partners", "codes": "Withholding types", "units": "Unit codes", "items": "Goods/service codes" },
+    "sections": { "company": "Company", "parties": "Partners", "codes": "Withholding types", "units": "Unit codes", "items": "Goods/service codes", "pphRules": "Supplier × item withholding" },
     "company": {
       "title": "Company tax profile",
       "incomplete": "Complete this to export Coretax files",
@@ -355,7 +355,7 @@
       "trxCodeHint": "Automatic: 03 for VAT collectors, 04 when another tax base applies, otherwise 01.",
       "trxAuto": "Automatic",
       "pphCode": "Default withholding type",
-      "pphCodeHint": "For suppliers: the slip's withholding type and payable account.",
+      "pphCodeHint": "For suppliers: the slip's withholding type, the payable account, and the automatic withholding on service lines (no item) of purchase invoices.",
       "saved": "Tax identity saved."
     },
     "codes": {
@@ -399,12 +399,47 @@
       "unitHint": "Empty = follow the mapping for unit \"{{unit}}\".",
       "fromUnit": "Follow unit mapping",
       "fallback": "default",
-      "pphHint": "Used when creating slips from invoices.",
+      "pphHint": "Fills the withholding % on purchase invoice lines automatically and is used when creating slips. Supplier × item rules override it.",
       "edit": "Edit tax codes",
       "tableLabel": "Item tax codes",
       "itemLabel": "items",
       "empty": "No items.",
       "saved": "Item tax codes saved."
+    },
+    "pphRules": {
+      "description": "Withholding rules for a specific supplier × item pair; they override the item's default withholding type. When a purchase invoice is created, the withholding % of item lines is filled from these rules (then from the item's type); service lines without an item use the supplier's default type. Slips use the same type.",
+      "searchPlaceholder": "Supplier / item / withholding code…",
+      "add": "Add rule",
+      "addTitle": "Supplier × item withholding rule",
+      "editTitle": "Edit withholding rule",
+      "dialogDescription": "Choose the supplier and item, then set the withholding type or mark it as not withheld.",
+      "party": "Supplier",
+      "partyPlaceholder": "Choose a supplier",
+      "item": "Item",
+      "itemPlaceholder": "Choose an item",
+      "pph": "Withholding type",
+      "rate": "Rate",
+      "special": "special rate",
+      "exempt": "Not withheld",
+      "inactiveCode": "Withholding type inactive; rule ignored",
+      "mode": "Withholding treatment",
+      "modes": {
+        "withhold": "Withheld",
+        "exempt": "Not withheld"
+      },
+      "rateOverride": "Special rate (%)",
+      "rateOverrideHint": "Blank = the type's rate ({{rate}}).",
+      "exemptHint": "Lines for this item from this supplier are not withheld (for example, the supplier holds an exemption certificate).",
+      "edit": "Edit rule",
+      "delete": "Delete rule",
+      "deleteTitle": "Delete the {{party}} × {{item}} withholding rule?",
+      "deleteDescription": "Later purchase invoices use the item's default withholding type. Existing invoices don't change.",
+      "deleted": "Withholding rule deleted.",
+      "saved": "Withholding rule saved.",
+      "tableLabel": "Supplier × item withholding rules",
+      "itemLabel": "rule",
+      "empty": "No supplier × item withholding rules yet.",
+      "emptyHint": "Without a rule, purchase invoice lines take the withholding from the item's default type."
     }
   }
 }

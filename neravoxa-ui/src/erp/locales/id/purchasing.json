@@ -36,6 +36,9 @@
     "printPdf": "Cetak PDF"
   },
   "lineEditor": {
+    "pphAutoRate": "Otomatis {{code}} · {{rate}}% ({{source}})",
+    "pphAutoExempt": "Tidak dipotong ({{source}})",
+    "pphSource": { "party-item": "aturan pemasok × barang", "party-item-exempt": "aturan pemasok × barang", "item": "jenis PPh barang", "party": "default pemasok" },
     "title": "Daftar Barang",
     "addMaterial": "Tambah Bahan",
     "addService": "Tambah Jasa/Biaya",

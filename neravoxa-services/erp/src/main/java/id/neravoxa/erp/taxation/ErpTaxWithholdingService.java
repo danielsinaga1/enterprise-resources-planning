@@ -157,9 +157,12 @@ public class ErpTaxWithholdingService {
             String partyCode = out ? profiles.party(partyId).pphCodeId() : null;
             List<Map<String, Object>> groups = out
                     ? jdbc.queryForList("SELECT s.pph_pct AS rate, s.code_id, SUM(s.sub) AS base, SUM(round(s.sub * s.pph_pct / 100, 2)) AS amount "
-                    + "FROM (SELECT round(i.quantity * i.rate * (1 - i.discount / 100), 2) AS sub, i.pph_pct, t.pph_code_id AS code_id "
-                    + "FROM purchase_invoice_items i LEFT JOIN tax_item_profiles t ON t.ref_type = 'inventory' AND t.ref_id = i.inventory_item_id "
-                    + "WHERE i.purchase_invoice_id = :id AND i.pph_pct > 0) s GROUP BY s.pph_pct, s.code_id ORDER BY s.pph_pct", map("id", sourceId))
+                    + "FROM (SELECT round(i.quantity * i.rate * (1 - i.discount / 100), 2) AS sub, i.pph_pct, "
+                    + "COALESCE(r.pph_code_id, t.pph_code_id) AS code_id FROM purchase_invoice_items i "
+                    + "LEFT JOIN tax_party_item_pph r ON r.party_id = :party AND r.item_id = i.inventory_item_id "
+                    + "LEFT JOIN tax_item_profiles t ON t.ref_type = 'inventory' AND t.ref_id = i.inventory_item_id "
+                    + "WHERE i.purchase_invoice_id = :id AND i.pph_pct > 0) s GROUP BY s.pph_pct, s.code_id ORDER BY s.pph_pct",
+                    map("id", sourceId, "party", partyId))
                     : jdbc.queryForList("SELECT i.pph_pct AS rate, t.pph_code_id AS code_id, SUM(i.amount) AS base, "
                     + "round(SUM(i.amount * i.pph_pct / 100), 2) AS amount FROM sales_invoice_items i LEFT JOIN tax_item_profiles t ON "
                     + "(t.ref_type = 'service' AND t.ref_id = i.service_item_id) OR (t.ref_type = 'inventory' AND t.ref_id = i.inventory_item_id) "

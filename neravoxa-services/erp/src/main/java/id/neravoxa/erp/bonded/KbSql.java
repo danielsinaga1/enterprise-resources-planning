@@ -32,7 +32,8 @@ final class KbSql {
     static final String SRC_RECEIPT = "GoodsReceipt";
     static final String SRC_DELIVERY = "DeliveryOrder";
     static final String SRC_MOVEMENT = "StockMovement";
-    static final List<String> SOURCE_TYPES = List.of(SRC_RECEIPT, SRC_DELIVERY, SRC_MOVEMENT);
+    static final String SRC_SCRAP = "KbScrap";
+    static final List<String> SOURCE_TYPES = List.of(SRC_RECEIPT, SRC_DELIVERY, SRC_MOVEMENT, SRC_SCRAP);
 
     /** Kelompok barang KB (kolom kb_item_profiles.category). */
     static final List<String> CATEGORIES = List.of("BahanBaku", "BahanPenolong", "BarangJadi", "BarangSisa", "Mesin", "Peralatan");
@@ -117,6 +118,7 @@ final class KbSql {
             case SRC_RECEIPT -> "STT";
             case SRC_DELIVERY -> "Surat jalan";
             case SRC_MOVEMENT -> "Gerakan stok";
+            case SRC_SCRAP -> "Dokumen scrap";
             default -> sourceType;
         };
     }

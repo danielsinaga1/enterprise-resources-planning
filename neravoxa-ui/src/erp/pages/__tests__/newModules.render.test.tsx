@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -258,6 +258,13 @@ const KON_IMPORT = {
   importedByName: 'Admin', unmappedCount: 2, icLineCount: 2,
 };
 
+const KB_SCRAP = {
+  id: 'scr-1', entryNumber: 'KBS-202611-0001', date: '2026-11-19', kind: 'Generate', source: 'Damaged', status: 'Posted', warehouseId: WH.id,
+  warehouseName: WH.name, productionRunNumber: null, offsetAccountNumber: '6.38', offsetAccountName: 'Selisih Persediaan', notes: 'Gabah basah',
+  cancelReason: null, createdByName: 'Admin', createdAt: '2026-11-19T02:00:00.000Z', cancelledByName: null, cancelledAt: null, customsDocument: null,
+  lineCount: 1, items: 'Sekam', totalQty: 8,
+};
+
 const PICK = {
   id: 'pl-9', pickNumber: 'PL-202611-0001', date: '2026-11-17', status: 'Open', warehouseId: WH.id, warehouseName: WH.name, salesOrderId: 'so-1',
   soNumber: 'PSN-202611-0001', customerName: 'PT Pelanggan Uji', notes: null, deliveryOrderId: null, doNumber: null, doStatus: null, pickedAt: null,
@@ -286,13 +293,32 @@ const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
     withholdingByArticle: [] })],
   [/\/taxation\/vat-settlements$/, () => []],
   [/\/taxation\/unit-codes$/, () => ({ data: [{ unit: 'kg', unitCode: 'UM.0003' }], unmapped: [] })],
+  [/\/taxation\/pph-rules$/, () => page([
+    { id: 'pr-1', partyId: 's1', partyName: 'PT Pemasok Sewa', itemId: 'item-1', itemCode: 'BRS', itemName: 'Sewa forklift', unit: 'unit',
+      pphCodeId: 'w1', pphCode: '24-104-01', pphName: 'Jasa teknik', article: 'PPh23', codeRate: 2, codeActive: true, rateOverride: 4,
+      notes: 'Tanpa NPWP', updatedAt: '2026-11-20T01:00:00.000Z', updatedByName: 'Admin', exempt: false, rate: 4 },
+    { id: 'pr-2', partyId: 's1', partyName: 'PT Pemasok Sewa', itemId: 'item-2', itemCode: 'SPR', itemName: 'Suku cadang', unit: 'pcs',
+      pphCodeId: null, pphCode: null, pphName: null, article: null, codeRate: null, codeActive: null, rateOverride: null, notes: null,
+      updatedAt: '2026-11-20T01:00:00.000Z', updatedByName: 'Admin', exempt: true, rate: 0 }])],
   // Kawasan Berikat
   [/\/bonded\/settings$/, () => ({ isEnabled: true, operatorName: 'PT Uji Berikat', licenseNumber: 'KEP-1', licenseDate: '2026-01-01', customsOffice: 'KPPBC',
     startDate: '2026-11-01', allWarehousesBonded: true, warehouses: [{ id: WH.id, code: WH.code, name: WH.name, isActive: true, isBonded: true }],
     unclassifiedItems: 0 })],
   [/\/bonded\/document-types$/, () => [{ id: 'dt1', code: 'BC 2.3', direction: 'In', name: 'Impor ke TPB', isActive: true, sortOrder: 1, usedCount: 0 }]],
   [/\/bonded\/reports\/check$/, () => ({ since: '2026-11-01', enabled: true, receipts: [], deliveries: [], movements: [], unclassifiedItems: [],
-    summary: { receipts: 0, deliveries: 0, movements: 0, unclassifiedItems: 0, total: 0 } })],
+    scraps: [{ sourceId: 'scr-2', number: 'KBS-202611-0002', date: '2026-11-19T00:00:00.000Z', source: 'Destruction', lineCount: 1 }],
+    summary: { receipts: 0, deliveries: 0, movements: 0, scraps: 1, unclassifiedItems: 0, total: 1 } })],
+  [/\/bonded\/scrap\/summary$/, () => ({ startDate: '2026-11-01', endDate: '2026-11-20', totals: {}, data: [
+    { itemId: 'sc-1', itemCode: 'SCR', itemName: 'Sekam', unit: 'kg', hsCode: '1213.00.00', fromProductionEntry: 0, fromDamaged: 8, fromProcess: 0,
+      fromProductionRun: 40, otherIn: 0, destroyed: 6, sold: 20, otherOut: 0, closing: 22 }] })],
+  [/\/bonded\/scrap\/scr-1$/, () => ({ ...KB_SCRAP, lines: [{ lineNo: 1, scrapItemId: 'sc-1', scrapItemCode: 'SCR', scrapItemName: 'Sekam', unit: 'kg',
+    hsCode: '1213.00.00', quantity: 8, unitValue: 2000, sourceItemId: 'gabah', sourceItemCode: 'GBH', sourceItemName: 'Gabah', sourceUnit: 'kg',
+    sourceQuantity: 10, reason: 'Basah', scrapMovementNumber: 'SM-202611-0201', scrapValue: 16000, sourceMovementNumber: 'SM-202611-0200',
+    sourceValue: 100000 }] })],
+  [/\/bonded\/scrap$/, () => page([KB_SCRAP, { ...KB_SCRAP, id: 'scr-2', entryNumber: 'KBS-202611-0002', kind: 'Dispose', source: 'Destruction',
+    offsetAccountNumber: '6.38', offsetAccountName: 'Selisih Persediaan', customsDocument: null, totalQty: 6 }])],
+  [/\/bonded\/items$/, () => page([{ id: 'sc-1', code: 'SCR', name: 'Sekam', unit: 'kg', itemCategory: null, kbCategory: 'BarangSisa', hsCode: null,
+    currentStock: 22 }])],
   [/\/bonded\/reports\/mutation$/, () => ({ data: [], allWarehousesBonded: true, totals: { items: 0, withDifference: 0 } })],
   // Permintaan Pembelian
   [/\/pr-approvals\/inbox$/, () => []],
@@ -630,7 +656,8 @@ async function settled(title: string) {
 
 const PAGES: Array<{ name: string; path: string; element: ReactElement; title: string; tabs: string[] }> = [
   { name: 'Pajak', path: '/tax', element: <Tax />, title: idTax.page.title, tabs: ['output', 'input', 'withholding', 'period', 'master'] },
-  { name: 'Kawasan Berikat', path: '/bonded-zone', element: <BondedZone />, title: idBonded.page.title, tabs: ['documents', 'reports', 'check', 'master'] },
+  { name: 'Kawasan Berikat', path: '/bonded-zone', element: <BondedZone />, title: idBonded.page.title,
+    tabs: ['documents', 'scrap', 'reports', 'check', 'master'] },
   { name: 'Permintaan Pembelian', path: '/purchase-requisitions', element: <PurchaseRequisitions />, title: idRequisition.page.title,
     tabs: ['requisitions', 'approvals', 'rfqs', 'matrix'] },
   { name: 'Lot & Rak', path: '/lot-bin', element: <LotBin />, title: idLotbin.page.title, tabs: ['stock', 'pending', 'expiry', 'transfers', 'master'] },
@@ -716,6 +743,44 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
   // Dialog bertahap (klik → muat → isi) bisa melewati batas bawaan 5 detik di mesin yang sedang sibuk.
   describe('form & dialog utama terbuka', { timeout: 20_000 }, () => {
     const noErrors = () => expect(errors, errors.join('\n')).toEqual([]);
+
+    it('Sisa KPI: aturan PPh pemasok × barang dan scrap Kawasan Berikat (ringkasan, detail, pemusnahan di pemeriksaan)', async () => {
+      const user = userEvent.setup();
+      const tax = renderAt('/tax?tab=master', <Tax />);
+      await settled(idTax.page.title);
+      await user.click(screen.getByRole('button', { name: idTax.master.sections.pphRules }));
+      expect(await screen.findByText('Sewa forklift')).toBeInTheDocument();
+      expect(screen.getByText(idTax.master.pphRules.exempt)).toBeInTheDocument();
+      expect(screen.getByText(idTax.master.pphRules.special)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: idTax.master.pphRules.add }));
+      const rule = await screen.findByRole('dialog');
+      await user.click(within(rule).getByRole('button', { name: idTax.master.pphRules.modes.exempt }));
+      expect(within(rule).getByText(idTax.master.pphRules.exemptHint)).toBeInTheDocument();
+      noErrors();
+      tax.unmount();
+
+      const kb = renderAt('/bonded-zone?tab=scrap&open=scr-1', <BondedZone />);
+      await settled(idBonded.page.title);
+      const detail = await screen.findByRole('dialog');
+      expect(await within(detail).findByText('SM-202611-0200', { exact: false })).toBeInTheDocument();
+      expect(within(detail).getByRole('button', { name: idBonded.scrap.cancel })).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      expect(await screen.findByText(idBonded.scrap.summaryTitle)).toBeInTheDocument();
+      expect(screen.getByText('KBS-202611-0002')).toBeInTheDocument();
+      expect(screen.getByText(idBonded.scrap.noCustoms)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: idBonded.scrap.createGenerate }));
+      const create = await screen.findByRole('dialog');
+      expect(within(create).getByText(idBonded.scrap.sourceHints.Damaged)).toBeInTheDocument();
+      expect(within(create).getAllByText(idBonded.scrap.form.sourceItem).length).toBeGreaterThan(0);
+      noErrors();
+      kb.unmount();
+
+      renderAt('/bonded-zone?tab=check', <BondedZone />);
+      await settled(idBonded.page.title);
+      expect(await screen.findByText('KBS-202611-0002')).toBeInTheDocument();
+      expect(screen.getByText(idBonded.check.scraps, { exact: false })).toBeInTheDocument();
+      noErrors();
+    });
 
     it('Konsolidasi: atribusi KNP, masalah, lembar kerja per entitas, eliminasi, kurs, impor neraca saldo, dan pemetaan akun', async () => {
       const user = userEvent.setup();

@@ -57,7 +57,7 @@
   STT titipannya. Order hanya bisa dibatalkan bila tidak ada dokumen aktif maupun invoice.
 
 ## Kawasan Berikat (IT Inventory)
-- Menu: Persediaan & Produksi → Kawasan Berikat. Tab: Dokumen Pabean, Laporan IT Inventory, Pemeriksaan, Master.
+- Menu: Persediaan & Produksi → Kawasan Berikat. Tab: Dokumen Pabean, Scrap, Laporan IT Inventory, Pemeriksaan, Master.
 - Master → Profil & gudang: aktifkan pencatatan, isi nama penyelenggara, nomor/tanggal izin (SKEP), kantor pabean
   pengawas, tanggal mulai pencatatan, dan gudang berikat (bawaan: semua gudang). Master → Kelompok barang: beri setiap
   item kelompok KB (bahan baku, bahan penolong, barang jadi, barang sisa & scrap, mesin, peralatan) dan pos tarif HS;
@@ -68,13 +68,20 @@
   gerakan stok manual In/Out yang dinaungi. Baris barang diambil langsung dari gerakan stok dokumen tersebut; nilai
   pabean dibagi ke baris sesuai nilai persediaan. Satu STT/surat jalan hanya boleh di satu dokumen pabean aktif, dan
   dokumen barang yang sudah tertaut tidak bisa dibatalkan sebelum dokumen pabeannya dibatalkan.
-- Pemusnahan scrap: catat gerakan stok manual Out untuk barang sisa, lalu tautkan ke dokumen "BA Pemusnahan".
+- Scrap: Catat scrap untuk scrap yang timbul di dalam kawasan — asal Produksi, Barang rusak/reject (isi barang asal dan
+  jumlahnya; barang asal keluar dari persediaan), Sisa proses, atau Lainnya — dengan nilai taksiran per satuan (boleh 0).
+  Barang scrap harus berkelompok Barang sisa & scrap. Pemusnahan scrap mengeluarkan scrap pada harga rata-rata; setelah
+  disimpan, catat dokumen "BA Pemusnahan" (tombol Catat dokumen di detail, atau pilih "Dokumen scrap" saat membuat dokumen
+  pabean). Nilainya dibukukan lawan akun Selisih Persediaan (bisa diganti). Batalkan dokumen scrap dengan alasan; ditolak
+  bila scrapnya sudah terpakai atau pemusnahannya sudah tercatat di dokumen pabean. Ringkasan di atas tab menampilkan asal
+  scrap (data produksi, dokumen scrap per asal) dan tujuannya (dimusnahkan, dijual lewat surat jalan, lainnya) per periode.
+  Penjualan scrap tetap lewat surat jalan dan dokumen pabean pengeluarannya.
 - Laporan IT Inventory (bisa diunduh Excel): pemasukan & pengeluaran per dokumen pabean; mutasi per kelompok (saldo
   awal, pemasukan, pengeluaran, penyesuaian, saldo akhir, hasil stock opname terakhir di periode, selisih); konversi
   produksi (bahan dipakai → hasil & produk samping). Pindah gudang antar-gudang berikat tidak dihitung; penyesuaian =
   hasil opname & penyesuaian manual.
-- Pemeriksaan: STT, surat jalan, dan gerakan manual berisi barang KB di gudang berikat yang belum punya dokumen pabean
-  (tombol Catat dokumen), serta item yang bergerak di gudang berikat tanpa kelompok.
+- Pemeriksaan: STT, surat jalan, gerakan manual, dan pemusnahan scrap berisi barang KB di gudang berikat yang belum punya
+  dokumen pabean (tombol Catat dokumen), serta item yang bergerak di gudang berikat tanpa kelompok.
 - Akses petugas Bea Cukai: buat role di Manajemen User dengan hak Lihat modul Kawasan Berikat saja.
 
 ## Lot & Rak (lot/batch, kedaluwarsa, lokasi rak)

@@ -13,7 +13,7 @@ export const CATEGORIES = ['BahanBaku', 'BahanPenolong', 'BarangJadi', 'BarangSi
 export type Category = (typeof CATEGORIES)[number];
 export const GROUPS = ['material', 'finished', 'scrap', 'equipment'] as const;
 export type Group = (typeof GROUPS)[number];
-export type SourceType = 'GoodsReceipt' | 'DeliveryOrder' | 'StockMovement';
+export type SourceType = 'GoodsReceipt' | 'DeliveryOrder' | 'StockMovement' | 'KbScrap';
 
 export interface KbWarehouse {
   id: string;

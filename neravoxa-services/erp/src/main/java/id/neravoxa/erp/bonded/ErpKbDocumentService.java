@@ -149,6 +149,8 @@ public class ErpKbDocumentService {
         d.put("sources", jdbc.queryForList("SELECT l.source_type AS \"sourceType\", l.source_id AS \"sourceId\", l.source_number AS \"sourceNumber\", "
                 + "CASE l.source_type WHEN 'GoodsReceipt' THEN (SELECT g.status FROM goods_receipts g WHERE g.id = l.source_id) "
                 + "WHEN 'DeliveryOrder' THEN (SELECT o.status FROM delivery_orders o WHERE o.id = l.source_id) "
+                + "WHEN 'KbScrap' THEN (SELECT CASE WHEN e.status = 'Posted' THEN 'Submitted' ELSE e.status END FROM kb_scrap_entries e "
+                + "WHERE e.id = l.source_id) "
                 + "ELSE (SELECT CASE WHEN m.is_cancelled THEN 'Cancelled' ELSE 'Submitted' END FROM stock_movements m WHERE m.id = l.source_id) END "
                 + "AS \"sourceStatus\" FROM kb_document_links l WHERE l.kb_document_id = :id ORDER BY l.source_number", map("id", id)));
         List<Map<String, Object>> one = new ArrayList<>(List.of(d));
@@ -276,6 +278,16 @@ public class ErpKbDocumentService {
                     + "LEFT JOIN kb_item_profiles k ON k.item_id = m.item_id WHERE o.status <> 'Cancelled' AND o.date >= " + utc("since")
                     + " AND " + scope.warehouse("m.warehouse_id") + " AND NOT " + String.format(LINKED_ELSEWHERE, "o.id") + like
                     + " GROUP BY o.id, o.do_number, o.date, o.party_id, pp.name" + having + " ORDER BY o.date DESC LIMIT 300", q));
+            Map<String, Object> sq = new LinkedHashMap<>(p);
+            sq.put("st", KbSql.SRC_SCRAP);
+            String scrapLike = searchClause(search, "e.entry_number", "i.name", sq);
+            out.addAll(jdbc.queryForList("SELECT 'KbScrap' AS \"sourceType\", e.id AS \"sourceId\", e.entry_number AS \"number\", "
+                    + iso("CAST(e.date AS timestamp)") + " AS \"date\", NULL AS \"partyId\", e.notes AS \"partyName\", " + summary
+                    + " FROM kb_scrap_entries e JOIN stock_movements m ON m.reference_type = 'KbScrap' AND m.reference_id = e.id "
+                    + "AND m.is_cancelled = FALSE JOIN inventory_items i ON i.id = m.item_id LEFT JOIN kb_item_profiles k ON k.item_id = m.item_id "
+                    + "WHERE e.kind = 'Dispose' AND e.status = 'Posted' AND CAST(e.date AS timestamp) >= " + utc("since") + " AND "
+                    + scope.warehouse("m.warehouse_id") + " AND NOT " + String.format(LINKED_ELSEWHERE, "e.id") + scrapLike
+                    + " GROUP BY e.id, e.entry_number, e.date, e.notes" + having + " ORDER BY e.date DESC LIMIT 300", sq));
         }
         Map<String, Object> q = new LinkedHashMap<>(p);
         q.put("st", KbSql.SRC_MOVEMENT);
@@ -339,6 +351,22 @@ public class ErpKbDocumentService {
                     throw ErpException.business("Surat jalan " + number + " sudah dibatalkan.");
                 }
                 partyId = (String) r.get(0).get("party_id");
+                sourceDirection = KbSql.OUT;
+            }
+            case KbSql.SRC_SCRAP -> {
+                List<Map<String, Object>> r = jdbc.queryForList("SELECT entry_number, status, kind FROM kb_scrap_entries WHERE id = :id FOR UPDATE",
+                        map("id", id));
+                if (r.isEmpty()) {
+                    throw ErpException.business("Dokumen scrap tidak ditemukan.");
+                }
+                number = (String) r.get(0).get("entry_number");
+                if ("Cancelled".equals(r.get(0).get("status"))) {
+                    throw ErpException.business("Dokumen scrap " + number + " sudah dibatalkan.");
+                }
+                if (!"Dispose".equals(r.get(0).get("kind"))) {
+                    throw ErpException.business("Dokumen scrap " + number + " mencatat scrap yang timbul di dalam kawasan; yang dicatat di dokumen "
+                            + "pabean adalah pemusnahan atau pengeluarannya.");
+                }
                 sourceDirection = KbSql.OUT;
             }
             default -> {

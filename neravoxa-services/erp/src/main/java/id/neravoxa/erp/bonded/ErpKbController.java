@@ -33,6 +33,7 @@ public class ErpKbController {
     private final ErpKbMasterService master;
     private final ErpKbDocumentService documents;
     private final ErpKbReportService reports;
+    private final ErpKbScrapService scrap;
 
     // ── Master ──
 
@@ -109,6 +110,36 @@ public class ErpKbController {
     public Map<String, Object> cancel(@PathVariable String id, @RequestBody(required = false) JsonNode body) {
         access.requireCap("doc.cancel");
         return documents.cancel(id, KbRequests.CancelInput.parse(body).reason());
+    }
+
+    // ── Scrap ──
+
+    @GetMapping("/scrap")
+    @Operation(summary = "Dokumen scrap (?kind=Generate|Dispose, status, source, startDate, endDate, search) → { data, total, page, limit }")
+    public Map<String, Object> scrapList(@RequestParam Map<String, String> query) {
+        return scrap.list(query);
+    }
+
+    @GetMapping("/scrap/summary")
+    @Operation(summary = "Asal & tujuan scrap per barang Sisa & Scrap di gudang berikat")
+    public Map<String, Object> scrapSummary(@RequestParam(required = false) String startDate, @RequestParam(required = false) String endDate) {
+        return scrap.summary(startDate, endDate);
+    }
+
+    @GetMapping("/scrap/{id}")
+    public Map<String, Object> scrapDetail(@PathVariable String id) {
+        return scrap.detail(id);
+    }
+
+    @PostMapping("/scrap")
+    public Map<String, Object> scrapCreate(@RequestBody(required = false) JsonNode body) {
+        return scrap.create(body, access.userId());
+    }
+
+    @PostMapping("/scrap/{id}/cancel")
+    public Map<String, Object> scrapCancel(@PathVariable String id, @RequestBody(required = false) JsonNode body) {
+        access.requireCap("doc.cancel");
+        return scrap.cancel(id, KbRequests.CancelInput.parse(body).reason(), access.userId());
     }
 
     // ── Laporan ──

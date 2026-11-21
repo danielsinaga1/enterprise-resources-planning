@@ -1,6 +1,7 @@
 /**
  * Pemeriksaan kelengkapan IT Inventory: STT / surat jalan / gerakan manual berisi barang KB di gudang berikat yang
- * belum tercatat di dokumen pabean, dan item yang bergerak di gudang berikat tanpa kelompok barang KB.
+ * belum tercatat di dokumen pabean, pemusnahan scrap tanpa dokumen pabean, dan item yang bergerak di gudang berikat tanpa
+ * kelompok barang KB.
  */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -24,6 +25,7 @@ interface SourceRow {
   itemName?: string;
   quantity?: Num;
   unit?: string;
+  source?: string;
 }
 
 interface CheckData {
@@ -32,8 +34,9 @@ interface CheckData {
   receipts: SourceRow[];
   deliveries: SourceRow[];
   movements: SourceRow[];
+  scraps?: SourceRow[];
   unclassifiedItems: Array<{ itemId: string; itemCode: string; itemName: string; unit: string; movementCount: number }>;
-  summary: { receipts: number; deliveries: number; movements: number; unclassifiedItems: number; total: number };
+  summary: { receipts: number; deliveries: number; movements: number; scraps?: number; unclassifiedItems: number; total: number };
 }
 
 export default function CheckTab({ canEdit, onOpenItems }: { canEdit: boolean; onOpenItems: () => void }) {
@@ -93,10 +96,11 @@ export default function CheckTab({ canEdit, onOpenItems }: { canEdit: boolean; o
           <AlertTriangle className="size-4 shrink-0" aria-hidden />{t('check.disabled')}
         </p>
       )}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard label={t('check.cards.receipts')} loading={isLoading} value={s ? String(s.receipts) : '—'} />
         <StatCard label={t('check.cards.deliveries')} loading={isLoading} value={s ? String(s.deliveries) : '—'} />
         <StatCard label={t('check.cards.movements')} loading={isLoading} value={s ? String(s.movements) : '—'} />
+        <StatCard label={t('check.cards.scraps')} loading={isLoading} value={s ? String(s.scraps ?? 0) : '—'} />
         <StatCard label={t('check.cards.unclassified')} loading={isLoading} value={s ? String(s.unclassifiedItems) : '—'} />
       </section>
       {data && (
@@ -104,6 +108,8 @@ export default function CheckTab({ canEdit, onOpenItems }: { canEdit: boolean; o
           {section(t('check.receipts'), data.receipts, 'GoodsReceipt', () => 'In')}
           {section(t('check.deliveries'), data.deliveries, 'DeliveryOrder', () => 'Out')}
           {section(t('check.movements'), data.movements, 'StockMovement', (r) => (r.movementType === 'In' ? 'In' : 'Out'))}
+          {section(t('check.scraps'), (data.scraps ?? []).map((r) => ({ ...r, partyName: r.source ? t(`scrap.sources.${r.source}`) : null })),
+            'KbScrap', () => 'Out')}
           <Card>
             <CardHeader>
               <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">

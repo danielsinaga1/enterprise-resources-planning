@@ -384,8 +384,8 @@ public class ErpTaxProfileService {
     @ErpTx
     public Map<String, Object> deleteCode(String id) {
         codeRow(id);
-        Integer used = jdbc.queryForObject("SELECT CAST(count(*) AS int) FROM tax_withholdings WHERE code_id = :id",
-                map("id", id), Integer.class);
+        Integer used = jdbc.queryForObject("SELECT CAST((SELECT count(*) FROM tax_withholdings WHERE code_id = :id) "
+                + "+ (SELECT count(*) FROM tax_party_item_pph WHERE pph_code_id = :id) AS int)", map("id", id), Integer.class);
         if (used != null && used > 0) {
             jdbc.update("UPDATE tax_withholding_codes SET is_active = FALSE, updated_at = " + TaxSql.NOW_UTC + " WHERE id = :id",
                     map("id", id));

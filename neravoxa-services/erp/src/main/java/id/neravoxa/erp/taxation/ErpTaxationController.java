@@ -35,6 +35,7 @@ public class ErpTaxationController {
     private final ErpTaxInvoiceInService invoicesIn;
     private final ErpTaxWithholdingService withholdings;
     private final ErpVatSettlementService settlements;
+    private final ErpPphRuleService pphRules;
 
     // ── Master ──
 
@@ -103,6 +104,23 @@ public class ErpTaxationController {
     public Map<String, Object> updateItem(@PathVariable String refType, @PathVariable String refId,
                                           @RequestBody(required = false) JsonNode body) {
         return profiles.updateItem(refType, refId, TaxRequests.ItemInput.parse(body));
+    }
+
+    @GetMapping("/pph-rules")
+    @Operation(summary = "Aturan PPh pemasok × barang → { data, total, page, limit }")
+    public Map<String, Object> pphRules(@RequestParam Map<String, String> query) {
+        return pphRules.list(query);
+    }
+
+    @PutMapping("/pph-rules")
+    public Map<String, Object> savePphRule(@RequestBody(required = false) JsonNode body) {
+        return pphRules.save(body, access.userId());
+    }
+
+    @DeleteMapping("/pph-rules/{id}")
+    public ResponseEntity<Void> deletePphRule(@PathVariable String id) {
+        pphRules.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     // ── Faktur Pajak Keluaran ──

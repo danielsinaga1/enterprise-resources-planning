@@ -47,7 +47,13 @@
   NPWP + 000000), tarif PPN undang-undang (12). Tanpa ini berkas Coretax tidak bisa diekspor.
 - Master → Mitra: identitas pajak pelanggan/pemasok (NPWP, atau NIK/paspor untuk non-NPWP), NITKU, alamat pajak, kode
   transaksi default, jenis PPh default pemasok. Master → Jenis PPh: kode objek pajak, pasal, tarif, akun hutang PPh.
-  Master → Kode satuan & Kode barang/jasa: pemetaan ke kode Coretax (UM.xxxx dan kode barang 6 digit).
+  Master → Kode satuan & Kode barang/jasa: pemetaan ke kode Coretax (UM.xxxx dan kode barang 6 digit) dan jenis PPh
+  default per barang.
+- Master → PPh pemasok × barang: aturan PPh untuk pasangan pemasok × barang tertentu (jenis PPh + tarif khusus opsional,
+  mis. pemasok tanpa NPWP, atau "Tidak dipotong" untuk pemasok ber-SKB). Saat faktur pembelian dibuat, kolom PPh % baris
+  barang terisi otomatis: aturan pemasok × barang, lalu jenis PPh barang; baris jasa tanpa barang memakai jenis PPh
+  default pemasok. Keterangan sumbernya tampil di bawah kolom PPh; nilai yang diubah manual tidak ditimpa. Bukti potong
+  memakai jenis PPh dari aturan yang sama.
 - Faktur Keluaran: Buat dari invoice → pilih invoice penjualan ber-PPN → faktur Draft (data pembeli & baris disalin).
   Baris bertarif 11% saat tarif undang-undang 12% diekspor sebagai DPP nilai lain (11/12 DPP, kode transaksi 04).
   Ekspor XML → unggah di Coretax (e-Faktur → Impor) → setelah disetujui, catat nomor faktur (status Disetujui DJP).

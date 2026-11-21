@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.24.0';
-export const APP_BUILD_DATE = '2026-11-19';
+export const APP_VERSION = '4.25.0';
+export const APP_BUILD_DATE = '2026-11-21';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.25.0',
+    date: '2026-11-21',
+    title: 'PPh Otomatis per Pemasok × Barang & Scrap Kawasan Berikat',
+    changes: [
+      'Pajak → Master → PPh pemasok × barang: aturan jenis PPh per pasangan pemasok dan barang, dengan tarif khusus atau tidak dipotong',
+      'PPh % baris faktur pembelian terisi otomatis dari aturan pemasok × barang, jenis PPh barang, atau default pemasok untuk baris jasa',
+      'Bukti potong memakai jenis PPh dari aturan yang sama',
+      'Kawasan Berikat → Scrap: catat scrap yang timbul (produksi, barang rusak, sisa proses) dan pemusnahannya, dengan ringkasan asal dan tujuan scrap',
+      'Pemusnahan scrap bisa langsung dicatat di dokumen pabean BA Pemusnahan dan muncul di Pemeriksaan bila belum',
+    ],
+  },
   {
     version: '4.24.0',
     date: '2026-11-19',

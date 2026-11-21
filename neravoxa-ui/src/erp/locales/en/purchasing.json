@@ -36,6 +36,9 @@
     "printPdf": "Print PDF"
   },
   "lineEditor": {
+    "pphAutoRate": "Automatic {{code}} · {{rate}}% ({{source}})",
+    "pphAutoExempt": "Not withheld ({{source}})",
+    "pphSource": { "party-item": "supplier × item rule", "party-item-exempt": "supplier × item rule", "item": "item's withholding type", "party": "supplier default" },
     "title": "Items",
     "addMaterial": "Add material",
     "addService": "Add service/cost",
