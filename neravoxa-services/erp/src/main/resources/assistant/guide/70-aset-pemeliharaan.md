@@ -36,6 +36,37 @@
 - WO preventif tidak dibuat otomatis: buka tab Jadwal Preventif, pilih jadwal yang jatuh tempo, lalu "Buat WO dari
   jadwal". Odometer diperbarui dari log servis, BBM, oli, dan inspeksi kendaraan.
 
+## Izin kerja (PTW) dan isolasi energi (LOTO)
+- Menu: Pemeliharaan → tab Izin kerja. Izin kerja untuk pekerjaan berisiko: pekerjaan panas (las, potong, gerinda),
+  ruang terbatas, kelistrikan, bekerja di ketinggian, penggalian, atau umum. Langkah pengamanan bawaan per jenis
+  pekerjaan ditambahkan otomatis; bisa ditambah langkah sendiri.
+- Izin dibuat sebagai Draft untuk work order (atau aset/lokasi tanpa WO), dengan masa berlaku paling lama 7 hari
+  (termasuk perpanjangan), penanggung jawab pelaksana, kontraktor, dan titik isolasi energi.
+- Sebelum terbit: semua langkah pengamanan wajib dicentang, setiap titik isolasi dipasang (nomor gembok/tag) lalu
+  diverifikasi energi nol, dan untuk pekerjaan panas atau ruang terbatas uji gas terakhir harus lulus dan paling lama
+  4 jam: O2 19,5–23,5%, LEL di bawah 10%, H2S di bawah 10 ppm, CO di bawah 25 ppm. Detail izin menampilkan daftar
+  syarat yang belum terpenuhi.
+- Menerbitkan, melanjutkan, memperpanjang, menutup, dan membatalkan izin yang sudah terbit butuh hak "Terbitkan ...
+  izin kerja (PTW)" (atur di Manajemen Role). Pelaksana dan teknisi WO diberi notifikasi saat izin terbit.
+- Selama pekerjaan: isolasi tidak boleh dilepas. Siapa pun yang berhak ubah bisa menangguhkan izin (wajib alasan);
+  uji gas yang gagal saat izin aktif otomatis menangguhkan izin. Melanjutkan memeriksa ulang semua syarat.
+- Selesai: Serahkan kembali (pekerjaan selesai, area aman) → lepas setiap isolasi → Tutup izin. Izin tidak bisa
+  ditutup atau dibatalkan selama masih ada isolasi terpasang.
+- Work order: sakelar "Wajib izin kerja" di detail WO (otomatis aktif saat izin dibuat untuk WO itu). WO yang wajib
+  izin atau punya izin hanya bisa dimulai bila semua izinnya terbit dan berlaku saat itu, dan tidak bisa ditutup atau
+  dibatalkan selama izinnya belum ditutup/dibatalkan.
+
+## Pemantauan kondisi mesin
+- Menu: Pemeliharaan → tab Kondisi mesin. Titik pemantauan per aset: getaran, suhu, tekanan, arus listrik, ketebalan,
+  analisis oli, atau lainnya, dengan satuan, batas waspada dan alarm (bawah/atas), dan interval baca (hari).
+- Status pembacaan dihitung saat dicatat: Alarm bila sama atau melewati batas alarm, Waspada bila sama atau melewati
+  batas waspada, selain itu Normal. Titik terlambat dibaca bila pembacaan terakhir lebih lama dari intervalnya.
+- Alarm pada pembacaan terbaru membuat work order korektif otomatis (bila diaktifkan di titiknya) selama belum ada WO
+  terbuka dari titik itu; tenggat: mendesak hari ini, tinggi +1 hari, sedang +3 hari. Pemegang hak ubah Pemeliharaan
+  diberi notifikasi "Kondisi Mesin Alarm".
+- Detail titik menampilkan grafik tren dengan garis batas, form catat pembacaan, dan riwayat pembacaan. Pembacaan yang
+  sudah membuat WO tidak bisa dihapus; titik yang sudah punya pembacaan cukup dinonaktifkan.
+
 ## Notifikasi Aset & Pemeliharaan
 - Langsung saat kejadian: teknisi diberi tahu ketika WO ditugaskan kepadanya; pelapor dan yang menugaskan diberi tahu
   ketika teknisi menandai WO selesai (lalu WO perlu ditutup); pemegang izin edit Permintaan Barang diberi tahu ketika

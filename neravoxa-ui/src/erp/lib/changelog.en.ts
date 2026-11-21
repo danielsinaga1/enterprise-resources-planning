@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.28.0': {
+    title: 'Work Permits (PTW & LOTO) and Machine Condition Monitoring',
+    changes: [
+      'Maintenance → Work permits: permits for hot work, confined space, electrical work, work at height, and excavation with standard precautions',
+      'Energy isolation (LOTO): locks/tags are applied and verified before a permit is issued, and removed after the job is handed back',
+      'Gas tests for O2, LEL, H2S, and CO; a failed test on an active permit suspends it automatically',
+      'A work order that requires a permit can only start once the permit is issued, and can only be closed after the permit is closed',
+      'Maintenance → Machine condition: monitoring points with warning and alarm limits, trend charts, and automatic corrective work orders on alarm',
+    ],
+  },
   '4.27.0': {
     title: 'Sales Order Delivery Schedules',
     changes: [

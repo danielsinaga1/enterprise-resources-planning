@@ -4,6 +4,7 @@ import { useNavigate } from '@/lib/router';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
 import {
+  Activity,
   Ban,
   CalendarClock,
   CheckCheck,
@@ -97,6 +98,8 @@ const TYPE_META: Record<string, { key: TypeKey; tone: StatusTone; icon: LucideIc
   mr_approved: { key: 'mr_approved', tone: 'success', icon: CheckCheck },
   mr_rejected: { key: 'mr_rejected', tone: 'danger', icon: Ban },
   calibration_due: { key: 'calibration_due', tone: 'warning', icon: CalendarClock },
+  permit_issued: { key: 'permit_issued', tone: 'success', icon: ShieldCheck },
+  condition_alarm: { key: 'condition_alarm', tone: 'danger', icon: Activity },
   document_expiring: { key: 'document_expiring', tone: 'warning', icon: CalendarClock },
   rental_expiring: { key: 'rental_expiring', tone: 'warning', icon: CalendarClock },
   system: { key: 'system', tone: 'neutral', icon: Info },

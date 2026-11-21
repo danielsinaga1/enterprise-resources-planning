@@ -4,7 +4,7 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.27.0';
+export const APP_VERSION = '4.28.0';
 export const APP_BUILD_DATE = '2026-11-21';
 export const APP_NAME = 'ERP';
 
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.28.0',
+    date: '2026-11-21',
+    title: 'Izin Kerja (PTW & LOTO) dan Pemantauan Kondisi Mesin',
+    changes: [
+      'Pemeliharaan → Izin kerja: izin untuk pekerjaan panas, ruang terbatas, kelistrikan, ketinggian, dan penggalian dengan langkah pengamanan bawaan',
+      'Isolasi energi (LOTO): gembok/tag dipasang dan diverifikasi sebelum izin terbit, dilepas setelah pekerjaan diserahkan kembali',
+      'Uji gas O2, LEL, H2S, dan CO; uji gagal saat izin aktif menangguhkan izin otomatis',
+      'Work order yang wajib izin hanya bisa dimulai setelah izinnya terbit, dan baru bisa ditutup setelah izinnya ditutup',
+      'Pemeliharaan → Kondisi mesin: titik pemantauan dengan batas waspada dan alarm, grafik tren, serta work order korektif otomatis saat alarm',
+    ],
+  },
   {
     version: '4.27.0',
     date: '2026-11-21',

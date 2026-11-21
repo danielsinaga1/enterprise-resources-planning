@@ -2,6 +2,7 @@ import { erpPortalContainer } from '@/lib/portal';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import {
+  Activity,
   Ban,
   Bell,
   Building2,
@@ -13,6 +14,7 @@ import {
   Info,
   Loader2,
   Package,
+  ShieldCheck,
   Wrench,
   X,
   type LucideIcon,
@@ -76,6 +78,8 @@ const TYPE_META: Record<string, { icon: LucideIcon; tone: Tone }> = {
   mr_approved: { icon: CheckCheck, tone: 'success' },
   mr_rejected: { icon: Ban, tone: 'danger' },
   calibration_due: { icon: Gauge, tone: 'warning' },
+  permit_issued: { icon: ShieldCheck, tone: 'success' },
+  condition_alarm: { icon: Activity, tone: 'danger' },
   document_expiring: { icon: FileWarning, tone: 'warning' },
   rental_expiring: { icon: Building2, tone: 'warning' },
 };

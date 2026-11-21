@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi, jadwal kirim) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi, jadwal kirim, izin kerja & kondisi mesin) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -35,6 +35,7 @@ import QualityImprovement from '../QualityImprovement';
 import Consolidation from '../Consolidation';
 import SalesIncentives from '../SalesIncentives';
 import DeliverySchedule from '../DeliverySchedule';
+import { GaMaintenancePage } from '../ga/GaMaintenancePage';
 import OrderScheduleSection from '@/components/schedule/OrderScheduleSection';
 import idTax from '@/locales/id/tax.json';
 import idBonded from '@/locales/id/bonded.json';
@@ -56,6 +57,9 @@ import idQi from '@/locales/id/qimprove.json';
 import idKon from '@/locales/id/consolidation.json';
 import idIncentive from '@/locales/id/incentive.json';
 import idSchedule from '@/locales/id/schedule.json';
+import idEam from '@/locales/id/eam.json';
+import idPermit from '@/locales/id/permit.json';
+import idCondition from '@/locales/id/condition.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -356,7 +360,64 @@ const ORDER_SCHEDULE = {
   ] }],
 };
 
+const PERMIT_ROW = {
+  id: 'ptw-1', permitNumber: 'PTW-202611-0001', status: 'Draft', expired: false, title: 'Las ulang flange pompa P-101', location: 'Area pompa',
+  workTypes: ['HOT_WORK', 'ELECTRICAL'], workOrderId: 'wo-1', workOrderCode: 'WO-2026-0007', workOrderStatus: 'ASSIGNED', assetId: 'as-1',
+  assetCode: 'PMP-101', assetName: 'Pompa P-101', validFrom: '2026-11-21T01:00:00.000Z', validTo: '2026-11-21T09:00:00.000Z',
+  receiverName: 'Budi (CV Las Jaya)', contractor: 'CV Las Jaya', isolationCount: 2, isolationsInPlace: 1, createdAt: '2026-11-21T00:30:00.000Z',
+};
+const PERMIT_DETAIL = {
+  ...PERMIT_ROW, workOrderTitle: 'Ganti seal pompa', hazards: 'Sisa amonia di pipa', notes: null, crewCount: 3, receiverUserId: null, receiverUserName: null,
+  issuedByName: null, issuedAt: null, suspendedAt: null, suspendReason: null, handedBackAt: null, handedBackByName: null, handbackNotes: null,
+  closedAt: null, closedByName: null, cancelledAt: null, cancelledByName: null, cancelReason: null, createdByName: 'Admin', gasRequired: true,
+  gasValidHours: 4, maxValidDays: 7,
+  checks: [
+    { id: 'c1', label: 'Seluruh pekerja sudah menerima penjelasan bahaya dan langkah aman (safety briefing)', workType: 'COMMON', required: true,
+      confirmed: true, confirmedAt: '2026-11-21T00:40:00.000Z', confirmedByName: 'Admin' },
+    { id: 'c2', label: 'Alat pemadam api ringan (APAR) siap di lokasi', workType: 'HOT_WORK', required: true, confirmed: false, confirmedAt: null,
+      confirmedByName: null },
+  ],
+  isolations: [
+    { id: 'i1', point: 'MCC-3 breaker pompa P-101', energyType: 'Electrical', method: 'Breaker OFF + gembok', lockNumber: 'LOCK-07', state: 'Isolated',
+      isolatedAt: '2026-11-21T00:45:00.000Z', isolatedByName: 'Admin', verifiedAt: null, verifiedByName: null, removedAt: null, removedByName: null },
+    { id: 'i2', point: 'Valve suction V-12', energyType: 'Hydraulic', method: null, lockNumber: null, state: 'Planned', isolatedAt: null,
+      isolatedByName: null, verifiedAt: null, verifiedByName: null, removedAt: null, removedByName: null },
+  ],
+  gasTests: [{ id: 'g1', testedAt: '2026-11-21T00:50:00.000Z', o2Pct: 18, lelPct: 0, h2sPpm: 0, coPpm: 0, passed: false, notes: null, testedByName: 'Admin' }],
+  events: [{ id: 'e1', event: 'Created', notes: null, actorName: 'Admin', createdAt: '2026-11-21T00:30:00.000Z' }],
+  issueBlockers: ['1 langkah pengamanan wajib belum diperiksa.', 'Titik isolasi MCC-3 breaker pompa P-101 belum diverifikasi energi nol.',
+    'Uji gas terakhir gagal; perbaiki kondisi lalu uji ulang.'],
+  closeBlockers: ['Titik isolasi MCC-3 breaker pompa P-101 belum dilepas.'],
+};
+const CONDITION_POINT = {
+  id: 'cp-1', assetId: 'as-1', assetCode: 'PMP-101', assetName: 'Pompa P-101', name: 'Getaran bearing motor', parameter: 'Vibration', unit: 'mm/s',
+  warningLow: null, warningHigh: 4.5, alarmLow: null, alarmHigh: 7.1, intervalDays: 7, autoWorkOrder: true, woPriority: 'URGENT', isActive: true,
+  notes: null, lastValue: 7.5, lastStatus: 'Alarm', lastAt: '2026-11-21T02:00:00.000Z', nextDue: '2026-11-28T02:00:00.000Z', overdue: false,
+  readingCount: 3, openWorkOrder: { id: 'wo-9', code: 'WO-2026-0009', status: 'OPEN' },
+  trend: [{ value: 2.1, status: 'Normal', at: '2026-11-18T02:00:00.000Z' }, { value: 5, status: 'Warning', at: '2026-11-19T02:00:00.000Z' },
+    { value: 7.5, status: 'Alarm', at: '2026-11-21T02:00:00.000Z' }],
+};
+const CONDITION_DETAIL = {
+  ...CONDITION_POINT,
+  readings: [
+    { id: 'r3', value: 7.5, status: 'Alarm', notes: 'Bunyi kasar', readingAt: '2026-11-21T02:00:00.000Z', workOrderId: 'wo-9', workOrderCode: 'WO-2026-0009',
+      workOrderStatus: 'OPEN', createdByName: 'Admin' },
+    { id: 'r2', value: 5, status: 'Warning', notes: null, readingAt: '2026-11-19T02:00:00.000Z', workOrderId: null, workOrderCode: null, workOrderStatus: null,
+      createdByName: 'Admin' },
+    { id: 'r1', value: 2.1, status: 'Normal', notes: null, readingAt: '2026-11-18T02:00:00.000Z', workOrderId: null, workOrderCode: null, workOrderStatus: null,
+      createdByName: 'Admin' },
+  ],
+};
+
 const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
+  [/\/ga\/maintenance\/permits\/work-orders\/[^/]+$/, () => ({ workOrderId: 'wo-1', required: true, permits: [PERMIT_ROW], startAllowed: false,
+    startBlocker: 'Work order belum bisa dimulai: izin kerja PTW-202611-0001 belum terbit.' })],
+  [/\/ga\/maintenance\/permits\/ptw-1$/, () => PERMIT_DETAIL],
+  [/\/ga\/maintenance\/permits$/, () => ({ ...page([PERMIT_ROW, { ...PERMIT_ROW, id: 'ptw-2', permitNumber: 'PTW-202611-0002', status: 'Issued',
+    expired: true, isolationsInPlace: 0, isolationCount: 0 }]), summary: { draft: 1, active: 0, expired: 1, suspended: 0, handedBack: 0, isolationsInPlace: 1 } })],
+  [/\/ga\/maintenance\/condition\/points\/cp-1$/, () => CONDITION_DETAIL],
+  [/\/ga\/maintenance\/condition\/points$/, () => ({ ...page([CONDITION_POINT]), summary: { alarm: 1, warning: 0, normal: 0, noReading: 0, overdue: 0 } })],
+  [/\/ga\/assets$/, () => [{ id: 'as-1', code: 'PMP-101', name: 'Pompa P-101' }]],
   [/\/delivery-schedule\/performance$/, () => PERF],
   [/\/delivery-schedule$/, () => PLAN],
   [/\/sales-orders\/so-1\/schedule$/, () => ORDER_SCHEDULE],
@@ -788,6 +849,8 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
     tabs: ['credit', 'lists', 'discounts', 'settings'] },
   { name: 'Rebate & Komisi', path: '/sales-incentives', element: <SalesIncentives />, title: idIncentive.page.title, tabs: ['rebates', 'commission', 'setup'] },
   { name: 'Jadwal Kirim', path: '/delivery-schedule', element: <DeliverySchedule />, title: idSchedule.page.title, tabs: ['plan', 'performance'] },
+  { name: 'Pemeliharaan (izin kerja & kondisi)', path: '/ga/maintenance', element: <GaMaintenancePage />, title: idEam.maintenance.page.title,
+    tabs: ['permits', 'condition'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
   { name: 'Konsolidasi', path: '/consolidation', element: <Consolidation />, title: idKon.page.title,
     tabs: ['worksheet', 'balances', 'adjustments', 'entities'] },
@@ -990,6 +1053,44 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       expect(save).toBeDisabled();
       await user.type(within(dialog).getByLabelText(/Alasan perubahan/), 'Permintaan pelanggan');
       expect(save).toBeEnabled();
+      noErrors();
+    });
+
+    it('Izin kerja & kondisi mesin: syarat terbit, isolasi, uji gas, form izin, grafik tren dengan keyboard, dan WO otomatis', async () => {
+      const user = userEvent.setup();
+      const permit = renderAt('/ga/maintenance?tab=permits&permit=ptw-1', <GaMaintenancePage />);
+      await settled(idEam.maintenance.page.title);
+      const detail = await screen.findByRole('dialog');
+      expect(await within(detail).findByText('Las ulang flange pompa P-101')).toBeInTheDocument();
+      expect(within(detail).getByText(idPermit.detail.blockersIssue)).toBeInTheDocument();
+      expect(within(detail).getByText('Uji gas terakhir gagal; perbaiki kondisi lalu uji ulang.')).toBeInTheDocument();
+      expect(within(detail).getByRole('button', { name: idPermit.isolation.verify })).toBeInTheDocument();
+      expect(within(detail).getByRole('button', { name: idPermit.actions.issue })).toBeDisabled();
+      expect(within(detail).getByText(idPermit.gas.failed)).toBeInTheDocument();
+      expect(within(detail).getByRole('checkbox', { name: 'Alat pemadam api ringan (APAR) siap di lokasi' })).not.toBeChecked();
+      noErrors();
+      permit.unmount();
+
+      const form = renderAt('/ga/maintenance?tab=permits&newPermit=new', <GaMaintenancePage />);
+      await settled(idEam.maintenance.page.title);
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(idPermit.workType.CONFINED_SPACE)).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: idPermit.form.createDraft })).toBeDisabled();
+      await user.click(within(dialog).getByRole('button', { name: idPermit.form.addIsolation }));
+      expect(within(dialog).getByLabelText(/Titik isolasi 1/)).toBeInTheDocument();
+      noErrors();
+      form.unmount();
+
+      renderAt('/ga/maintenance?tab=condition&point=cp-1', <GaMaintenancePage />);
+      await settled(idEam.maintenance.page.title);
+      const point = await screen.findByRole('dialog');
+      expect(await within(point).findByText('Bunyi kasar')).toBeInTheDocument();
+      expect(within(point).getByText(idCondition.point.openWo)).toBeInTheDocument();
+      const chart = within(point).getByRole('group', { name: 'Tren pembacaan Getaran bearing motor' });
+      chart.focus();
+      await user.keyboard('{ArrowLeft}');
+      expect(await within(point).findByText(/5 mm\/s, Waspada/)).toBeInTheDocument();
+      expect(within(point).getByRole('button', { name: idCondition.reading.save })).toBeDisabled();
       noErrors();
     });
 

@@ -1,0 +1,148 @@
+{
+  "common": {
+    "failed": "Terjadi kesalahan. Coba lagi.",
+    "loading": "Memuat…",
+    "cancel": "Batal",
+    "saving": "Menyimpan…",
+    "save": "Simpan",
+    "close": "Tutup",
+    "search": "Cari"
+  },
+  "status": {
+    "Normal": "Normal",
+    "Warning": "Waspada",
+    "Alarm": "Alarm"
+  },
+  "parameter": {
+    "Vibration": "Getaran",
+    "Temperature": "Suhu",
+    "Pressure": "Tekanan",
+    "Current": "Arus listrik",
+    "Thickness": "Ketebalan",
+    "OilAnalysis": "Analisis oli",
+    "Other": "Lainnya"
+  },
+  "priority": {
+    "MEDIUM": "Sedang",
+    "HIGH": "Tinggi",
+    "URGENT": "Mendesak"
+  },
+  "tab": {
+    "title": "Kondisi mesin",
+    "create": "Titik pemantauan baru",
+    "hint": "Titik pemantauan per aset dengan batas waspada dan alarm. Pembacaan yang melewati batas alarm otomatis membuat work order korektif (bila diaktifkan) dan mengirim notifikasi ke tim pemeliharaan.",
+    "summaryLabel": "Ringkasan kondisi mesin",
+    "cards": {
+      "alarm": "Alarm",
+      "warning": "Waspada",
+      "normal": "Normal",
+      "noReading": "Belum dibaca",
+      "overdue": "Terlambat dibaca"
+    },
+    "searchPlaceholder": "Cari titik pemantauan atau aset",
+    "allStatus": "Semua titik aktif",
+    "filter": {
+      "Alarm": "Alarm",
+      "Warning": "Waspada",
+      "Normal": "Normal",
+      "NoReading": "Belum dibaca",
+      "Overdue": "Terlambat dibaca",
+      "Inactive": "Nonaktif"
+    },
+    "allAssets": "Semua aset",
+    "tableLabel": "Titik pemantauan kondisi",
+    "itemLabel": "titik",
+    "empty": {
+      "title": "Belum ada titik pemantauan",
+      "description": "Tambahkan titik seperti getaran bearing, suhu gearbox, atau tekanan pompa beserta batasnya."
+    }
+  },
+  "cols": {
+    "point": "Titik pemantauan",
+    "asset": "Aset",
+    "status": "Status",
+    "last": "Pembacaan terakhir",
+    "noReading": "Belum dibaca",
+    "trend": "Tren",
+    "limits": "Batas",
+    "warningRange": "Waspada: {{low}} / {{high}}",
+    "alarmRange": "Alarm: {{low}} / {{high}}",
+    "nextDue": "Baca berikutnya",
+    "every_one": "tiap {{count}} hari",
+    "every_other": "tiap {{count}} hari",
+    "workOrder": "WO terbuka"
+  },
+  "chart": {
+    "label": "Tren pembacaan {{name}}",
+    "help": "Gunakan panah kiri dan kanan untuk berpindah antarpembacaan.",
+    "empty": "Belum ada pembacaan untuk digambar.",
+    "alarmHigh": "Alarm atas",
+    "warningHigh": "Waspada atas",
+    "warningLow": "Waspada bawah",
+    "alarmLow": "Alarm bawah",
+    "alarm": "Alarm",
+    "warning": "Waspada"
+  },
+  "form": {
+    "createTitle": "Titik pemantauan baru",
+    "editTitle": "Ubah titik pemantauan",
+    "description": "Satu parameter yang diukur berkala pada aset, dengan batas waspada dan alarm.",
+    "asset": "Aset",
+    "assetPlaceholder": "Pilih aset",
+    "name": "Nama titik",
+    "namePlaceholder": "mis. Getaran bearing sisi motor",
+    "parameter": "Parameter",
+    "unit": "Satuan",
+    "limits": "Batas",
+    "limitsHint": "Isi minimal satu. Urutan: alarm bawah ≤ waspada bawah < waspada atas ≤ alarm atas. Nilai tepat di batas sudah dihitung melewati batas.",
+    "alarmLow": "Alarm bawah",
+    "warningLow": "Waspada bawah",
+    "warningHigh": "Waspada atas",
+    "alarmHigh": "Alarm atas",
+    "intervalDays": "Interval baca (hari)",
+    "intervalHint": "Kosongkan bila tidak terjadwal.",
+    "autoWorkOrder": "WO otomatis saat alarm",
+    "woPriority": "Prioritas WO otomatis",
+    "autoHint": "WO korektif dibuat sekali selama belum ada WO terbuka dari titik ini. Tenggat: mendesak hari ini, tinggi +1 hari, sedang +3 hari.",
+    "notes": "Catatan",
+    "active": "Aktif",
+    "saved": "Titik pemantauan disimpan."
+  },
+  "point": {
+    "title": "Titik pemantauan",
+    "inactive": "Nonaktif",
+    "last": "Pembacaan terakhir",
+    "lastAt": "Dibaca",
+    "nextDue": "Baca berikutnya",
+    "readNow": "Segera baca",
+    "noInterval": "Tidak terjadwal",
+    "overdue": "terlambat",
+    "autoWo": "WO otomatis",
+    "autoOff": "Tidak aktif",
+    "openWo": "Work order dari alarm titik ini masih terbuka:",
+    "trend_one": "Tren ({{count}} pembacaan)",
+    "trend_other": "Tren ({{count}} pembacaan)",
+    "edit": "Ubah titik",
+    "delete": "Hapus titik",
+    "deleteConfirm": "Hapus titik pemantauan ini?",
+    "deleted": "Titik pemantauan dihapus."
+  },
+  "reading": {
+    "title": "Catat pembacaan",
+    "value": "Nilai ({{unit}})",
+    "valueShort": "Nilai",
+    "date": "Tanggal",
+    "time": "Jam",
+    "notes": "Catatan",
+    "status": "Status",
+    "actions": "Aksi",
+    "save": "Simpan pembacaan",
+    "saved": "Pembacaan dicatat: {{status}}.",
+    "alarmWo": "Alarm! Work order {{code}} dibuat otomatis.",
+    "alarmExisting": "Alarm! Work order {{code}} dari titik ini masih terbuka.",
+    "history": "Riwayat pembacaan",
+    "none": "Belum ada pembacaan.",
+    "delete": "Hapus pembacaan {{at}}",
+    "deleted": "Pembacaan dihapus."
+  }
+}

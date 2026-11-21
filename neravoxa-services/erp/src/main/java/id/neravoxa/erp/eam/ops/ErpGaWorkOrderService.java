@@ -66,6 +66,7 @@ public class ErpGaWorkOrderService {
 
     private final ErpFileStorage storage;
     private final GaWorkflowNotifier notifier;
+    private final ErpWorkPermitService permits;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -414,6 +415,8 @@ public class ErpGaWorkOrderService {
         if (wo.getStatus() != GaWorkOrderStatus.ASSIGNED) {
             throw ErpException.business("Tidak bisa start dari status " + wo.getStatus() + ".");
         }
+        // Izin kerja (28_work_permit_condition.sql): WO wajib izin / punya izin hanya boleh mulai bila izinnya terbit & berlaku.
+        permits.assertWorkOrderCanStart(wo.getId());
         wo.setStatus(GaWorkOrderStatus.IN_PROGRESS);
         wo.setStartedAt(Instant.now());
         em.flush();
@@ -595,6 +598,7 @@ public class ErpGaWorkOrderService {
         if (wo.getStatus() != GaWorkOrderStatus.DONE) {
             throw ErpException.business("Tidak bisa close dari status " + wo.getStatus() + ".");
         }
+        permits.assertWorkOrderCanFinish(wo.getId(), "ditutup");
         List<GaVehicleServiceRequest> reqs = em.createQuery("select r from GaVehicleServiceRequest r "
                 + "where r.workOrderId = :id", GaVehicleServiceRequest.class).setParameter("id", wo.getId())
                 .setMaxResults(1).getResultList();
@@ -637,6 +641,7 @@ public class ErpGaWorkOrderService {
         if (st == GaWorkOrderStatus.DONE || st == GaWorkOrderStatus.CLOSED || st == GaWorkOrderStatus.CANCELLED) {
             throw ErpException.business("Tidak bisa cancel dari status " + st + ".");
         }
+        permits.assertWorkOrderCanFinish(wo.getId(), "dibatalkan");
         wo.setStatus(GaWorkOrderStatus.CANCELLED);
         wo.setCancelledAt(Instant.now());
         wo.setCancelledById(userId);

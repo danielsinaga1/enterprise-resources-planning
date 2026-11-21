@@ -260,6 +260,8 @@
       "mr_pending": "Material request",
       "mr_approved": "Request approved",
       "mr_rejected": "Request rejected",
+      "permit_issued": "Permit issued",
+      "condition_alarm": "Condition alarm",
       "calibration_due": "Calibration",
       "document_expiring": "Document expiring",
       "rental_expiring": "Lease ending",

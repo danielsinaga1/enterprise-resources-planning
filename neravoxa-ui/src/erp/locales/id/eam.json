@@ -1455,7 +1455,7 @@
       "requestTax": "Ajukan Pajak / KIR",
       "requestService": "Ajukan Servis",
       "title": "Pemeliharaan",
-      "description": "Work order perbaikan, jadwal perawatan preventif, dan pengajuan servis aset.",
+      "description": "Work order perbaikan, jadwal perawatan preventif, izin kerja, kondisi mesin, dan pengajuan servis aset.",
       "tabsLabel": "Bagian pemeliharaan",
       "tabWo": "Work Order",
       "tabSchedules": "Jadwal Preventif",

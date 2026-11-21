@@ -261,6 +261,8 @@
       "mr_approved": "Permintaan Disetujui",
       "mr_rejected": "Permintaan Ditolak",
       "calibration_due": "Kalibrasi",
+      "permit_issued": "Izin Kerja Terbit",
+      "condition_alarm": "Kondisi Mesin Alarm",
       "document_expiring": "Dokumen Kedaluwarsa",
       "rental_expiring": "Sewa Berakhir",
       "system": "Sistem"

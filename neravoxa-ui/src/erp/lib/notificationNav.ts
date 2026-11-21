@@ -55,6 +55,10 @@ export function notificationLink(n: NotifItem, role: string | undefined): string
         : '/ga/material-requests';
     case 'calibration_due':
       return '/ga/equipment';
+    case 'permit_issued':
+      return meta.permitId ? `/ga/maintenance?tab=permits&permit=${encodeURIComponent(meta.permitId)}` : '/ga/maintenance?tab=permits';
+    case 'condition_alarm':
+      return meta.pointId ? `/ga/maintenance?tab=condition&point=${encodeURIComponent(meta.pointId)}` : '/ga/maintenance?tab=condition';
     case 'document_expiring':
       return meta.documentId ? `/ga/documents?doc=${encodeURIComponent(meta.documentId)}` : '/ga/documents';
     case 'rental_expiring':
