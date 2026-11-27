@@ -5,7 +5,7 @@
 import { CHANGELOG_EN } from './changelog.en';
 
 export const APP_VERSION = '4.29.0';
-export const APP_BUILD_DATE = '2026-11-22';
+export const APP_BUILD_DATE = '2026-11-27';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -27,7 +27,7 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '4.29.0',
-    date: '2026-11-22',
+    date: '2026-11-27',
     title: 'Kontrak Pembelian & Subkontrak',
     changes: [
       'Menu baru Pembelian → Kontrak & Subkontrak: kontrak pasokan (payung) dengan harga, komitmen kuantitas, plafon nilai, dan masa berlaku per pemasok',
