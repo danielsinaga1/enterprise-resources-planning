@@ -105,6 +105,7 @@ public class ErpRouteGuard implements HandlerInterceptor {
             perm("sales-orders", "sales_order"),
             write("sales-pricing", "sales_order"),
             perm("sales-incentives", "sales_order"),
+            perm("purchase-contracts", "purchase_order"),
             // Jadwal Kirim (baca saja): perencana penjualan atau gudang/pengiriman.
             new Rule("delivery-schedule", Mode.ANY, List.of("sales_order", "delivery_order")),
             perm("sales-returns", "sales_return"),

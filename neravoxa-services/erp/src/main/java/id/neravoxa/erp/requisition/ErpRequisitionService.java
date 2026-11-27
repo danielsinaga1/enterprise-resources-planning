@@ -538,7 +538,7 @@ public class ErpRequisitionService {
             }
             remaining.put(l.requisitionItemId(), left.subtract(l.quantity()));
             poItems.add(new PurchaseRequests.PurchaseOrderItemInput(l.inventoryItemId(), l.itemName(), Money.round(l.quantity(), 3), l.unit(),
-                    Money.round2(Money.nz(l.rate())), Money.nz(l.discount()), Money.nz(l.taxPct()), l.description()));
+                    Money.round2(Money.nz(l.rate())), Money.nz(l.discount()), Money.nz(l.taxPct()), l.description(), null));
         }
         String notes = "Dari " + pr.get("prNumber") + (has((String) pr.get("purpose")) ? " — " + pr.get("purpose") : "");
         PurchaseRequests.CreatePurchaseOrderRequest req = new PurchaseRequests.CreatePurchaseOrderRequest(date.toString(), partyId,

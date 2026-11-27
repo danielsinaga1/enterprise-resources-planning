@@ -51,6 +51,7 @@ public class ErpPurchaseOrderService {
     private final ErpFiscalYearService fiscalYears;
     private final ErpDocumentNumberService numbers;
     private final ErpSupplierApprovalService supplierApproval;
+    private final id.neravoxa.erp.contract.ErpContractPoGuard contractGuard;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -107,8 +108,11 @@ public class ErpPurchaseOrderService {
         po.setFiscalYearId(fiscalYear.getId());
         po.setCreatedBy(userId);
         em.persist(po);
-        createItems(po.getId(), body.items(), totals.lines());
+        contractGuard.assertLinesExist(body.items().stream().map(PurchaseOrderItemInput::contractLineId).toList());
+        List<String> itemIds = createItems(po.getId(), body.items(), totals.lines());
         PurchaseDb.flush(em);
+        // Baris dari kontrak payung: tautkan & validasi (harga, sisa komitmen, plafon, masa berlaku, pemasok).
+        contractGuard.applyLinks(po.getId(), itemIds, body.items().stream().map(PurchaseOrderItemInput::contractLineId).toList());
 
         log.info("Purchase order created (draft) poId={} poNumber={} partyId={} grandTotal={} lines={}",
                 po.getId(), poNumber, body.partyId(), totals.grandTotal(), body.items().size());
@@ -306,8 +310,10 @@ public class ErpPurchaseOrderService {
         applyHeader(po, body, totals);
         po.setDate(parsedDate);
         po.setFiscalYearId(fiscalYear.getId());
-        createItems(poId, body.items(), totals.lines());
+        contractGuard.assertLinesExist(body.items().stream().map(PurchaseOrderItemInput::contractLineId).toList());
+        List<String> itemIds = createItems(poId, body.items(), totals.lines());
         PurchaseDb.flush(em);
+        contractGuard.applyLinks(poId, itemIds, body.items().stream().map(PurchaseOrderItemInput::contractLineId).toList());
         log.info("Purchase order updated poId={} poNumber={} grandTotal={} lines={}", poId, po.getPoNumber(),
                 totals.grandTotal(), body.items().size());
         return PurchaseShape.scalars().of(po);
@@ -414,7 +420,8 @@ public class ErpPurchaseOrderService {
         po.setTotalEstimated(totals.grandTotal());
     }
 
-    private void createItems(String poId, List<PurchaseOrderItemInput> items, List<PurchaseCalc.PoLine> lines) {
+    private List<String> createItems(String poId, List<PurchaseOrderItemInput> items, List<PurchaseCalc.PoLine> lines) {
+        List<String> ids = new java.util.ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
             PurchaseOrderItemInput in = items.get(i);
             PurchaseCalc.PoLine line = lines.get(i);
@@ -431,6 +438,8 @@ public class ErpPurchaseOrderService {
             it.setEstimatedAmount(line.amount());
             it.setDescription(in.description());
             em.persist(it);
+            ids.add(it.getId());
         }
+        return ids;
     }
 }

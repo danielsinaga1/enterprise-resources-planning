@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi, jadwal kirim, izin kerja & kondisi mesin) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi, jadwal kirim, izin kerja & kondisi mesin, kontrak & subkontrak) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -35,6 +35,7 @@ import QualityImprovement from '../QualityImprovement';
 import Consolidation from '../Consolidation';
 import SalesIncentives from '../SalesIncentives';
 import DeliverySchedule from '../DeliverySchedule';
+import PurchaseContracts from '../PurchaseContracts';
 import { GaMaintenancePage } from '../ga/GaMaintenancePage';
 import OrderScheduleSection from '@/components/schedule/OrderScheduleSection';
 import idTax from '@/locales/id/tax.json';
@@ -60,6 +61,7 @@ import idSchedule from '@/locales/id/schedule.json';
 import idEam from '@/locales/id/eam.json';
 import idPermit from '@/locales/id/permit.json';
 import idCondition from '@/locales/id/condition.json';
+import idContract from '@/locales/id/contract.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -409,7 +411,72 @@ const CONDITION_DETAIL = {
   ],
 };
 
+const KTR_ROW = {
+  id: 'ktr-1', contractNumber: 'KTR-202611-0001', kind: 'Work', partyId: 'sub-1', partyName: 'CV Subkon Pondasi', title: 'Pondasi gudang B',
+  referenceNo: 'SPK/017', startDate: '2026-10-01', endDate: '2026-12-10', status: 'Active', expired: false, daysLeft: 18, expiringSoon: true,
+  contractValue: 40000000, usedValue: 11000000, usagePct: 27.5, retentionBalance: 550000,
+};
+const KTR_SUPPLY_ROW = {
+  ...KTR_ROW, id: 'ktr-2', contractNumber: 'KTR-202611-0002', kind: 'Supply', partyId: 'sup-1', partyName: 'PT Tani Makmur', title: 'Pasokan gabah musim 2027',
+  referenceNo: null, endDate: '2027-06-30', daysLeft: 220, expiringSoon: false, contractValue: 25000000, usedValue: 6500000, usagePct: 26, retentionBalance: 0,
+};
+const KTR_BASE_DETAIL = {
+  valueCap: null, paymentTermDays: 14, retentionPct: 5, taxPct: 11, pphPct: 2, notes: null, expenseAccountId: 'acc-exp', expenseAccountNumber: '6.20',
+  expenseAccountName: 'Beban Subkontrak', retentionAccountId: 'acc-ret', retentionAccountNumber: '2.2.9', retentionAccountName: 'Hutang Retensi',
+  activatedAt: '2026-10-01T02:00:00.000Z', activatedByName: 'Admin', closedAt: null, closedByName: null, terminatedAt: null, terminatedByName: null,
+  terminationReason: null, createdByName: 'Admin', createdAt: '2026-09-30T02:00:00.000Z', purchaseOrders: [], certificates: [], retentionReleases: [],
+};
+const KTR_WORK_DETAIL = {
+  ...KTR_ROW, ...KTR_BASE_DETAIL,
+  lines: [
+    { id: 'bl-1', lineNo: 1, inventoryItemId: null, serviceItemId: null, itemCode: null, description: 'Galian tanah', unit: 'm3', quantity: 200, rate: 50000,
+      amount: 10000000, accountId: null, accountNumber: null, accountName: null, notes: null, certifiedQty: 100, certifiedAmount: 5000000, progressPct: 50 },
+    { id: 'bl-2', lineNo: 2, inventoryItemId: null, serviceItemId: null, itemCode: null, description: 'Pondasi batu kali', unit: 'm3', quantity: 100, rate: 300000,
+      amount: 30000000, accountId: null, accountNumber: null, accountName: null, notes: null, certifiedQty: 20, certifiedAmount: 6000000, progressPct: 20 },
+  ],
+  totals: { contractValue: 40000000, orderedValue: 0, capRemaining: null, certifiedGross: 11000000, retentionHeld: 550000, retentionReleased: 0,
+    retentionBalance: 550000 },
+  certificates: [
+    { id: 'bap-2', certNumber: 'BAP-202611-0002', seq: 2, certDate: '2026-11-20', status: 'Draft', grossToDate: 16000000, grossAmount: 5000000,
+      retentionAmount: 250000, invoiceId: null, invoiceNumber: null, invoiceStatus: null, invoiceTotal: null, invoiceOutstanding: null },
+    { id: 'bap-1', certNumber: 'BAP-202611-0001', seq: 1, certDate: '2026-11-05', status: 'Certified', grossToDate: 11000000, grossAmount: 11000000,
+      retentionAmount: 550000, invoiceId: 'pi-9', invoiceNumber: 'PI-202611-0009', invoiceStatus: 'Submitted', invoiceTotal: 11440000, invoiceOutstanding: 11440000 },
+  ],
+  amendments: [{ id: 'am-1', seq: 1, reason: 'Tambah volume pondasi', valueBefore: 37000000, valueAfter: 40000000, createdByName: 'Admin',
+    createdAt: '2026-11-10T02:00:00.000Z', changes: [{ type: 'Changed', before: { description: 'Pondasi batu kali', unit: 'm3', quantity: 90, rate: 300000 },
+      after: { description: 'Pondasi batu kali', unit: 'm3', quantity: 100, rate: 300000 } }] }],
+};
+const KTR_SUPPLY_DETAIL = {
+  ...KTR_SUPPLY_ROW, ...KTR_BASE_DETAIL, valueCap: 25000000, retentionPct: 0, pphPct: 0, expenseAccountId: null, expenseAccountNumber: null,
+  expenseAccountName: null, retentionAccountId: null, retentionAccountNumber: null, retentionAccountName: null,
+  lines: [
+    { id: 'sl-1', lineNo: 1, inventoryItemId: 'gabah', serviceItemId: null, itemCode: 'GBH', description: 'Gabah kering giling', unit: 'kg', quantity: 1000,
+      rate: 10000, amount: 10000000, accountId: null, accountNumber: null, accountName: null, notes: null, orderedQty: 600, orderedValue: 6000000, remainingQty: 400 },
+    { id: 'sl-2', lineNo: 2, inventoryItemId: null, serviceItemId: null, itemCode: null, description: 'Karung goni', unit: 'pcs', quantity: null, rate: 5000,
+      amount: null, accountId: null, accountNumber: null, accountName: null, notes: null, orderedQty: 100, orderedValue: 500000, remainingQty: null },
+  ],
+  totals: { contractValue: 25000000, orderedValue: 6500000, capRemaining: 18500000, certifiedGross: 0, retentionHeld: 0, retentionReleased: 0, retentionBalance: 0 },
+  purchaseOrders: [{ id: 'po-7', poNumber: 'PO-202611-0007', date: '2026-11-12', status: 'Submitted', approvalStatus: null, closedAt: null, amount: 6500000 }],
+  amendments: [],
+};
+const KTR_CERT_DRAFT = {
+  ...KTR_WORK_DETAIL.certificates[0], previousGross: 11000000, notes: 'Opname minggu ke-3', certifiedAt: null, certifiedByName: null, cancelledAt: null,
+  cancelledByName: null, cancelReason: null, createdByName: 'Admin',
+  lines: [
+    { contractLineId: 'bl-1', lineNo: 1, description: 'Galian tanah', unit: 'm3', quantity: 200, rate: 50000, qtyToDate: 200, progressPct: 100,
+      amountToDate: 10000000, previousAmount: 5000000, amount: 5000000 },
+    { contractLineId: 'bl-2', lineNo: 2, description: 'Pondasi batu kali', unit: 'm3', quantity: 100, rate: 300000, qtyToDate: 20, progressPct: 20,
+      amountToDate: 6000000, previousAmount: 6000000, amount: 0 },
+  ],
+};
+
 const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
+  [/\/purchase-contracts\/settings$/, () => ({ retentionAccountId: 'acc-ret', retentionAccountNumber: '2.2.9', retentionAccountName: 'Hutang Retensi', canManage: true })],
+  [/\/purchase-contracts\/ktr-1\/certificates\/bap-2$/, () => KTR_CERT_DRAFT],
+  [/\/purchase-contracts\/ktr-1$/, () => KTR_WORK_DETAIL],
+  [/\/purchase-contracts\/ktr-2$/, () => KTR_SUPPLY_DETAIL],
+  [/\/purchase-contracts$/, () => ({ ...page([KTR_ROW, KTR_SUPPLY_ROW]),
+    summary: { draft: 0, active: 2, expiring: 1, expired: 0, activeValue: 65000000, retentionBalance: 550000 } })],
   [/\/ga\/maintenance\/permits\/work-orders\/[^/]+$/, () => ({ workOrderId: 'wo-1', required: true, permits: [PERMIT_ROW], startAllowed: false,
     startBlocker: 'Work order belum bisa dimulai: izin kerja PTW-202611-0001 belum terbit.' })],
   [/\/ga\/maintenance\/permits\/ptw-1$/, () => PERMIT_DETAIL],
@@ -849,6 +916,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
     tabs: ['credit', 'lists', 'discounts', 'settings'] },
   { name: 'Rebate & Komisi', path: '/sales-incentives', element: <SalesIncentives />, title: idIncentive.page.title, tabs: ['rebates', 'commission', 'setup'] },
   { name: 'Jadwal Kirim', path: '/delivery-schedule', element: <DeliverySchedule />, title: idSchedule.page.title, tabs: ['plan', 'performance'] },
+  { name: 'Kontrak & Subkontrak', path: '/purchase-contracts', element: <PurchaseContracts />, title: idContract.page.title, tabs: ['list', 'settings'] },
   { name: 'Pemeliharaan (izin kerja & kondisi)', path: '/ga/maintenance', element: <GaMaintenancePage />, title: idEam.maintenance.page.title,
     tabs: ['permits', 'condition'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
@@ -1091,6 +1159,55 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       await user.keyboard('{ArrowLeft}');
       expect(await within(point).findByText(/5 mm\/s, Waspada/)).toBeInTheDocument();
       expect(within(point).getByRole('button', { name: idCondition.reading.save })).toBeDisabled();
+      noErrors();
+    });
+
+    it('Kontrak pasokan: sisa komitmen, PO dari kontrak, dan call-off melebihi sisa ditandai', async () => {
+      const user = userEvent.setup();
+      renderAt('/purchase-contracts?contract=ktr-2', <PurchaseContracts />);
+      await settled(idContract.page.title);
+      const sd = await screen.findByRole('dialog');
+      expect(await within(sd).findByText('Pasokan gabah musim 2027')).toBeInTheDocument();
+      expect(within(sd).getByText('PO-202611-0007')).toBeInTheDocument();
+      expect(within(sd).getByText(idContract.lines.open)).toBeInTheDocument();
+      await user.click(within(sd).getByRole('button', { name: idContract.po.create }));
+      const callOff = await screen.findByRole('dialog', { name: 'Buat PO dari kontrak KTR-202611-0002' });
+      await user.type(within(callOff).getByLabelText('Kuantitas dipesan untuk Gabah kering giling'), '450');
+      expect(await within(callOff).findByText(idContract.callOff.overRemaining)).toBeInTheDocument();
+      expect(within(callOff).getByRole('button', { name: idContract.callOff.submit })).toBeEnabled();
+      noErrors();
+    });
+
+    it('Subkontrak: sertifikat Draft dengan pratinjau & validasi kuantitas, retensi, dan riwayat adendum', async () => {
+      const user = userEvent.setup();
+      renderAt('/purchase-contracts?contract=ktr-1', <PurchaseContracts />);
+      await settled(idContract.page.title);
+      const wd = await screen.findByRole('dialog');
+      expect(await within(wd).findByText('Pondasi gudang B')).toBeInTheDocument();
+      expect(within(wd).getByText('PI-202611-0009')).toBeInTheDocument();
+      expect(within(wd).getByText('Adendum #1')).toBeInTheDocument();
+      expect(within(wd).getByRole('button', { name: idContract.retention.release })).toBeInTheDocument();
+      expect(within(wd).getByRole('button', { name: idContract.cert.create })).toBeDisabled();
+      await user.click(within(wd).getByRole('button', { name: 'BAP-202611-0002' }));
+      const cert = await screen.findByRole('dialog', { name: 'Sertifikat BAP-202611-0002' });
+      const galian = await within(cert).findByLabelText('Kuantitas s.d. sekarang untuk Galian tanah');
+      expect(galian).toHaveValue(200);
+      await user.clear(galian);
+      await user.type(galian, '90');
+      expect(await within(cert).findByText('Tidak boleh di bawah yang sudah disahkan (100 m3).')).toBeInTheDocument();
+      expect(within(cert).getByRole('button', { name: idContract.cert.certify })).toBeDisabled();
+      noErrors();
+    });
+
+    it('Form subkontrak baru: baris BOQ wajib kuantitas dan tombol simpan menunggu isian', async () => {
+      const user = userEvent.setup();
+      renderAt('/purchase-contracts?new=Work', <PurchaseContracts />);
+      await settled(idContract.page.title);
+      const form = await screen.findByRole('dialog', { name: idContract.form.createTitle.Work });
+      expect(within(form).getByText(idContract.form.boqLines)).toBeInTheDocument();
+      expect(within(form).getByRole('button', { name: idContract.form.createDraft })).toBeDisabled();
+      await user.click(within(form).getByRole('button', { name: idContract.form.addLine }));
+      expect(within(form).getByLabelText(/Kuantitas BOQ baris 2/)).toBeInTheDocument();
       noErrors();
     });
 

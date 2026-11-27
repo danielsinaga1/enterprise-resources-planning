@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.28.0';
-export const APP_BUILD_DATE = '2026-11-21';
+export const APP_VERSION = '4.29.0';
+export const APP_BUILD_DATE = '2026-11-22';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.29.0',
+    date: '2026-11-22',
+    title: 'Kontrak Pembelian & Subkontrak',
+    changes: [
+      'Menu baru Pembelian → Kontrak & Subkontrak: kontrak pasokan (payung) dengan harga, komitmen kuantitas, plafon nilai, dan masa berlaku per pemasok',
+      'Buat PO langsung dari kontrak; setiap PO yang memakai baris kontrak dijaga harga, barang, satuan, sisa komitmen, plafon, dan pemasoknya',
+      'Subkontrak pekerjaan dengan BOQ: sertifikat progres kumulatif yang membuat invoice pembelian dengan PPN, PPh, dan retensi ke Hutang Retensi',
+      'Pelepasan retensi sebagian atau seluruhnya, dan pembatalan sertifikat terakhir beserta invoice-nya; invoice dari kontrak hanya bisa diubah lewat kontraknya',
+      'Adendum kontrak aktif (baris, harga, tanggal berakhir, plafon) dengan alasan dan riwayat nilai sebelum → sesudah, serta tutup atau akhiri kontrak',
+    ],
+  },
   {
     version: '4.28.0',
     date: '2026-11-21',

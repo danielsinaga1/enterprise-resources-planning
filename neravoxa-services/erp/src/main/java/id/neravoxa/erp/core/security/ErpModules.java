@@ -80,6 +80,7 @@ public final class ErpModules {
             new CapabilityDef("sales.credit_manage", "Kelola batas & penahanan kredit pelanggan, setujui Sales Order di atas batas kredit"),
             new CapabilityDef("sales.incentive_post", "Posting & batalkan penyelesaian rebate dan perhitungan komisi penjualan, atur akun rebate & komisi"),
             new CapabilityDef("maintenance.permit_issue", "Terbitkan, lanjutkan, perpanjang, tutup, dan batalkan izin kerja (PTW) pemeliharaan"),
+            new CapabilityDef("purchase.contract_manage", "Aktifkan, tutup, akhiri, dan adendum kontrak pembelian; sahkan & batalkan sertifikat progres subkontrak; lepas retensi"),
             new CapabilityDef("rbac.manage", "Kelola Role & Hak Akses"));
 
     /** Role bawaan. Kunci = kode role platform (auth_roles.code). */

@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.29.0': {
+    title: 'Purchase Contracts & Subcontracts',
+    changes: [
+      'New Purchasing → Contracts & subcontracts menu: supply (blanket) contracts with prices, committed quantities, a value cap, and a validity period per supplier',
+      'Create purchase orders straight from a contract; every PO using a contract line is held to its price, item, unit, remaining commitment, cap, and supplier',
+      'Work subcontracts with a bill of quantities: cumulative progress certificates create purchase invoices with VAT, withholding tax, and retention to retention payable',
+      'Release retention in part or in full, and cancel the latest certificate together with its invoice; contract invoices can only be changed through the contract',
+      'Amend active contracts (lines, prices, end date, cap) with a reason and a before → after value history, and close or terminate contracts',
+    ],
+  },
   '4.28.0': {
     title: 'Work Permits (PTW & LOTO) and Machine Condition Monitoring',
     changes: [

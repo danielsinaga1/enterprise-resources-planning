@@ -21,6 +21,7 @@ import {
   Database,
   FileBarChart,
   FileSignature,
+  Handshake,
   FileText,
   FolderCog,
   Gauge,
@@ -207,6 +208,7 @@ export const ROUTES: readonly RouteEntry[] = [
   // Pembelian
   r({ path: '/purchase-requisitions', labelKey: 'nav.purchaseRequisitions', section: 'purchasing', icon: ClipboardPen, module: 'purchase_requisition', keywords: ['spp', 'permintaan pembelian', 'purchase requisition', 'pr', 'rfq', 'penawaran harga', 'request for quotation', 'otorisasi', 'approval', 'persetujuan pembelian', 'pengganti', 'delegasi'] }),
   r({ path: '/purchase-orders', labelKey: 'nav.purchaseOrders', shortLabel: 'PO', section: 'purchasing', icon: ClipboardList, module: 'purchase_order', keywords: ['po', 'purchase order', 'pesanan pembelian'] }),
+  r({ path: '/purchase-contracts', labelKey: 'nav.purchaseContracts', section: 'purchasing', icon: Handshake, module: 'purchase_order', keywords: ['kontrak', 'kontrak pembelian', 'kontrak payung', 'blanket order', 'blanket po', 'call-off', 'call off', 'kontrak pasokan', 'harga kontrak', 'komitmen', 'plafon', 'subkontrak', 'subkon', 'spk', 'boq', 'bill of quantities', 'sertifikat progres', 'bap', 'opname progres', 'termin', 'retensi', 'retention', 'adendum', 'amendment', 'purchase contract', 'subcontract'] }),
   r({ path: '/approved-suppliers', labelKey: 'nav.approvedSuppliers', section: 'purchasing', icon: UserCheck, module: 'purchase_order', keywords: ['asl', 'approved supplier', 'approved vendor', 'avl', 'pemasok disetujui', 'vendor terdaftar', 'supplier terdaftar', 'daftar pemasok', 'blokir pemasok', 'blacklist', 'kualifikasi pemasok', 'vendor list'] }),
   r({ path: '/goods-receipts', labelKey: 'nav.goodsReceipts', shortLabel: 'STT', section: 'purchasing', icon: PackageCheck, module: 'goods_receipt', keywords: ['bpb', 'stt', 'goods receipt', 'terima barang'] }),
   r({ path: '/purchase', labelKey: 'nav.purchaseInvoices', section: 'purchasing', icon: ReceiptText, module: 'purchase_invoice', keywords: ['faktur pembelian', 'invoice pembelian', 'purchase invoice', 'tagihan vendor', 'tagihan supplier', 'hutang'] }),

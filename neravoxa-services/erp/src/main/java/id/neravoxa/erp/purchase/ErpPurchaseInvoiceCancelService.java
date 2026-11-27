@@ -57,6 +57,7 @@ public class ErpPurchaseInvoiceCancelService {
         if (invoice.getStatus() == InvoiceStatus.Paid) {
             throw ErpException.business("Invoice sudah lunas, tidak bisa dibatalkan.");
         }
+        assertNotFromContract(em, invoice.getId(), "dibatalkan langsung; batalkan sertifikat atau pelepasan retensinya di kontrak");
 
         Long allocations = em.createQuery("select count(a) from PaymentAllocation a "
                         + "where a.invoiceType = 'PurchaseInvoice' and a.invoiceId = :id", Long.class)
@@ -125,5 +126,19 @@ public class ErpPurchaseInvoiceCancelService {
         out.put("id", invoice.getId());
         out.put("status", "Cancelled");
         return out;
+    }
+
+    /**
+     * Invoice yang dibuat dari sertifikat progres / pelepasan retensi kontrak (29_purchase_contracts.sql) hanya boleh diubah
+     * lewat kontraknya, agar nilai sertifikat dan invoice tetap sama.
+     */
+    static void assertNotFromContract(EntityManager em, String invoiceId, String action) {
+        List<?> rows = em.createNativeQuery("SELECT c.cert_number FROM purchase_contract_certificates c WHERE c.invoice_id = :id "
+                + "AND c.status = 'Certified' UNION ALL SELECT k.contract_number FROM purchase_contract_retention_releases r "
+                + "JOIN purchase_contracts k ON k.id = r.contract_id WHERE r.invoice_id = :id AND r.status = 'Released'")
+                .setParameter("id", invoiceId).getResultList();
+        if (!rows.isEmpty()) {
+            throw ErpException.business("Invoice ini dibuat dari kontrak (" + rows.get(0) + ") dan tidak bisa " + action + ".");
+        }
     }
 }

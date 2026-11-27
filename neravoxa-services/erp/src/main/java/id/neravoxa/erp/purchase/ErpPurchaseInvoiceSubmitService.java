@@ -43,6 +43,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -252,11 +253,26 @@ public class ErpPurchaseInvoiceSubmitService {
         em.persist(invoice);
 
         List<PurchaseInvoiceItem> items = new ArrayList<>();
+        // Baris jasa tanpa barang/STT dengan accountId eksplisit (mis. sertifikat progres subkontrak, retensi) dibebankan ke
+        // akun itu dan tidak ikut dialokasikan sebagai landed cost. Tanpa accountId perilaku lama tetap (akun persediaan).
+        Set<String> explicitItemIds = new HashSet<>();
+        Set<String> explicitAccountIds = new HashSet<>();
         for (Computed c : computed) {
             PurchaseInvoiceItemInput in = c.in();
             InventoryItem linkedItem = has(in.inventoryItemId()) ? invItemMap.get(in.inventoryItemId()) : null;
             String itemAccountId = linkedItem != null && has(linkedItem.getAccountId())
                     ? linkedItem.getAccountId() : inventoryAccount.id();
+            boolean explicitAccount = has(in.accountId()) && !has(in.inventoryItemId()) && !has(in.goodsReceiptItemId())
+                    && "service".equals(resolvePurchaseLineType(in.itemType(), in.inventoryItemId(), in.goodsReceiptItemId()));
+            if (explicitAccount) {
+                List<?> acc = em.createNativeQuery("SELECT id FROM accounts WHERE id = :id AND NOT is_group AND is_active")
+                        .setParameter("id", in.accountId()).getResultList();
+                if (acc.isEmpty()) {
+                    throw ErpException.business("Akun baris " + in.itemName() + " tidak ditemukan, berupa grup, atau tidak aktif.");
+                }
+                itemAccountId = in.accountId();
+                explicitAccountIds.add(itemAccountId);
+            }
             PurchaseInvoiceItem pi = new PurchaseInvoiceItem();
             pi.setPurchaseInvoiceId(invoice.getId());
             pi.setItemName(in.itemName());
@@ -281,6 +297,9 @@ public class ErpPurchaseInvoiceSubmitService {
             pi.setGoodsReceiptItemId(has(in.goodsReceiptItemId()) ? in.goodsReceiptItemId() : null);
             em.persist(pi);
             items.add(pi);
+            if (explicitAccount) {
+                explicitItemIds.add(pi.getId());
+            }
         }
         PurchaseDb.flush(em);
 
@@ -304,7 +323,8 @@ public class ErpPurchaseInvoiceSubmitService {
         // Alokasi landed cost: pool (baris non-inventori + biayaLain) dibagi proporsional ke baris
         // inventori (tertaut STT); sisa pembulatan ke baris terakhir.
         List<PurchaseInvoiceItem> linkedInvItems = items.stream().filter(i -> has(i.getInventoryItemId())).toList();
-        List<PurchaseInvoiceItem> nonLinkedInvItems = items.stream().filter(i -> !has(i.getInventoryItemId())).toList();
+        List<PurchaseInvoiceItem> nonLinkedInvItems = items.stream()
+                .filter(i -> !has(i.getInventoryItemId()) && !explicitItemIds.contains(i.getId())).toList();
         BigDecimal linkedSubtotal = Money.sum(linkedInvItems, i -> costMap.get(i.getId()));
         BigDecimal nonLinkedTotal = Money.sum(nonLinkedInvItems, i -> costMap.get(i.getId()));
         BigDecimal adjustmentRemainder = biayaLain;
@@ -362,6 +382,11 @@ public class ErpPurchaseInvoiceSubmitService {
                 continue;
             }
 
+            // Baris jasa berakun eksplisit: DR/CR akun itu (bukan persediaan, bukan landed cost).
+            if (explicitItemIds.contains(invItem.getId())) {
+                addDebit(debitByAccount, invItem.getAccountId(), amt, invItem.getItemName(), true);
+                continue;
+            }
             // Baris standalone: DR Persediaan.
             if (canDistribute && !has(invItem.getInventoryItemId())) {
                 continue;
@@ -383,7 +408,8 @@ public class ErpPurchaseInvoiceSubmitService {
         for (Map.Entry<String, Agg> e : new ArrayList<>(debitByAccount.entrySet())) {
             if (e.getValue().amount.signum() < 0) {
                 creditLines.add(new ErpGlPostingService.Line(e.getKey(), BigDecimal.ZERO, e.getValue().amount.abs(),
-                        "Persediaan adj. landed cost " + String.join(", ", e.getValue().names) + ": " + invoiceNumber,
+                        (explicitAccountIds.contains(e.getKey()) ? "Pengurang tagihan " : "Persediaan adj. landed cost ")
+                                + String.join(", ", e.getValue().names) + ": " + invoiceNumber,
                         null, null));
                 debitByAccount.remove(e.getKey());
             }
@@ -391,7 +417,8 @@ public class ErpPurchaseInvoiceSubmitService {
 
         List<ErpGlPostingService.Line> debitLines = new ArrayList<>();
         debitByAccount.forEach((accountId, data) -> debitLines.add(new ErpGlPostingService.Line(accountId, data.amount,
-                BigDecimal.ZERO, "Persediaan " + String.join(", ", data.names) + ": " + invoiceNumber, null, null)));
+                BigDecimal.ZERO, (explicitAccountIds.contains(accountId) ? "Biaya " : "Persediaan ") + String.join(", ", data.names)
+                        + ": " + invoiceNumber, null, null)));
 
         // Balik accrual STT: DR Hutang Belum Tagih @ total provisional.
         if (accruedReversal.signum() != 0 && accruedAccount != null) {

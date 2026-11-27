@@ -397,9 +397,15 @@
     "otherCostsAmount": "Jumlah biaya lain",
     "grandTotal": "Grand Total",
     "increaseBlocked": "Kenaikan nilai PO ini (dari {{amount}}) melebihi batas persetujuan dan akan ditolak. Turunkan nilainya, atau batalkan PO ini dan buat PO baru untuk diajukan ulang.",
-    "needsApprovalNotice": "Nilai PO ini memerlukan persetujuan. Setelah diajukan, PO berstatus <b>Menunggu Persetujuan</b> dan baru menjadi <b>Dipesan</b> setelah disetujui."
+    "needsApprovalNotice": "Nilai PO ini memerlukan persetujuan. Setelah diajukan, PO berstatus <b>Menunggu Persetujuan</b> dan baru menjadi <b>Dipesan</b> setelah disetujui.",
+    "contract": {
+      "linked": "Kontrak {{number}}",
+      "unlink": "Lepas tautan",
+      "unlinkRow": "Lepas tautan baris {{n}} dari kontrak {{number}}"
+    }
   },
   "poDetail": {
+    "contractLine": "Dari kontrak {{number}}",
     "progress": {
       "label": "Progres penerimaan",
       "valueText": "Diterima {{received}} dari {{ordered}} {{unit}}",

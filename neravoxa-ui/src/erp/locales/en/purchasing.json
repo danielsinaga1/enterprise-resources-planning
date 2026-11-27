@@ -397,9 +397,15 @@
     "otherCostsAmount": "Other costs amount",
     "grandTotal": "Grand total",
     "increaseBlocked": "Increasing this PO (from {{amount}}) exceeds the approval limit and will be rejected. Lower the amount, or cancel this PO and create a new one to submit again.",
-    "needsApprovalNotice": "This PO amount needs approval. Once submitted, the PO is <b>Awaiting approval</b> and becomes <b>Ordered</b> after it is approved."
+    "needsApprovalNotice": "This PO amount needs approval. Once submitted, the PO is <b>Awaiting approval</b> and becomes <b>Ordered</b> after it is approved.",
+    "contract": {
+      "linked": "Contract {{number}}",
+      "unlink": "Unlink",
+      "unlinkRow": "Unlink row {{n}} from contract {{number}}"
+    }
   },
   "poDetail": {
+    "contractLine": "From contract {{number}}",
     "progress": {
       "label": "Receipt progress",
       "valueText": "Received {{received}} of {{ordered}} {{unit}}",

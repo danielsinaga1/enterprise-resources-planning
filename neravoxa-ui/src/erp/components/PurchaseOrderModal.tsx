@@ -31,6 +31,9 @@ interface POItem {
   discount: number;
   taxPct: number;
   description: string;
+  /** Baris kontrak pasokan (PO call-off); harga, sisa komitmen, barang & satuan divalidasi server. */
+  contractLineId: string | null;
+  contractNumber: string | null;
 }
 
 const defaultItem = (): POItem => ({
@@ -43,6 +46,8 @@ const defaultItem = (): POItem => ({
   discount: 0,
   taxPct: 0,
   description: '',
+  contractLineId: null,
+  contractNumber: null,
 });
 
 type Num = number | string;
@@ -74,6 +79,8 @@ export interface PurchaseOrderSource {
     discount?: Num;
     taxPct?: Num;
     description: string | null;
+    contractLineId?: string | null;
+    contractNumber?: string | null;
   }>;
 }
 
@@ -100,6 +107,8 @@ const toFormItems = (source?: PurchaseOrderSource | null): POItem[] =>
         discount: Number(it.discount ?? 0) || 0,
         taxPct: Number(it.taxPct ?? 0) || 0,
         description: it.description ?? '',
+        contractLineId: it.contractLineId ?? null,
+        contractNumber: it.contractNumber ?? null,
       }))
     : [defaultItem()];
 
@@ -294,6 +303,7 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
           discount: Number(it.discount) || 0,
           taxPct: Number(it.taxPct) || 0,
           description: it.description.trim() || null,
+          contractLineId: it.contractLineId || null,
         })),
       },
     });
@@ -490,7 +500,18 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
                           value={it.inventoryItemId}
                           onChange={(v) => onItemPick(idx, v)}
                           placeholder={t('poForm.itemPlaceholder')}
+                          disabled={!!it.contractLineId}
                         />
+                        {it.contractLineId && (
+                          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                            <span>{t('poForm.contract.linked', { number: it.contractNumber ?? '—' })}</span>
+                            <button type="button" className="rounded-sm text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11"
+                              aria-label={t('poForm.contract.unlinkRow', { n, number: it.contractNumber ?? '' })}
+                              onClick={() => updateItem(idx, { contractLineId: null, contractNumber: null })}>
+                              {t('poForm.contract.unlink')}
+                            </button>
+                          </p>
+                        )}
                       </td>
                       <td className="space-y-1 px-2 py-2 align-top">
                         <Input type="text" aria-label={t('poForm.row.itemName', { n })} aria-invalid={lineErr ? true : undefined} value={it.itemName} onChange={(e) => updateItem(idx, { itemName: e.target.value })} className="text-xs" placeholder={t('poForm.itemNamePlaceholder')} />
@@ -506,6 +527,7 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
                           searchable={false}
                           value={it.unit}
                           onChange={(v) => updateItem(idx, { unit: v })}
+                          disabled={!!it.contractLineId}
                         />
                       </td>
                       <td className="px-2 py-2 align-top">
