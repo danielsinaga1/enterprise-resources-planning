@@ -146,7 +146,13 @@
     "saveAmendment": "Save amendment",
     "created": "Contract {{number}} created as a draft.",
     "updated": "Contract saved.",
-    "amended": "Amendment to contract {{number}} saved."
+    "amended": "Amendment to contract {{number}} saved.",
+    "project": "Project",
+    "projectHint": "Optional: PO costs are still tagged from the project page.",
+    "projectHintWork": "Certified certificates automatically become this project's Subcontract cost.",
+    "noProject": "No project",
+    "projectActivity": "Project activity",
+    "noProjectActivity": "No activity"
   },
   "detail": {
     "title": "Contract details",
@@ -178,7 +184,8 @@
     "terminatedBecause": "Contract terminated: {{reason}}",
     "draftHintSupply": "A draft cannot be used by purchase orders yet. Activate the contract once prices and commitments are agreed.",
     "draftHintWork": "A draft cannot be certified yet. Choose the expense/asset account, then activate the contract.",
-    "needsManager": "Activating, amending, closing/terminating, certifying, and releasing retention require the contract management right."
+    "needsManager": "Activating, amending, closing/terminating, certifying, and releasing retention require the contract management right.",
+    "project": "Project"
   },
   "lines": {
     "supplyTitle_one": "Contract line ({{count}})",

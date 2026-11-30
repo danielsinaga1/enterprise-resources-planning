@@ -146,7 +146,13 @@
     "saveAmendment": "Simpan adendum",
     "created": "Kontrak {{number}} dibuat sebagai Draft.",
     "updated": "Kontrak disimpan.",
-    "amended": "Adendum kontrak {{number}} disimpan."
+    "amended": "Adendum kontrak {{number}} disimpan.",
+    "project": "Proyek",
+    "projectHint": "Opsional: biaya PO tetap ditandai lewat halaman proyek.",
+    "projectHintWork": "Sertifikat yang disahkan otomatis menjadi biaya Subkontrak proyek ini.",
+    "noProject": "Tanpa proyek",
+    "projectActivity": "Aktivitas proyek",
+    "noProjectActivity": "Tanpa aktivitas"
   },
   "detail": {
     "title": "Detail kontrak",
@@ -178,7 +184,8 @@
     "terminatedBecause": "Kontrak diakhiri: {{reason}}",
     "draftHintSupply": "Draft belum bisa dipakai PO. Aktifkan kontrak setelah harga dan komitmen disepakati.",
     "draftHintWork": "Draft belum bisa disertifikasi. Pilih akun beban/aset lalu aktifkan kontrak.",
-    "needsManager": "Aktivasi, adendum, tutup/akhiri, pengesahan sertifikat, dan pelepasan retensi butuh hak kelola kontrak."
+    "needsManager": "Aktivasi, adendum, tutup/akhiri, pengesahan sertifikat, dan pelepasan retensi butuh hak kelola kontrak.",
+    "project": "Proyek"
   },
   "lines": {
     "supplyTitle_one": "Baris kontrak ({{count}})",

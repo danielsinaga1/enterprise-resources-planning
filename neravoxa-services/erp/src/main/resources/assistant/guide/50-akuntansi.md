@@ -83,6 +83,29 @@
   Draf bisa diubah; Setujui (kapabilitas putuskan pengajuan) mengunci; Buka kembali untuk mengubah. Bisa disalin dari
   anggaran lain. Anggaran vs realisasi s.d. bulan tertentu: merah bila beban melampaui anggaran atau pendapatan di bawah target.
 
+## Akuntansi proyek
+- Menu: Akuntansi → Proyek. Nomor PRJ-YYYYMM-NNNN. Isi nama, pelanggan (wajib untuk menagih termin), manajer, masa
+  proyek, nilai kontrak (pendapatan sebelum PPN), dan pengaturan penagihan (akun pendapatan, PPN, PPh, termin hari).
+- Tab Rencana & anggaran: aktivitas (WBS) dengan kode, nama, rencana mulai/selesai, dan anggaran biaya per kategori:
+  Material, Tenaga kerja, Subkontrak, Peralatan, Overhead, Lain-lain. Aktivitas yang sudah dipakai tidak bisa dihapus.
+- Status: Rencana → Aktifkan (butuh minimal satu aktivitas) → Selesaikan → Tutup (final; kontrak proyek harus ditutup).
+  Selesai bisa dibuka kembali. Proyek Rencana tanpa transaksi bisa dibatalkan (alasan) atau dihapus. Mengubah status dan
+  menagih termin butuh kapabilitas kelola proyek (project.manage).
+- Biaya & pendapatan proyek = baris jurnal yang ditandai ke proyek (yang sudah diposting). Tab Biaya & pendapatan → Tandai
+  baris jurnal: cari baris beban/pendapatan yang belum bertanda (nomor jurnal, akun, keterangan, tanggal), centang, pilih
+  aktivitas dan kategori biaya (kosong = aturan akun di Proyek → Kategori biaya, lalu Lain-lain). Baris terpilih bisa
+  dipindah aktivitas/kategori atau dilepas tandanya. Tanda pada proyek yang sudah ditutup terkunci.
+- Otomatis: subkontrak (Pembelian → Kontrak & Subkontrak) yang dipilih proyek & aktivitasnya → sertifikat yang disahkan
+  menjadi biaya Subkontrak proyek; sisa BOQ subkontrak aktif = biaya terikat. Termin yang ditagih → pendapatan proyek.
+- Progres fisik diisi per aktivitas (%) saat proyek aktif; progres proyek tertimbang anggaran.
+- Tab Penagihan: termin (nama, rencana tanggal, nilai sebelum PPN, aktivitas). Tagih → invoice penjualan baris jasa ke akun
+  pendapatan proyek dengan PPN/PPh/termin proyek; total termin tertagih tidak boleh melebihi nilai kontrak. Invoice yang
+  dibatalkan di Penjualan membuat termin bisa ditagih ulang.
+- Ringkasan: anggaran (BAC), biaya aktual, terikat, perkiraan biaya akhir (EAC = maks. anggaran atau aktual + terikat),
+  margin proyeksi (nilai kontrak − EAC), progres fisik vs serapan biaya, CPI (nilai hasil ÷ biaya aktual), pendapatan
+  diakui menurut progres biaya (POC = biaya aktual ÷ EAC × nilai kontrak), dan kurang/lebih tagih (ditagih − diakui).
+  Grafik anggaran vs realisasi per aktivitas menandai aktivitas yang lewat anggaran.
+
 ## Valas & Kurs
 - Menu: Akuntansi → Valas & Kurs. Tab: Kurs, Dokumen valas, Revaluasi. Ubah butuh hak ubah Jurnal; pelunasan juga hak
   ubah Transaksi Bank/Kas.

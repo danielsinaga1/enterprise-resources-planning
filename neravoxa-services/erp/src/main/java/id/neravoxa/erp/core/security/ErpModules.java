@@ -55,6 +55,7 @@ public final class ErpModules {
             new ModuleDef("journal", "Buku Besar / Jurnal", "Akuntansi"),
             new ModuleDef("fixed_assets", "Aset Tetap", "Akuntansi"),
             new ModuleDef("tax", "Pajak (Faktur Pajak & Bukti Potong)", "Akuntansi"),
+            new ModuleDef("project", "Proyek (Akuntansi Proyek)", "Akuntansi"),
             new ModuleDef("approvals", "Approval (pengajuan)", "Akuntansi"),
             new ModuleDef("ga_assets", "Aset", "EAM · Manajemen Aset"),
             new ModuleDef("ga_vehicle", "Kendaraan", "EAM · Manajemen Aset"),
@@ -81,6 +82,7 @@ public final class ErpModules {
             new CapabilityDef("sales.incentive_post", "Posting & batalkan penyelesaian rebate dan perhitungan komisi penjualan, atur akun rebate & komisi"),
             new CapabilityDef("maintenance.permit_issue", "Terbitkan, lanjutkan, perpanjang, tutup, dan batalkan izin kerja (PTW) pemeliharaan"),
             new CapabilityDef("purchase.contract_manage", "Aktifkan, tutup, akhiri, dan adendum kontrak pembelian; sahkan & batalkan sertifikat progres subkontrak; lepas retensi"),
+            new CapabilityDef("project.manage", "Aktifkan, selesaikan, tutup, dan batalkan proyek; tagih termin proyek (buat invoice penjualan)"),
             new CapabilityDef("rbac.manage", "Kelola Role & Hak Akses"));
 
     /** Role bawaan. Kunci = kode role platform (auth_roles.code). */

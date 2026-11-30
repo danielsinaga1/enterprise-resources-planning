@@ -61,15 +61,18 @@ public class ErpContractCertificateService {
     private final ErpPurchaseContractService contracts;
     private final ErpPurchaseInvoiceSubmitService invoices;
     private final ErpPurchaseInvoiceCancelService invoiceCancel;
+    private final id.neravoxa.erp.project.ErpProjectLedgerService projectLedger;
 
     public ErpContractCertificateService(@Qualifier("erpNamedJdbcTemplate") NamedParameterJdbcTemplate jdbc, ErpDocumentNumberService numbers,
                                          ErpPurchaseContractService contracts, ErpPurchaseInvoiceSubmitService invoices,
-                                         ErpPurchaseInvoiceCancelService invoiceCancel) {
+                                         ErpPurchaseInvoiceCancelService invoiceCancel,
+                                         id.neravoxa.erp.project.ErpProjectLedgerService projectLedger) {
         this.jdbc = jdbc;
         this.numbers = numbers;
         this.contracts = contracts;
         this.invoices = invoices;
         this.invoiceCancel = invoiceCancel;
+        this.projectLedger = projectLedger;
     }
 
     // ───────────────────────────── helper ─────────────────────────────
@@ -368,6 +371,7 @@ public class ErpContractCertificateService {
         BigDecimal taxPct = num(full.get("tax_pct"));
         BigDecimal pphPct = num(full.get("pph_pct"));
         List<PurchaseRequests.PurchaseInvoiceItemInput> items = new ArrayList<>();
+        java.util.Set<String> costAccounts = new java.util.HashSet<>();
         for (Line l : comp.lines()) {
             if (l.amount().signum() <= 0) {
                 continue;
@@ -376,6 +380,7 @@ public class ErpContractCertificateService {
             if (account == null) {
                 throw ErpException.business("Akun beban/aset subkontrak belum diatur.");
             }
+            costAccounts.add(account);
             BigDecimal pct = l.boqQty().signum() == 0 ? BigDecimal.ZERO : l.qtyToDate().multiply(HUNDRED).divide(l.boqQty(), 1, RoundingMode.HALF_UP);
             items.add(serviceLine(l.lineNo() + ". " + l.description() + " — progres " + pct.stripTrailingZeros().toPlainString() + "%", account,
                     l.unit(), l.amount(), taxPct, pphPct, "s.d. " + plain(l.qtyToDate()) + " dari " + plain(l.boqQty()) + " " + l.unit()
@@ -389,6 +394,11 @@ public class ErpContractCertificateService {
                 items, dueDate(d, full.get("payment_term_days")), "Sertifikat progres " + cert.get("cert_number") + " · kontrak " + c.get("contract_number")
                 + (full.get("reference_no") == null ? "" : " (" + full.get("reference_no") + ")"), null, null, null, null);
         ErpPurchaseInvoiceSubmitService.Result result = invoices.submitInTx(req, userId);
+        // Subkontrak proyek: baris biaya sertifikat ditandai ke proyek (kategori Subcontract).
+        if (c.get("project_id") != null) {
+            projectLedger.tagJournal("JV-" + result.invoice().getInvoiceNumber(), (String) c.get("project_id"), (String) c.get("project_activity_id"),
+                    "Subcontract", costAccounts, null, userId);
+        }
         saveLines(certId, comp);
         jdbc.update("UPDATE purchase_contract_certificates SET status = 'Certified', invoice_id = :inv, certified_by_id = :u, certified_at = "
                 + NOW_UTC + " WHERE id = :id", p("inv", result.invoice().getId(), "u", userId, "id", certId));

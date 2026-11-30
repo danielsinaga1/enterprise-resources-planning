@@ -83,6 +83,7 @@ public class ErpMenuProvider {
                     i("Bagan Akun", "/coa", "coa"),
                     i("Jurnal Umum", "/gl", "journal"),
                     i("Pajak", "/tax", "tax"),
+                    i("Proyek", "/projects", "project"),
                     i("Pusat Biaya & Anggaran", "/cost-budget", "journal"),
                     i("Valas & Kurs", "/currencies", "journal"),
                     i("Konsolidasi", "/consolidation", "journal"),

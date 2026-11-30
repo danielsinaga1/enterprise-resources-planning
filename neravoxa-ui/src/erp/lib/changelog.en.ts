@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.30.0': {
+    title: 'Project Accounting',
+    changes: [
+      'New Accounting → Projects menu: projects with a customer, contract value, activities (WBS), and a cost budget by category',
+      'Project costs and revenue come from journal lines tagged to the project, with a default category per account',
+      'Subcontracts linked to a project automatically record their certificates as project cost and the remaining BOQ as committed cost',
+      'Project billing milestones become sales invoices directly, and their revenue is recorded on the project',
+      'Project overview: budget vs actual by activity, estimate at completion, forecast margin, physical progress, CPI, and under- or over-billing',
+    ],
+  },
   '4.29.0': {
     title: 'Purchase Contracts & Subcontracts',
     changes: [

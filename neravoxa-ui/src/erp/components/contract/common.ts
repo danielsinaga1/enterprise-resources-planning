@@ -45,6 +45,8 @@ export interface ContractRow {
   usedValue: Num;
   usagePct: Num;
   retentionBalance: Num;
+  projectId: string | null;
+  projectNumber: string | null;
 }
 
 export interface ContractSummary {
@@ -183,6 +185,10 @@ export interface ContractDetail extends ContractRow {
   retentionAccountId: string | null;
   retentionAccountNumber: string | null;
   retentionAccountName: string | null;
+  projectName: string | null;
+  projectActivityId: string | null;
+  projectActivityCode: string | null;
+  projectActivityName: string | null;
   activatedAt: string | null;
   activatedByName: string | null;
   closedAt: string | null;

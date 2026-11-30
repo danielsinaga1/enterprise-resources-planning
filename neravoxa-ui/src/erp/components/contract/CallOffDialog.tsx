@@ -91,7 +91,7 @@ export default function CallOffDialog({ contract: c, onClose }: { contract: Cont
             <Field label={t('callOff.deliveryDate')}><DateInput value={f.expectedDeliveryDate} onChange={(v) => set({ expectedDeliveryDate: v })} /></Field>
             <ComboboxField label={t('callOff.warehouse')} value={f.warehouseId || NONE}
               options={[{ value: NONE, label: t('callOff.noWarehouse') }, ...(warehouses ?? []).map((w) => ({ value: w.value, label: w.label }))]}
-              onChange={(v) => set({ warehouseId: v === NONE ? '' : v })} />
+              onChange={(v) => set({ warehouseId: v === NONE ? '' : v })} placeholder={t('callOff.noWarehouse')} />
             <Field label={t('callOff.taxPct')}><NumberInput min={0} max={100} step="any" value={f.taxPct} onChange={(e) => set({ taxPct: e.target.value })} /></Field>
           </div>
           <section aria-labelledby="ktr-calloff-lines" className="min-w-0 space-y-2">

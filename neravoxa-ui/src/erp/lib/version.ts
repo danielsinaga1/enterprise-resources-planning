@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.29.0';
-export const APP_BUILD_DATE = '2026-11-27';
+export const APP_VERSION = '4.30.0';
+export const APP_BUILD_DATE = '2026-11-30';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,18 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.30.0',
+    date: '2026-11-30',
+    title: 'Akuntansi Proyek',
+    changes: [
+      'Menu baru Akuntansi → Proyek: proyek dengan pelanggan, nilai kontrak, aktivitas (WBS), dan anggaran biaya per kategori',
+      'Biaya dan pendapatan proyek dari baris jurnal yang ditandai ke proyek, dengan kategori bawaan per akun',
+      'Subkontrak yang ditautkan ke proyek otomatis mencatat sertifikatnya sebagai biaya proyek dan sisa BOQ sebagai biaya terikat',
+      'Termin penagihan proyek langsung menjadi invoice penjualan, dan pendapatannya tercatat di proyek',
+      'Ringkasan proyek: anggaran vs realisasi per aktivitas, perkiraan biaya akhir, margin proyeksi, progres fisik, CPI, serta kurang atau lebih tagih',
+    ],
+  },
   {
     version: '4.29.0',
     date: '2026-11-27',

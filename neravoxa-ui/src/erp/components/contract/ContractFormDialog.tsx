@@ -23,6 +23,7 @@ import { OptionPicker } from '@/components/purchase-cash/OptionPicker';
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader } from '@/components/sales/dialog-parts-b';
 import { dialogShellClass } from '@/components/sales/dialog-classes-b';
 import { useInventoryItemOptions } from '@/components/toll/common';
+import { useProjectOptions } from '@/components/project/common';
 import {
   KTR_BASE,
   KTR_KEY,
@@ -74,6 +75,7 @@ export default function ContractFormDialog({ mode, contract, initialKind = 'Supp
   const amend = mode === 'amend' && !!contract;
   const { data: items } = useInventoryItemOptions();
   const { data: accounts } = useLeafAccounts();
+  const { data: projectOptions } = useProjectOptions(mode !== 'amend');
   const start = todayIso();
   const [f, setF] = useState({
     kind: (contract?.kind ?? initialKind) as ContractKind,
@@ -91,6 +93,8 @@ export default function ContractFormDialog({ mode, contract, initialKind = 'Supp
     retentionAccountId: contract?.retentionAccountId ?? '',
     notes: contract?.notes ?? '',
     reason: '',
+    projectId: contract?.projectId ?? '',
+    projectActivityId: contract?.projectActivityId ?? '',
   });
   const [lines, setLines] = useState<LineForm[]>(contract && contract.lines.length > 0
     ? contract.lines.map((l) => ({
@@ -141,6 +145,8 @@ export default function ContractFormDialog({ mode, contract, initialKind = 'Supp
         retentionPct: work && f.retentionPct.trim() !== '' ? toNum(f.retentionPct) : 0,
         expenseAccountId: work ? f.expenseAccountId || null : null,
         retentionAccountId: work ? f.retentionAccountId || null : null,
+        projectId: f.projectId || null,
+        projectActivityId: f.projectId ? f.projectActivityId || null : null,
         notes: f.notes.trim() || null,
         lines: lineBody,
       };
@@ -241,13 +247,26 @@ export default function ContractFormDialog({ mode, contract, initialKind = 'Supp
               )}
             </div>
           )}
+          {!amend && (projectOptions ?? []).length > 0 && (
+            <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+              <ComboboxField label={t('form.project')} value={f.projectId || NONE} hint={t(work ? 'form.projectHintWork' : 'form.projectHint')}
+                options={[{ value: NONE, label: t('form.noProject') }, ...(projectOptions ?? []).map((o) => ({ value: o.id, label: `${o.projectNumber} · ${o.name}` }))]}
+                onChange={(v) => set({ projectId: v === NONE ? '' : v, projectActivityId: '' })} placeholder={t('form.noProject')} />
+              {f.projectId && (
+                <ComboboxField label={t('form.projectActivity')} value={f.projectActivityId || NONE}
+                  options={[{ value: NONE, label: t('form.noProjectActivity') },
+                    ...((projectOptions ?? []).find((o) => o.id === f.projectId)?.activities ?? []).map((a) => ({ value: a.id, label: `${a.code}. ${a.name}` }))]}
+                  onChange={(v) => set({ projectActivityId: v === NONE ? '' : v })} placeholder={t('form.noProjectActivity')} />
+              )}
+            </div>
+          )}
           {!amend && work && (
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
               <ComboboxField label={t('form.expenseAccount')} value={f.expenseAccountId} options={accountOptions(accounts, ['EXPENSE', 'ASSET'])}
                 onChange={(v) => set({ expenseAccountId: v })} placeholder={t('form.accountPlaceholder')} hint={t('form.expenseAccountHint')} />
               <ComboboxField label={t('form.retentionAccount')} value={f.retentionAccountId || NONE}
                 options={[{ value: NONE, label: t('form.defaultRetentionAccount') }, ...accountOptions(accounts, ['LIABILITY'])]}
-                onChange={(v) => set({ retentionAccountId: v === NONE ? '' : v })} hint={t('form.retentionAccountHint')} />
+                onChange={(v) => set({ retentionAccountId: v === NONE ? '' : v })} placeholder={t('form.defaultRetentionAccount')} hint={t('form.retentionAccountHint')} />
             </div>
           )}
 

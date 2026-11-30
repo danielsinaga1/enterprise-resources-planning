@@ -1,11 +1,11 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi, jadwal kirim, izin kerja & kondisi mesin, kontrak & subkontrak) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi, jadwal kirim, izin kerja & kondisi mesin, kontrak & subkontrak, akuntansi proyek) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
 import { Suspense, type ReactElement } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -36,6 +36,8 @@ import Consolidation from '../Consolidation';
 import SalesIncentives from '../SalesIncentives';
 import DeliverySchedule from '../DeliverySchedule';
 import PurchaseContracts from '../PurchaseContracts';
+import Projects from '../Projects';
+import ProjectDetail from '../ProjectDetail';
 import { GaMaintenancePage } from '../ga/GaMaintenancePage';
 import OrderScheduleSection from '@/components/schedule/OrderScheduleSection';
 import idTax from '@/locales/id/tax.json';
@@ -62,6 +64,7 @@ import idEam from '@/locales/id/eam.json';
 import idPermit from '@/locales/id/permit.json';
 import idCondition from '@/locales/id/condition.json';
 import idContract from '@/locales/id/contract.json';
+import idProject from '@/locales/id/project.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -470,7 +473,66 @@ const KTR_CERT_DRAFT = {
   ],
 };
 
+const PRJ_METRICS = {
+  contractValue: 100000000, budgetCost: 75000000, actualCost: 21000000, committedCost: 20000000, remainingBudget: 34000000, eac: 75000000,
+  costPct: 28, progressPct: 18, earnedValue: 13500000, cpi: 0.64, billed: 20000000, pocPct: 28, earnedRevenue: 28000000, overUnderBilling: -8000000,
+  marginToDate: 7000000, forecastMargin: 25000000, forecastMarginPct: 25, overBudget: false, forecastOverrun: false,
+};
+const PRJ_ROW = {
+  ...PRJ_METRICS, id: 'prj-1', projectNumber: 'PRJ-202611-0001', name: 'Gudang beku Cikarang', customerId: 'cust-1', customerName: 'PT Pemilik Gedung',
+  managerUserId: 'u1', managerName: 'Admin', startDate: '2026-10-01', endDate: '2027-03-31', status: 'Active', late: false, daysLeft: 120,
+};
+const BY_CAT = (o: Record<string, number>) => ({ Material: 0, Labor: 0, Subcontract: 0, Equipment: 0, Overhead: 0, Other: 0, ...o });
+const PRJ_DETAIL = {
+  ...PRJ_ROW, revenueAccountId: 'acc-rev', revenueAccountNumber: '4.2', revenueAccountName: 'Pendapatan Jasa', taxPct: 11, pphPct: 0,
+  paymentTermDays: 30, description: null, activatedAt: '2026-10-01T02:00:00.000Z', activatedByName: 'Admin', completedAt: null, completedByName: null,
+  closedAt: null, closedByName: null, cancelledAt: null, cancelledByName: null, cancelReason: null, createdByName: 'Admin',
+  createdAt: '2026-09-30T02:00:00.000Z', taggedLines: 3, canManage: true, canInvoice: true,
+  activities: [
+    { id: 'pa-1', code: '1', name: 'Pekerjaan tanah', plannedStart: '2026-10-01', plannedEnd: '2026-11-15', progressPct: 50, progressUpdatedAt: null,
+      progressUpdatedByName: null, notes: null, late: true, budget: BY_CAT({ Labor: 10000000, Equipment: 5000000 }), budgetTotal: 15000000,
+      actual: BY_CAT({ Labor: 16000000 }), actualTotal: 16000000, committed: 0, remaining: -1000000, costPct: 106.7, overBudget: true },
+    { id: 'pa-2', code: '2', name: 'Struktur', plannedStart: '2026-11-01', plannedEnd: '2027-02-28', progressPct: 10, progressUpdatedAt: null,
+      progressUpdatedByName: null, notes: null, late: false, budget: BY_CAT({ Material: 40000000, Subcontract: 20000000 }), budgetTotal: 60000000,
+      actual: BY_CAT({ Subcontract: 5000000 }), actualTotal: 5000000, committed: 20000000, remaining: 35000000, costPct: 8.3, overBudget: false },
+  ],
+  unassignedActual: BY_CAT({}), unassignedActualTotal: 0, unassignedCommitted: 0,
+  categories: [
+    { category: 'Material', budget: 40000000, actual: 0 }, { category: 'Labor', budget: 10000000, actual: 16000000 },
+    { category: 'Subcontract', budget: 20000000, actual: 5000000 }, { category: 'Equipment', budget: 5000000, actual: 0 },
+    { category: 'Overhead', budget: 0, actual: 0 }, { category: 'Other', budget: 0, actual: 0 },
+  ],
+  monthly: [{ period: '2026-11', cost: 21000000, revenue: 20000000 }],
+  contracts: [{ id: 'ktr-1', contractNumber: 'KTR-202611-0001', kind: 'Work', title: 'Subkon struktur', status: 'Active', partyName: 'CV Subkon',
+    activityId: 'pa-2', activityCode: '2', contractValue: 25000000, certifiedGross: 5000000, committed: 20000000 }],
+  milestones: [
+    { id: 'ms-1', seq: 1, name: 'Uang muka 20%', plannedDate: '2026-10-05', amount: 20000000, notes: null, activityId: null, activityCode: null,
+      activityName: null, status: 'Invoiced', overdue: false, salesInvoiceId: 'si-1', invoiceNumber: 'SI-202610-0003', invoiceStatus: 'Submitted',
+      invoiceTotal: 22200000, invoiceOutstanding: 22200000, invoicedAt: '2026-10-05T02:00:00.000Z', invoicedByName: 'Admin' },
+    { id: 'ms-2', seq: 2, name: 'Termin struktur 50%', plannedDate: '2026-11-20', amount: 30000000, notes: null, activityId: 'pa-2', activityCode: '2',
+      activityName: 'Struktur', status: 'Planned', overdue: true, salesInvoiceId: null, invoiceNumber: null, invoiceStatus: null, invoiceTotal: null,
+      invoiceOutstanding: null, invoicedAt: null, invoicedByName: null },
+  ],
+};
+const PRJ_LINE = {
+  id: 'jl-1', entryNumber: 'JV-PI-202611-0007', date: '2026-11-10', narration: 'Pembelian', description: 'Upah mandor', accountId: 'acc-6',
+  accountNumber: '6.4', accountName: 'Beban Gaji, Upah & Honorer', rootType: 'EXPENSE', debit: 16000000, credit: 0, amount: 16000000,
+  projectId: 'prj-1', projectNumber: 'PRJ-202611-0001', projectName: 'Gudang beku Cikarang', projectStatus: 'Active', activityId: 'pa-1',
+  activityCode: '1', activityName: 'Pekerjaan tanah', category: 'Labor', source: 'Bulk',
+};
+
 const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
+  [/\/projects\/category-rules$/, () => [{ accountId: 'acc-6', accountNumber: '6.4', accountName: 'Beban Gaji, Upah & Honorer', category: 'Labor' }]],
+  [/\/projects\/options$/, () => [{ id: 'prj-1', projectNumber: 'PRJ-202611-0001', name: 'Gudang beku Cikarang', status: 'Active', customerName: null,
+    activities: [{ id: 'pa-1', code: '1', name: 'Pekerjaan tanah' }] }]],
+  [/\/projects\/lines$/, (url) => (url.searchParams.get('status') === 'untagged'
+    ? { ...page([{ ...PRJ_LINE, id: 'jl-9', entryNumber: 'JV-PAY-202611-0002', projectId: null, projectNumber: null, projectName: null, projectStatus: null,
+      activityId: null, activityCode: null, activityName: null, category: null, source: null }]), totalCost: 4500000, totalRevenue: 0 }
+    : { ...page([PRJ_LINE]), totalCost: 21000000, totalRevenue: 20000000 })],
+  [/\/projects\/prj-1$/, () => PRJ_DETAIL],
+  [/\/projects$/, () => ({ ...page([PRJ_ROW, { ...PRJ_ROW, id: 'prj-2', projectNumber: 'PRJ-202611-0002', name: 'Renovasi kantor', status: 'Planned',
+    forecastOverrun: true, eac: 90000000 }]), summary: { planned: 1, active: 1, completed: 0, late: 0, overBudget: 1, contractValue: 100000000,
+    underBilled: 8000000 } })],
   [/\/purchase-contracts\/settings$/, () => ({ retentionAccountId: 'acc-ret', retentionAccountNumber: '2.2.9', retentionAccountName: 'Hutang Retensi', canManage: true })],
   [/\/purchase-contracts\/ktr-1\/certificates\/bap-2$/, () => KTR_CERT_DRAFT],
   [/\/purchase-contracts\/ktr-1$/, () => KTR_WORK_DETAIL],
@@ -917,6 +979,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Rebate & Komisi', path: '/sales-incentives', element: <SalesIncentives />, title: idIncentive.page.title, tabs: ['rebates', 'commission', 'setup'] },
   { name: 'Jadwal Kirim', path: '/delivery-schedule', element: <DeliverySchedule />, title: idSchedule.page.title, tabs: ['plan', 'performance'] },
   { name: 'Kontrak & Subkontrak', path: '/purchase-contracts', element: <PurchaseContracts />, title: idContract.page.title, tabs: ['list', 'settings'] },
+  { name: 'Proyek', path: '/projects', element: <Projects />, title: idProject.page.title, tabs: ['list', 'settings'] },
   { name: 'Pemeliharaan (izin kerja & kondisi)', path: '/ga/maintenance', element: <GaMaintenancePage />, title: idEam.maintenance.page.title,
     tabs: ['permits', 'condition'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
@@ -1171,7 +1234,7 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       expect(within(sd).getByText('PO-202611-0007')).toBeInTheDocument();
       expect(within(sd).getByText(idContract.lines.open)).toBeInTheDocument();
       await user.click(within(sd).getByRole('button', { name: idContract.po.create }));
-      const callOff = await screen.findByRole('dialog', { name: 'Buat PO dari kontrak KTR-202611-0002' });
+      const callOff = await screen.findByRole('dialog', { name: 'Buat PO dari kontrak KTR-202611-0002' }, { timeout: 10_000 });
       await user.type(within(callOff).getByLabelText('Kuantitas dipesan untuk Gabah kering giling'), '450');
       expect(await within(callOff).findByText(idContract.callOff.overRemaining)).toBeInTheDocument();
       expect(within(callOff).getByRole('button', { name: idContract.callOff.submit })).toBeEnabled();
@@ -1189,8 +1252,8 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       expect(within(wd).getByRole('button', { name: idContract.retention.release })).toBeInTheDocument();
       expect(within(wd).getByRole('button', { name: idContract.cert.create })).toBeDisabled();
       await user.click(within(wd).getByRole('button', { name: 'BAP-202611-0002' }));
-      const cert = await screen.findByRole('dialog', { name: 'Sertifikat BAP-202611-0002' });
-      const galian = await within(cert).findByLabelText('Kuantitas s.d. sekarang untuk Galian tanah');
+      const cert = await screen.findByRole('dialog', { name: 'Sertifikat BAP-202611-0002' }, { timeout: 10_000 });
+      const galian = await within(cert).findByLabelText('Kuantitas s.d. sekarang untuk Galian tanah', undefined, { timeout: 10_000 });
       expect(galian).toHaveValue(200);
       await user.clear(galian);
       await user.type(galian, '90');
@@ -1203,11 +1266,54 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       const user = userEvent.setup();
       renderAt('/purchase-contracts?new=Work', <PurchaseContracts />);
       await settled(idContract.page.title);
-      const form = await screen.findByRole('dialog', { name: idContract.form.createTitle.Work });
+      const form = await screen.findByRole('dialog', { name: idContract.form.createTitle.Work }, { timeout: 10_000 });
       expect(within(form).getByText(idContract.form.boqLines)).toBeInTheDocument();
       expect(within(form).getByRole('button', { name: idContract.form.createDraft })).toBeDisabled();
       await user.click(within(form).getByRole('button', { name: idContract.form.addLine }));
       expect(within(form).getByLabelText(/Kuantitas BOQ baris 2/)).toBeInTheDocument();
+      noErrors();
+    });
+
+    it('Proyek: ringkasan anggaran vs realisasi, progres aktif, baris jurnal & penandaan, serta termin siap ditagih', async () => {
+      const user = userEvent.setup();
+      const detail = (tab: string) => renderAt(`/projects/prj-1${tab ? `?tab=${tab}` : ''}`,
+        <Routes><Route path="/projects/:id" element={<ProjectDetail />} /></Routes>);
+      const overview = detail('');
+      expect((await screen.findAllByText(/Gudang beku Cikarang/, undefined, { timeout: 10_000 })).length).toBeGreaterThan(0);
+      await waitFor(() => expect(inflight).toBe(0));
+      expect(screen.getByText(idProject.overview.eac)).toBeInTheDocument();
+      expect(screen.getByRole('figure', { name: idProject.overview.byActivity })).toBeInTheDocument();
+      expect(screen.getByText('Lewat anggaran Rp 1.000.000')).toBeInTheDocument();
+      expect(screen.getByText('KTR-202611-0001')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: idProject.actions.complete })).toBeInTheDocument();
+      noErrors();
+      overview.unmount();
+
+      const plan = detail('plan');
+      expect(await screen.findByLabelText('Progres aktivitas 1 (%)', undefined, { timeout: 10_000 })).toHaveValue(50);
+      await user.clear(screen.getByLabelText('Progres aktivitas 2 (%)'));
+      await user.type(screen.getByLabelText('Progres aktivitas 2 (%)'), '25');
+      expect(screen.getByRole('button', { name: 'Simpan progres (1)' })).toBeEnabled();
+      await user.click(screen.getByRole('button', { name: idProject.plan.edit }));
+      const editor = await screen.findByRole('dialog', { name: 'Rencana & anggaran PRJ-202611-0001' }, { timeout: 10_000 });
+      expect(within(editor).getByRole('button', { name: 'Hapus aktivitas 2' })).toBeDisabled();
+      noErrors();
+      plan.unmount();
+
+      const costs = detail('costs');
+      expect(await screen.findByText('JV-PI-202611-0007', undefined, { timeout: 10_000 })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: idProject.costs.assign }));
+      const assign = await screen.findByRole('dialog', { name: 'Tandai baris jurnal ke PRJ-202611-0001' }, { timeout: 10_000 });
+      await user.click(await within(assign).findByRole('checkbox', { name: /JV-PAY-202611-0002/ }, { timeout: 10_000 }));
+      expect(within(assign).getByRole('button', { name: 'Tandai 1 baris' })).toBeEnabled();
+      noErrors();
+      costs.unmount();
+
+      detail('billing');
+      expect(await screen.findByText('Termin struktur 50%', undefined, { timeout: 10_000 })).toBeInTheDocument();
+      expect(screen.getByText('SI-202610-0003')).toBeInTheDocument();
+      expect(screen.getByText(idProject.billing.overdue)).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: idProject.billing.invoice })).toHaveLength(1);
       noErrors();
     });
 

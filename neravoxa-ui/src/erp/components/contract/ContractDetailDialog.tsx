@@ -138,6 +138,14 @@ export default function ContractDetailDialog({ id, canEdit, canManage, onEdit, o
                 </span>
               </Fact>
             )}
+            {c.projectId && (
+              <Fact label={t('detail.project')}>
+                <Link to={`/projects/${c.projectId}`} className="font-mono text-primary underline-offset-2 hover:underline">{c.projectNumber}</Link>
+                <span className="block text-xs text-muted-foreground">
+                  {c.projectName}{c.projectActivityCode ? ` · ${c.projectActivityCode}. ${c.projectActivityName}` : ''}
+                </span>
+              </Fact>
+            )}
             <Fact label={t('detail.history')}>
               <span className="block text-xs">{t('detail.createdBy', { name: c.createdByName ?? '—', at: formatDateTime(c.createdAt) })}</span>
               {c.activatedAt && <span className="block text-xs">{t('detail.activatedBy', { name: c.activatedByName ?? '—', at: formatDateTime(c.activatedAt) })}</span>}

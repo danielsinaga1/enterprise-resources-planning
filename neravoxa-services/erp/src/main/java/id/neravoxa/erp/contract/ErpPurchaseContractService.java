@@ -70,12 +70,14 @@ public class ErpPurchaseContractService {
     private final NamedParameterJdbcTemplate jdbc;
     private final ErpDocumentNumberService numbers;
     private final ErpContractPoGuard guard;
+    private final id.neravoxa.erp.project.ErpProjectService projects;
 
     public ErpPurchaseContractService(@Qualifier("erpNamedJdbcTemplate") NamedParameterJdbcTemplate jdbc, ErpDocumentNumberService numbers,
-                                      ErpContractPoGuard guard) {
+                                      ErpContractPoGuard guard, id.neravoxa.erp.project.ErpProjectService projects) {
         this.jdbc = jdbc;
         this.numbers = numbers;
         this.guard = guard;
+        this.projects = projects;
     }
 
     // ───────────────────────────── pengaturan ─────────────────────────────
@@ -129,7 +131,8 @@ public class ErpPurchaseContractService {
 
     private static final String ROW_COLUMNS = "c.id, c.contract_number, c.kind, c.party_id, pt.name AS party_name, c.title, c.reference_no, "
             + day("c.start_date") + " AS start_date, " + day("c.end_date") + " AS end_date, c.status, c.value_cap, c.payment_term_days, "
-            + "c.retention_pct, c.tax_pct, c.pph_pct, c.expense_account_id, c.retention_account_id, c.notes, "
+            + "c.retention_pct, c.tax_pct, c.pph_pct, c.expense_account_id, c.retention_account_id, c.notes, c.project_id, c.project_activity_id, "
+            + "(SELECT x.project_number FROM projects x WHERE x.id = c.project_id) AS project_number, "
             + "(SELECT COALESCE(SUM(l.quantity * l.rate), 0) FROM purchase_contract_lines l WHERE l.contract_id = c.id AND l.quantity IS NOT NULL) AS lines_value, "
             + "(SELECT count(*) FROM purchase_contract_lines l WHERE l.contract_id = c.id AND l.quantity IS NULL) AS open_lines, "
             + "(SELECT COALESCE(SUM(" + ErpContractPoGuard.USED_VALUE + "), 0) FROM purchase_order_items poi JOIN purchase_orders po ON po.id = poi.purchase_order_id "
@@ -162,6 +165,8 @@ public class ErpPurchaseContractService {
         m.put("startDate", r.get("start_date"));
         m.put("endDate", r.get("end_date"));
         m.put("status", r.get("status"));
+        m.put("projectId", r.get("project_id"));
+        m.put("projectNumber", r.get("project_number"));
         LocalDate end = parseDay(r.get("end_date"));
         boolean active = "Active".equals(r.get("status"));
         m.put("expired", active && end.isBefore(today));
@@ -319,6 +324,13 @@ public class ErpPurchaseContractService {
         out.put("retentionAccountId", retId);
         out.put("retentionAccountNumber", ret == null ? null : ret.get("account_number"));
         out.put("retentionAccountName", ret == null ? null : ret.get("name"));
+        out.put("projectName", h.get("project_id") == null ? null
+                : jdbc.queryForObject("SELECT name FROM projects WHERE id = :id", p("id", h.get("project_id")), String.class));
+        out.put("projectActivityId", h.get("project_activity_id"));
+        List<Map<String, Object>> act = h.get("project_activity_id") == null ? List.of()
+                : jdbc.queryForList("SELECT code, name FROM project_activities WHERE id = :id", p("id", h.get("project_activity_id")));
+        out.put("projectActivityCode", act.isEmpty() ? null : act.get(0).get("code"));
+        out.put("projectActivityName", act.isEmpty() ? null : act.get(0).get("name"));
         out.put("activatedAt", h.get("activated_at"));
         out.put("activatedByName", userName(h.get("activated_by_id")));
         out.put("closedAt", h.get("closed_at"));
@@ -421,7 +433,7 @@ public class ErpPurchaseContractService {
 
     record Input(String kind, String partyId, String title, String referenceNo, LocalDate startDate, LocalDate endDate, BigDecimal valueCap,
                  Integer paymentTermDays, BigDecimal retentionPct, BigDecimal taxPct, BigDecimal pphPct, String expenseAccountId,
-                 String retentionAccountId, String notes, List<LineInput> lines) {
+                 String retentionAccountId, String projectId, String projectActivityId, String notes, List<LineInput> lines) {
     }
 
     List<LineInput> lines(JsonNode b, boolean work) {
@@ -517,6 +529,14 @@ public class ErpPurchaseContractService {
             checkAccount(expense, Set.of("EXPENSE", "ASSET"), "Akun beban/aset subkontrak harus akun beban atau aset yang bukan grup.");
         }
         String retention = work ? text(b, "retentionAccountId", 64, "Akun Hutang Retensi") : null;
+        String projectId = text(b, "projectId", 64, "Proyek");
+        String projectActivityId = text(b, "projectActivityId", 64, "Aktivitas proyek");
+        if (projectId == null && projectActivityId != null) {
+            throw ErpException.business("Pilih proyek untuk aktivitas proyek.");
+        }
+        if (projectId != null) {
+            projects.assertLinkable(projectId, projectActivityId);
+        }
         if (retention != null) {
             checkAccount(retention, Set.of("LIABILITY"), "Akun Hutang Retensi harus akun kewajiban yang bukan grup.");
         }
@@ -524,13 +544,14 @@ public class ErpPurchaseContractService {
                 cap == null ? null : Money.round2(cap), integer(b, "paymentTermDays", "Termin pembayaran", 0, 365),
                 work ? pct(b, "retentionPct", "Retensi", BigDecimal.valueOf(50)) : BigDecimal.ZERO,
                 pct(b, "taxPct", "PPN", HUNDRED), work ? pct(b, "pphPct", "PPh", HUNDRED) : BigDecimal.ZERO, expense, retention,
-                text(b, "notes", 2000, "Catatan"), lines(b, work));
+                projectId, projectActivityId, text(b, "notes", 2000, "Catatan"), lines(b, work));
     }
 
     private static Map<String, Object> headerParams(Input in) {
         return p("kind", in.kind(), "party", in.partyId(), "title", in.title(), "ref", in.referenceNo(), "start", in.startDate().toString(),
                 "end", in.endDate().toString(), "cap", in.valueCap(), "term", in.paymentTermDays(), "ret", in.retentionPct(), "tax", in.taxPct(),
-                "pph", in.pphPct(), "exp", in.expenseAccountId(), "retAcc", in.retentionAccountId(), "notes", in.notes());
+                "pph", in.pphPct(), "exp", in.expenseAccountId(), "retAcc", in.retentionAccountId(), "notes", in.notes(), "project", in.projectId(),
+                "projAct", in.projectActivityId());
     }
 
     private void insertLine(String contractId, int lineNo, LineInput l) {
@@ -542,7 +563,7 @@ public class ErpPurchaseContractService {
 
     private Map<String, Object> lock(String id) {
         List<Map<String, Object>> r = jdbc.queryForList("SELECT id, contract_number, kind, status, party_id, " + day("start_date") + " AS start_date, "
-                + day("end_date") + " AS end_date, value_cap, retention_pct, expense_account_id, retention_account_id "
+                + day("end_date") + " AS end_date, value_cap, retention_pct, expense_account_id, retention_account_id, project_id, project_activity_id "
                 + "FROM purchase_contracts WHERE id = :id FOR UPDATE", p("id", id));
         if (r.isEmpty()) {
             throw ErpException.notFound("Kontrak tidak ditemukan.");
@@ -560,9 +581,9 @@ public class ErpPurchaseContractService {
         params.put("no", number);
         params.put("u", userId);
         jdbc.update("INSERT INTO purchase_contracts (id, contract_number, kind, party_id, title, reference_no, start_date, end_date, value_cap, "
-                + "payment_term_days, retention_pct, tax_pct, pph_pct, expense_account_id, retention_account_id, notes, status, created_by_id, "
-                + "created_at, updated_at) VALUES (:id, :no, :kind, :party, :title, :ref, CAST(:start AS date), CAST(:end AS date), :cap, :term, "
-                + ":ret, :tax, :pph, :exp, :retAcc, :notes, 'Draft', :u, " + NOW_UTC + ", " + NOW_UTC + ")", params);
+                + "payment_term_days, retention_pct, tax_pct, pph_pct, expense_account_id, retention_account_id, notes, project_id, project_activity_id, "
+                + "status, created_by_id, created_at, updated_at) VALUES (:id, :no, :kind, :party, :title, :ref, CAST(:start AS date), CAST(:end AS date), "
+                + ":cap, :term, :ret, :tax, :pph, :exp, :retAcc, :notes, :project, :projAct, 'Draft', :u, " + NOW_UTC + ", " + NOW_UTC + ")", params);
         int n = 0;
         for (LineInput l : in.lines()) {
             insertLine(id, ++n, l);
@@ -581,7 +602,8 @@ public class ErpPurchaseContractService {
         params.put("id", id);
         jdbc.update("UPDATE purchase_contracts SET kind = :kind, party_id = :party, title = :title, reference_no = :ref, start_date = CAST(:start AS date), "
                 + "end_date = CAST(:end AS date), value_cap = :cap, payment_term_days = :term, retention_pct = :ret, tax_pct = :tax, pph_pct = :pph, "
-                + "expense_account_id = :exp, retention_account_id = :retAcc, notes = :notes, updated_at = " + NOW_UTC + " WHERE id = :id", params);
+                + "expense_account_id = :exp, retention_account_id = :retAcc, notes = :notes, project_id = :project, project_activity_id = :projAct, "
+                + "updated_at = " + NOW_UTC + " WHERE id = :id", params);
         jdbc.update("DELETE FROM purchase_contract_lines WHERE contract_id = :id", p("id", id));
         int n = 0;
         for (LineInput l : in.lines()) {
