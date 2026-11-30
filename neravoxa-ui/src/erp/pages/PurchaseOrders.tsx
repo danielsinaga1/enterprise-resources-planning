@@ -392,9 +392,10 @@ export const PurchaseOrders = () => {
       <PurchaseOrderDetailDrawer
         poId={selectedId}
         onClose={() => setSelectedId(null)}
-        onCreateReceipt={openReceipt}
-        onEdit={openEdit}
-        onDuplicate={openDuplicate}
+        // Tutup panel detail dulu: form yang dibuka di atas panel yang masih terbuka tersembunyi dari pembaca layar.
+        onCreateReceipt={(po) => { setSelectedId(null); openReceipt(po); }}
+        onEdit={(po) => { setSelectedId(null); openEdit(po); }}
+        onDuplicate={(po) => { setSelectedId(null); openDuplicate(po); }}
       />
     </div>
   );
