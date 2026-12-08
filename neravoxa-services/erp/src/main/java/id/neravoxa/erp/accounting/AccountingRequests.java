@@ -74,7 +74,10 @@ public final class AccountingRequests {
             String partyId,
             String description,
             /** Pusat biaya opsional (baris akun pendapatan/beban). */
-            String costCenterId) {
+            String costCenterId,
+            /** Proyek & aktivitas opsional (baris akun pendapatan/beban; 30_project_accounting.sql). */
+            String projectId,
+            String projectActivityId) {
     }
 
     /** {@code CreateFiscalYearSchema}. */

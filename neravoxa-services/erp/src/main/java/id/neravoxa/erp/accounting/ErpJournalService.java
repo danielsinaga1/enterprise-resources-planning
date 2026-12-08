@@ -63,6 +63,7 @@ public class ErpJournalService {
     private final ErpAccountBalanceService balances;
     private final ErpPartyBalanceService partyBalances;
     private final ErpCostCenterService costCenters;
+    private final id.neravoxa.erp.project.ErpProjectLedgerService projectLedger;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -206,6 +207,7 @@ public class ErpJournalService {
         JournalEntry je = journal.post();
         List<JournalItem> posted = new ArrayList<>(je.getItems());
         tagCostCenters(body.items(), posted, accounts, userId);
+        tagProjects(body.items(), posted, accounts, userId);
 
         // Saldo denormalisasi mitra — akun-aware (UM 2.1.2/1.3 ke saldo uang muka).
         List<ErpPartyBalanceService.PartyImpactItem> impacts = new ArrayList<>();
@@ -249,6 +251,23 @@ public class ErpJournalService {
             }
             costCenters.assertCostCenter(cc);
             costCenters.tagLine(item.getId(), cc, "Manual", userId);
+        }
+    }
+
+    /** Proyek pilihan pengguna per baris (akun pendapatan/beban); kategori biaya dari aturan akun. */
+    private void tagProjects(List<AccountingRequests.JournalLine> input, List<JournalItem> posted, Map<String, Account> accounts, String userId) {
+        if (input.stream().noneMatch(l -> l.projectId() != null && !l.projectId().isBlank())) {
+            return;
+        }
+        em.flush();
+        for (int i = 0; i < input.size() && i < posted.size(); i++) {
+            AccountingRequests.JournalLine in = input.get(i);
+            JournalItem item = posted.get(i);
+            if (in.projectId() == null || in.projectId().isBlank() || !item.getAccountId().equals(in.accountId())) {
+                continue;
+            }
+            projectLedger.tagManualLine(item.getId(), String.valueOf(accounts.get(item.getAccountId()).getRootType()), item.getAccountId(),
+                    in.projectId(), blankToNull(in.projectActivityId()), userId);
         }
     }
 

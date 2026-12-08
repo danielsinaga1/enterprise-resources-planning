@@ -79,6 +79,7 @@ public class ErpPurchaseInvoiceSubmitService {
     private final ErpWarehouseStockService stock;
     private final ErpApprovalGateService approvalGate;
     private final id.neravoxa.erp.taxation.ErpTaxProfileService taxProfiles;
+    private final id.neravoxa.erp.project.ErpProjectLedgerService projectLedger;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -142,6 +143,13 @@ public class ErpPurchaseInvoiceSubmitService {
         Instant parsedDate = ErpDates.tryInstant(body.date());
         if (parsedDate == null) {
             throw ErpException.business("Format tanggal tidak valid.");
+        }
+        if (has(body.projectActivityId()) && !has(body.projectId())) {
+            throw ErpException.business("Pilih proyek untuk aktivitas proyek.");
+        }
+        if (has(body.projectId())) {
+            projectLedger.assertTaggable(body.projectId());
+            projectLedger.assertActivity(body.projectId(), has(body.projectActivityId()) ? body.projectActivityId() : null);
         }
         FiscalYear fiscalYear = fiscalYears.getOpenFiscalYear(parsedDate);
 
@@ -454,6 +462,16 @@ public class ErpPurchaseInvoiceSubmitService {
                     .createdBy(userId)
                     .lines(allLines)
                     .post();
+            // Invoice proyek: baris beban dan baris jasa berakun eksplisit ditandai ke proyek (persediaan tidak: biayanya
+            // masuk proyek saat barang dipakai).
+            if (has(body.projectId())) {
+                PurchaseDb.flush(em);
+                String act = has(body.projectActivityId()) ? body.projectActivityId() : null;
+                projectLedger.tagJournal("JV-" + invoiceNumber, body.projectId(), act, null, null, List.of("EXPENSE"), userId);
+                if (!explicitAccountIds.isEmpty()) {
+                    projectLedger.tagJournal("JV-" + invoiceNumber, body.projectId(), act, null, explicitAccountIds, List.of("EXPENSE", "ASSET"), userId);
+                }
+            }
         } else {
             log.warn("PI {} bernilai nol: jurnal tidak diposting", invoiceNumber);
         }

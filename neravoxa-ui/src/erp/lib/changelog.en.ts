@@ -8,6 +8,14 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.30.1': {
+    title: 'Projects in General Journals and Purchase Invoices',
+    changes: [
+      'General journal: expense or revenue lines can be given a project and activity directly',
+      'Purchase invoice: choose a project and activity, and its expense lines become project cost automatically',
+      'Committed subcontract cost now includes VAT and withholding tax when the company does not use VAT-registered (PKP) mode',
+    ],
+  },
   '4.30.0': {
     title: 'Project Accounting',
     changes: [

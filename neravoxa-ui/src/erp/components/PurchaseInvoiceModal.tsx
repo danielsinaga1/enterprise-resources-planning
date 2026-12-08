@@ -20,6 +20,7 @@ import { ThreeWayMatchPanel } from './purchase/ThreeWayMatchPanel';
 import { useMatchPreview } from './purchase/useMatchPreview';
 import { hasMatchVariance } from './purchase/three-way-match';
 import { defaultRate, lineDefault, usePphDefaults } from './purchase/usePphDefaults';
+import { useProjectOptions } from '@/components/project/common';
 
 const MAX_ATTACHMENTS = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -47,6 +48,10 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
   const [dueDate, setDueDate] = useState(() => prefill?.dueDate ?? new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]);
   const [partyId, setPartyId] = useState(prefill?.partyId ?? '');
   const [notes, setNotes] = useState(prefill?.notes ?? '');
+  const { t: tp } = useTranslation('project');
+  const { data: projectOptions } = useProjectOptions();
+  const [projectId, setProjectId] = useState('');
+  const [projectActivityId, setProjectActivityId] = useState('');
   const [biayaLain, setBiayaLain] = useState(prefill?.biayaLain ?? 0);
   const [items, setItems] = useState<InvoiceItem[]>(prefill?.items && prefill.items.length > 0 ? prefill.items : [defaultItem()]);
   // Baris yang PPh %-nya diisi pengguna (atau berasal dari invoice/pengajuan yang dibuka ulang) tidak ditimpa PPh otomatis.
@@ -204,6 +209,8 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
       setDueDate(new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]);
       setPartyId('');
       setNotes('');
+      setProjectId('');
+      setProjectActivityId('');
       setBiayaLain(0);
       setItems([defaultItem()]);
       setPphTouched(new Set());
@@ -353,7 +360,8 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
   const matchQuery = useMatchPreview(isOpen ? matchItems : null);
   const [confirmVariance, setConfirmVariance] = useState(false);
   const submitPayload = () =>
-    mutation.mutate({ date: invoiceDate, dueDate, partyId, notes, biayaLain, items: payloadItems });
+    mutation.mutate({ date: invoiceDate, dueDate, partyId, notes, biayaLain, items: payloadItems,
+      projectId: projectId || null, projectActivityId: projectId ? projectActivityId || null : null });
   const handleSave = () => {
     // Non-blocking three-way match: ask once when a line exceeds tolerance.
     if (hasMatchVariance(matchQuery.data)) setConfirmVariance(true);
@@ -544,9 +552,25 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
         </section>
 
         <div className="grid grid-cols-1 items-start gap-4 sm:gap-8 md:grid-cols-2">
-          <Field label={t('invoiceForm.notes')}>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('invoiceForm.notesPlaceholder')} rows={4} className="resize-none" />
-          </Field>
+          <div className="min-w-0 space-y-3">
+            <Field label={t('invoiceForm.notes')}>
+              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('invoiceForm.notesPlaceholder')} rows={4} className="resize-none" />
+            </Field>
+            {(projectOptions ?? []).length > 0 && (
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label={tp('pickers.invoiceProject')} hint={tp('pickers.invoiceProjectHint')}>
+                  <OptionPicker value={projectId} onChange={(v) => { setProjectId(v); setProjectActivityId(''); }} emptyLabel={tp('pickers.noProject')}
+                    options={(projectOptions ?? []).map((o) => ({ value: o.id, label: `${o.projectNumber} · ${o.name}` }))} placeholder={tp('pickers.noProject')} />
+                </Field>
+                {projectId && (
+                  <Field label={tp('pickers.invoiceActivity')}>
+                    <OptionPicker value={projectActivityId} onChange={setProjectActivityId} emptyLabel={tp('pickers.noActivity')} placeholder={tp('pickers.noActivity')}
+                      options={((projectOptions ?? []).find((o) => o.id === projectId)?.activities ?? []).map((a) => ({ value: a.id, label: `${a.code}. ${a.name}` }))} />
+                  </Field>
+                )}
+              </div>
+            )}
+          </div>
           <dl className="space-y-2 rounded-xl border border-border bg-muted p-4 text-sm" aria-label={t('invoiceForm.summary')}>
             {Object.keys(totalQtyByUnit).length > 0 && (
               <div className="flex justify-between gap-2 text-xs font-medium text-muted-foreground">

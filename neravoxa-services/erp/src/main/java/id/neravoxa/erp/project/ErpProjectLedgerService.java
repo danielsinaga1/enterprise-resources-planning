@@ -84,6 +84,16 @@ public class ErpProjectLedgerService {
                 + "assigned_at = EXCLUDED.assigned_at", p("l", lineId, "p", projectId, "a", activityId, "c", category, "s", source, "u", userId));
     }
 
+    /** Baris jurnal manual (form Jurnal Umum): hanya akun pendapatan/beban; proyek harus terbuka. */
+    public void tagManualLine(String lineId, String rootType, String accountId, String projectId, String activityId, String userId) {
+        if (!"REVENUE".equals(rootType) && !"EXPENSE".equals(rootType)) {
+            throw ErpException.business("Proyek hanya untuk baris akun pendapatan atau beban.");
+        }
+        assertTaggable(projectId);
+        assertActivity(projectId, activityId);
+        tagLine(lineId, projectId, activityId, "REVENUE".equals(rootType) ? null : defaultCategory(accountId), "Manual", userId);
+    }
+
     /**
      * Tandai baris jurnal dokumen ({@code entryNumber}) ke proyek: baris dengan akun di {@code accountIds} (bila diisi)
      * atau berjenis {@code rootTypes}. Kategori untuk baris biaya: {@code category}, atau aturan akun; pendapatan tanpa

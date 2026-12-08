@@ -96,7 +96,10 @@
   aktivitas dan kategori biaya (kosong = aturan akun di Proyek → Kategori biaya, lalu Lain-lain). Baris terpilih bisa
   dipindah aktivitas/kategori atau dilepas tandanya. Tanda pada proyek yang sudah ditutup terkunci.
 - Otomatis: subkontrak (Pembelian → Kontrak & Subkontrak) yang dipilih proyek & aktivitasnya → sertifikat yang disahkan
-  menjadi biaya Subkontrak proyek; sisa BOQ subkontrak aktif = biaya terikat. Termin yang ditagih → pendapatan proyek.
+  menjadi biaya Subkontrak proyek; sisa BOQ subkontrak aktif = biaya terikat (tanpa mode PKP termasuk PPN dikurangi PPh).
+  Termin yang ditagih → pendapatan proyek. Invoice Pembelian dengan Proyek (dan aktivitas) dipilih → baris bebannya menjadi
+  biaya proyek; barang persediaan baru menjadi biaya proyek saat dipakai (tandai lewat jurnalnya).
+- Jurnal Umum: baris akun beban/pendapatan bisa diberi proyek & aktivitas langsung di form jurnal.
 - Progres fisik diisi per aktivitas (%) saat proyek aktif; progres proyek tertimbang anggaran.
 - Tab Penagihan: termin (nama, rencana tanggal, nilai sebelum PPN, aktivitas). Tagih → invoice penjualan baris jasa ke akun
   pendapatan proyek dengan PPN/PPh/termin proyek; total termin tertagih tidak boleh melebihi nilai kontrak. Invoice yang

@@ -265,6 +265,55 @@ class ProjectAccountingFlowTest extends PurchaseTestSupport {
     }
 
     @Test
+    void manual_journal_invoice_project_and_committed_with_vat() throws Exception {
+        asAdmin();
+        String u = uid();
+        String sup = supplier("CV Proyek Kas " + u);
+        String cash = account("1.PK" + u, "Kas Proyek " + u, "ASSET", "1");
+        String labor = account("6.PJ" + u, "Upah Lapangan " + u, "EXPENSE", "6");
+        String site = account("6.PX" + u, "Biaya Lokasi " + u, "EXPENSE", "6");
+        JsonNode p = ok(post(PJ, map("name", "Jembatan " + u, "startDate", plus(-10), "endDate", plus(60),
+                "activities", List.of(map("code", "A", "name", "Pondasi", "budget", map("Labor", 5000000))))));
+        String id = p.get("id").asText();
+        String a = p.get("activities").get(0).get("id").asText();
+        ok(post(PJ + "/" + id + "/activate", map()));
+
+        // Jurnal umum: proyek per baris (hanya baris beban/pendapatan).
+        Map<String, Object> journal = map("date", today(), "narration", "Upah harian " + u, "items", List.of(
+                map("accountId", labor, "debit", 750000, "credit", 0, "projectId", id, "projectActivityId", a),
+                map("accountId", cash, "debit", 0, "credit", 750000)));
+        expect("Proyek hanya untuk baris akun pendapatan atau beban.", post("/api/erp/journals", map("date", today(), "narration", "X", "items", List.of(
+                map("accountId", labor, "debit", 1, "credit", 0),
+                map("accountId", cash, "debit", 0, "credit", 1, "projectId", id)))));
+        ok(post("/api/erp/journals", journal));
+        JsonNode lines = ok(get(PJ + "/lines?projectId=" + id));
+        assertEquals(1, lines.get("total").asInt());
+        assertEquals("Manual", lines.get("data").get(0).get("source").asText());
+        assertEquals("Other", lines.get("data").get(0).get("category").asText());
+
+        // Invoice pembelian dengan proyek di header: baris beban otomatis bertanda (sumber dokumen), hutang tidak.
+        expect("Pilih proyek untuk aktivitas proyek.", post(PI, map("date", today(), "partyId", sup, "projectActivityId", a,
+                "items", List.of(map("itemName", "Sewa genset", "itemType", "service", "quantity", 1, "rate", 2000000, "accountId", site)))));
+        ok(post(PI, map("date", today(), "partyId", sup, "projectId", id, "projectActivityId", a,
+                "items", List.of(map("itemName", "Sewa genset", "itemType", "service", "quantity", 1, "rate", 2000000, "accountId", site)))));
+        lines = ok(get(PJ + "/lines?projectId=" + id));
+        assertEquals(2, lines.get("total").asInt());
+        assertMoney("2750000", lines.get("totalCost").asText());
+        assertEquals("Document", find(lines.get("data"), "accountId", site).get("source").asText());
+        assertEquals(a, find(lines.get("data"), "accountId", site).get("activityId").asText());
+
+        // Biaya terikat subkontrak tanpa mode PKP: sisa BOQ × (1 + (PPN − PPh)%).
+        String subExp = account("6.PZ" + u, "Subkon Jembatan " + u, "EXPENSE", "6");
+        JsonNode k = ok(post(KC, map("kind", "Work", "partyId", sup, "title", "Subkon pondasi " + u, "startDate", plus(-10), "endDate", plus(60),
+                "expenseAccountId", subExp, "taxPct", 11, "pphPct", 2, "projectId", id, "projectActivityId", a,
+                "lines", List.of(map("description", "Bor pile", "unit", "m", "quantity", 100, "rate", 100000)))));
+        ok(post(KC + "/" + k.get("id").asText() + "/activate", map()));
+        p = ok(get(PJ + "/" + id));
+        assertMoney("10900000", p.get("committedCost").asText());
+        assertMoney("10900000", p.get("contracts").get(0).get("committed").asText());
+    }
+
+    @Test
     void planned_project_cancel_delete_and_permissions() throws Exception {
         asAdmin();
         String u = uid();

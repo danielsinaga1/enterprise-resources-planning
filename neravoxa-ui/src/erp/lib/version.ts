@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.30.0';
-export const APP_BUILD_DATE = '2026-11-30';
+export const APP_VERSION = '4.30.1';
+export const APP_BUILD_DATE = '2026-12-08';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,16 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.30.1',
+    date: '2026-12-08',
+    title: 'Proyek di Jurnal Umum dan Invoice Pembelian',
+    changes: [
+      'Jurnal Umum: baris beban atau pendapatan bisa langsung diberi proyek dan aktivitasnya',
+      'Invoice Pembelian: pilih proyek dan aktivitas, maka baris bebannya otomatis menjadi biaya proyek',
+      'Biaya terikat subkontrak proyek kini memperhitungkan PPN dan PPh bila perusahaan tidak memakai mode PKP',
+    ],
+  },
   {
     version: '4.30.0',
     date: '2026-11-30',

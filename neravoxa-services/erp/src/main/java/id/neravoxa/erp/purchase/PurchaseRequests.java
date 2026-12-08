@@ -88,7 +88,10 @@ public final class PurchaseRequests {
             // Boleh negatif (potongan tagihan).
             BigDecimal biayaLain,
             // Cache turunan (Σ potonganItem); diterima demi kompatibilitas, dihitung ulang di service.
-            @DecimalMin(value = "0", message = MIN0) BigDecimal potongan) {
+            @DecimalMin(value = "0", message = MIN0) BigDecimal potongan,
+            // Proyek & aktivitas opsional: baris beban (dan baris jasa berakun eksplisit) ditandai ke proyek.
+            @Pattern(regexp = UUID_RE, message = BAD_UUID) String projectId,
+            @Pattern(regexp = UUID_RE, message = BAD_UUID) String projectActivityId) {
     }
 
     public record ReviseLine(

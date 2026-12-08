@@ -347,6 +347,17 @@
     "deleteTitle": "Hapus proyek {{number}}?",
     "deleteDescription": "Proyek, aktivitas, anggaran, dan termin yang belum ditagih dihapus permanen."
   },
+  "pickers": {
+    "project": "Proyek baris {{n}}",
+    "projectPlaceholder": "Proyek (opsional)",
+    "noProject": "Tanpa proyek",
+    "activity": "Aktivitas proyek baris {{n}}",
+    "activityPlaceholder": "Aktivitas (opsional)",
+    "noActivity": "Tanpa aktivitas",
+    "invoiceProject": "Proyek",
+    "invoiceProjectHint": "Baris beban invoice ini dicatat sebagai biaya proyek.",
+    "invoiceActivity": "Aktivitas proyek"
+  },
   "toast": {
     "activated": "Proyek diaktifkan.",
     "completed": "Proyek diselesaikan.",

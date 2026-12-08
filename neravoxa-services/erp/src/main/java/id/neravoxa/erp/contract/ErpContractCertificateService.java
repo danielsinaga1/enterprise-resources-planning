@@ -392,7 +392,7 @@ public class ErpContractCertificateService {
         }
         PurchaseRequests.CreatePurchaseInvoiceRequest req = new PurchaseRequests.CreatePurchaseInvoiceRequest(d.toString(), (String) c.get("party_id"),
                 items, dueDate(d, full.get("payment_term_days")), "Sertifikat progres " + cert.get("cert_number") + " · kontrak " + c.get("contract_number")
-                + (full.get("reference_no") == null ? "" : " (" + full.get("reference_no") + ")"), null, null, null, null);
+                + (full.get("reference_no") == null ? "" : " (" + full.get("reference_no") + ")"), null, null, null, null, null, null);
         ErpPurchaseInvoiceSubmitService.Result result = invoices.submitInTx(req, userId);
         // Subkontrak proyek: baris biaya sertifikat ditandai ke proyek (kategori Subcontract).
         if (c.get("project_id") != null) {
@@ -507,7 +507,7 @@ public class ErpContractCertificateService {
         PurchaseRequests.CreatePurchaseInvoiceRequest req = new PurchaseRequests.CreatePurchaseInvoiceRequest(d.toString(), (String) c.get("party_id"),
                 List.of(serviceLine("Pelepasan retensi — kontrak " + c.get("contract_number"), account, "ls", amount, BigDecimal.ZERO,
                         BigDecimal.ZERO, notes)), dueDate(d, full.get("payment_term_days")),
-                "Pelepasan retensi kontrak " + c.get("contract_number") + (notes == null ? "" : " · " + notes), null, null, null, null);
+                "Pelepasan retensi kontrak " + c.get("contract_number") + (notes == null ? "" : " · " + notes), null, null, null, null, null, null);
         ErpPurchaseInvoiceSubmitService.Result result = invoices.submitInTx(req, userId);
         String id = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO purchase_contract_retention_releases (id, contract_id, release_date, amount, notes, invoice_id, status, "

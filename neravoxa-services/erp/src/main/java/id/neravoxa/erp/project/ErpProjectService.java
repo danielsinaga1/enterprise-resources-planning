@@ -59,10 +59,18 @@ public class ErpProjectService {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final ErpDocumentNumberService numbers;
+    private final id.neravoxa.erp.taxation.ErpTaxProfileService taxProfiles;
 
-    public ErpProjectService(@Qualifier("erpNamedJdbcTemplate") NamedParameterJdbcTemplate jdbc, ErpDocumentNumberService numbers) {
+    public ErpProjectService(@Qualifier("erpNamedJdbcTemplate") NamedParameterJdbcTemplate jdbc, ErpDocumentNumberService numbers,
+                             id.neravoxa.erp.taxation.ErpTaxProfileService taxProfiles) {
         this.jdbc = jdbc;
         this.numbers = numbers;
+        this.taxProfiles = taxProfiles;
+    }
+
+    /** Parameter mode pajak pembelian untuk {@link #COMMITTED_SUM}. */
+    private boolean pkp() {
+        return taxProfiles.separatePurchaseTax();
     }
 
     // ───────────────────────────── kueri bersama ─────────────────────────────
@@ -71,10 +79,15 @@ public class ErpProjectService {
             + " WHERE t.project_id = p.id AND a.root_type <> 'REVENUE')";
     private static final String REVENUE_SUM = "(SELECT COALESCE(SUM(l.credit - l.debit), 0)" + TAGGED_FROM
             + " WHERE t.project_id = p.id AND a.root_type = 'REVENUE')";
-    /** Sisa BOQ subkontrak aktif (sebelum PPN) yang belum disertifikasi. */
+    /**
+     * Sisa BOQ subkontrak aktif yang belum disertifikasi, sebesar biaya yang nanti dibukukan: tanpa mode PKP PPN tidak
+     * bisa dikreditkan dan PPh dipotong mengurangi tagihan, jadi sisa × (1 + (PPN − PPh)%); mode PKP = nilai sebelum pajak.
+     * Parameter {@code :pkp} (mode PKP pembelian) diisi pemanggil dari {@link #pkp()}.
+     */
     static final String COMMITTED_SUM = "(SELECT COALESCE(SUM(GREATEST((SELECT COALESCE(SUM(cl.quantity * cl.rate), 0) FROM purchase_contract_lines cl "
             + "WHERE cl.contract_id = k.id) - (SELECT COALESCE(SUM(x.gross_amount), 0) FROM purchase_contract_certificates x WHERE x.contract_id = k.id "
-            + "AND x.status = 'Certified'), 0)), 0) FROM purchase_contracts k WHERE k.project_id = p.id AND k.kind = 'Work' AND k.status = 'Active')";
+            + "AND x.status = 'Certified'), 0) * CASE WHEN CAST(:pkp AS boolean) THEN 1 ELSE 1 + (k.tax_pct - k.pph_pct) / 100 END), 0) "
+            + "FROM purchase_contracts k WHERE k.project_id = p.id AND k.kind = 'Work' AND k.status = 'Active')";
     private static final String BUDGET_SUM = "(SELECT COALESCE(SUM(b.amount), 0) FROM project_budget_lines b WHERE b.project_id = p.id)";
     private static final String PROGRESS = "(SELECT CASE WHEN SUM(x.bt) > 0 THEN SUM(x.progress_pct * x.bt) / SUM(x.bt) ELSE AVG(x.progress_pct) END "
             + "FROM (SELECT pa.progress_pct, (SELECT COALESCE(SUM(b.amount), 0) FROM project_budget_lines b WHERE b.activity_id = pa.id) AS bt "
@@ -154,6 +167,7 @@ public class ErpProjectService {
         ListQuery.Paging paging = ListQuery.paging(query, 25, 200);
         List<String> where = new ArrayList<>();
         Map<String, Object> params = new HashMap<>();
+        params.put("pkp", pkp());
         String status = ListQuery.str(query, "status");
         if (status != null) {
             if ("Open".equals(status)) {
@@ -198,7 +212,8 @@ public class ErpProjectService {
         int overBudget = 0;
         BigDecimal activeValue = BigDecimal.ZERO;
         BigDecimal underBilled = BigDecimal.ZERO;
-        for (Map<String, Object> r : jdbc.queryForList("SELECT " + ROW_COLUMNS + FROM + " WHERE p.status IN ('Planned', 'Active', 'Completed')", Map.of())) {
+        for (Map<String, Object> r : jdbc.queryForList("SELECT " + ROW_COLUMNS + FROM + " WHERE p.status IN ('Planned', 'Active', 'Completed')",
+                p("pkp", pkp()))) {
             Map<String, Object> m = row(r, today);
             switch ((String) m.get("status")) {
                 case "Planned" -> planned++;
@@ -262,7 +277,7 @@ public class ErpProjectService {
                 + "ra.name AS revenue_account_name, p.tax_pct, p.pph_pct, p.payment_term_days, p.description, " + iso("p.activated_at") + " AS activated_at, "
                 + iso("p.completed_at") + " AS completed_at, " + iso("p.closed_at") + " AS closed_at, " + iso("p.cancelled_at") + " AS cancelled_at, "
                 + "p.cancel_reason, p.activated_by_id, p.completed_by_id, p.closed_by_id, p.cancelled_by_id, p.created_by_id, " + iso("p.created_at")
-                + " AS created_at" + FROM + " LEFT JOIN accounts ra ON ra.id = p.revenue_account_id WHERE p.id = :id", p("id", id));
+                + " AS created_at" + FROM + " LEFT JOIN accounts ra ON ra.id = p.revenue_account_id WHERE p.id = :id", p("id", id, "pkp", pkp()));
         if (rows.isEmpty()) {
             throw ErpException.notFound("Proyek tidak ditemukan.");
         }
@@ -317,7 +332,8 @@ public class ErpProjectService {
         }
         Map<String, BigDecimal> committedByActivity = new HashMap<>();
         List<Map<String, Object>> contracts = new ArrayList<>();
-        for (Map<String, Object> k : jdbc.queryForList("SELECT k.id, k.contract_number, k.kind, k.title, k.status, pt.name AS party_name, "
+        boolean pkp = pkp();
+        for (Map<String, Object> k : jdbc.queryForList("SELECT k.id, k.contract_number, k.kind, k.title, k.status, pt.name AS party_name, k.tax_pct, k.pph_pct, "
                 + "k.project_activity_id, pa.code AS activity_code, (SELECT COALESCE(SUM(cl.quantity * cl.rate), 0) FROM purchase_contract_lines cl "
                 + "WHERE cl.contract_id = k.id AND cl.quantity IS NOT NULL) AS lines_value, (SELECT COALESCE(SUM(x.gross_amount), 0) FROM "
                 + "purchase_contract_certificates x WHERE x.contract_id = k.id AND x.status = 'Certified') AS certified FROM purchase_contracts k "
@@ -325,8 +341,9 @@ public class ErpProjectService {
                 + "ORDER BY k.contract_number", p("p", id))) {
             BigDecimal value = money(k.get("lines_value"));
             BigDecimal certified = money(k.get("certified"));
-            BigDecimal committed = "Work".equals(k.get("kind")) && "Active".equals(k.get("status")) ? value.subtract(certified).max(BigDecimal.ZERO)
-                    : BigDecimal.ZERO;
+            BigDecimal factor = pkp ? BigDecimal.ONE : BigDecimal.ONE.add(num(k.get("tax_pct")).subtract(num(k.get("pph_pct"))).divide(HUNDRED));
+            BigDecimal committed = "Work".equals(k.get("kind")) && "Active".equals(k.get("status"))
+                    ? Money.round2(value.subtract(certified).max(BigDecimal.ZERO).multiply(factor)) : BigDecimal.ZERO;
             committedByActivity.merge(k.get("project_activity_id") == null ? "" : (String) k.get("project_activity_id"), committed, BigDecimal::add);
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", k.get("id"));

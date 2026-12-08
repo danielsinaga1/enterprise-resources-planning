@@ -347,6 +347,17 @@
     "deleteTitle": "Delete project {{number}}?",
     "deleteDescription": "The project, its activities, budget, and unbilled milestones are deleted permanently."
   },
+  "pickers": {
+    "project": "Project for line {{n}}",
+    "projectPlaceholder": "Project (optional)",
+    "noProject": "No project",
+    "activity": "Project activity for line {{n}}",
+    "activityPlaceholder": "Activity (optional)",
+    "noActivity": "No activity",
+    "invoiceProject": "Project",
+    "invoiceProjectHint": "This invoice's expense lines are recorded as project cost.",
+    "invoiceActivity": "Project activity"
+  },
   "toast": {
     "activated": "Project activated.",
     "completed": "Project completed.",
