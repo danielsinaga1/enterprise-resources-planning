@@ -39,9 +39,8 @@ tar -C "$STAGE" -czf "$STAGE/neravoxa-deploy.tgz" neravoxa
 
 echo "Mengirim konfigurasi ke $VM_NAME (tag $TAG, situs https://$SITE_ADDRESS)"
 SSH=(--zone "$ZONE" --tunnel-through-iap --strict-host-key-checking=no)
-# Path lokal dikirim dalam format Windows bila dijalankan dari Git Bash; path tujuan relatif ke home pengguna.
-LOCAL_TGZ="$STAGE/neravoxa-deploy.tgz"
-command -v cygpath >/dev/null 2>&1 && LOCAL_TGZ=$(cygpath -w "$LOCAL_TGZ")
-MSYS_NO_PATHCONV=1 g compute scp "${SSH[@]}" "$LOCAL_TGZ" "${VM_NAME}:neravoxa-deploy.tgz"
-MSYS_NO_PATHCONV=1 g compute ssh "$VM_NAME" "${SSH[@]}" --command \
-  "sudo mkdir -p /opt/neravoxa && sudo tar -xzf ~/neravoxa-deploy.tgz -C /opt && rm -f ~/neravoxa-deploy.tgz && sudo bash /opt/neravoxa/remote-deploy.sh"
+# Berkas lokal dikirim dengan path relatif dari folder staging: di Windows, path "C:\…" bisa terbaca sebagai
+# "instance:path" oleh gcloud. Jangan pakai MSYS_NO_PATHCONV — wrapper gcloud di Git Bash butuh konversi path.
+(cd "$STAGE" && g compute scp "${SSH[@]}" neravoxa-deploy.tgz "${VM_NAME}:neravoxa-deploy.tgz")
+g compute ssh "$VM_NAME" "${SSH[@]}" --command \
+  "sudo mkdir -p /opt/neravoxa && sudo tar --no-same-owner -xzf ~/neravoxa-deploy.tgz -C /opt && rm -f ~/neravoxa-deploy.tgz && sudo bash /opt/neravoxa/remote-deploy.sh"
