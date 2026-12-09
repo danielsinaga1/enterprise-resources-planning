@@ -23,6 +23,7 @@ Pengaturan khusus di server ini:
 - `ERP_AUTO_INIT=true`: skrip `sql/erp_service/NN_*.sql` yang idempoten dijalankan setiap boot. Jadi
   migrasi skema ERP ikut terpasang di setiap rilis.
 - Tracing OpenTelemetry dimatikan, karena belum ada collector.
+- Log tidak dikirim ke Loki (`LOKI_ENABLED=false`). Baca log dengan `docker compose logs` (lihat Operasi harian).
 
 ## Prasyarat
 
