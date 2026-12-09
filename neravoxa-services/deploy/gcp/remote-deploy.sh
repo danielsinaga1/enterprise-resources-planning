@@ -30,6 +30,9 @@ umask 077
 umask 022
 
 docker compose pull
+# Validasi Caddyfile baru di container sementara sebelum apa pun dibuat ulang: konfigurasi rusak berhenti di sini
+# dan caddy yang sedang jalan tidak tersentuh.
+docker compose run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 docker compose up -d cloudsql redis
 bash ./init-auth-db.sh
 docker compose up -d --remove-orphans
