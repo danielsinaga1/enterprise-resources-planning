@@ -6,12 +6,13 @@ WORKDIR /app/neravoxa-service
 # Cache dependencies lebih baik
 COPY build.gradle settings.gradle gradlew ./
 COPY gradle ./gradle
-RUN ./gradlew dependencies --no-daemon || true
+# Bit eksekusi gradlew bisa hilang (checkout/unggahan dari Windows, mode git 100644): set ulang sebelum dipakai.
+RUN chmod +x gradlew && ./gradlew dependencies --no-daemon || true
 
 # Copy source. Build only the bootable jar (avoids the extra *-plain.jar that a
 # full `build` would emit, which would make the COPY *.jar glob ambiguous).
 COPY . .
-RUN ./gradlew clean bootJar -x test --no-daemon
+RUN chmod +x gradlew && ./gradlew clean bootJar -x test --no-daemon
 
 # ========== RUN STAGE ==========
 FROM eclipse-temurin:17-jre

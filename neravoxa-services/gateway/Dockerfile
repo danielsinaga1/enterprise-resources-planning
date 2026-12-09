@@ -10,7 +10,8 @@ WORKDIR /build
 # includes shared/erp/gateway, so the full project context is required for
 # Gradle to evaluate settings. Copy everything, then build only the gateway jar.
 COPY . .
-RUN ./gradlew :gateway:bootJar --no-daemon -x test
+# Bit eksekusi gradlew bisa hilang (checkout/unggahan dari Windows, mode git 100644): set ulang sebelum dipakai.
+RUN chmod +x gradlew && ./gradlew :gateway:bootJar --no-daemon -x test
 
 # ========== RUN STAGE ==========
 FROM eclipse-temurin:17-jre
