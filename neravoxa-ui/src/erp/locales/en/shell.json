@@ -55,6 +55,7 @@
     "quality": "Quality control",
     "qualityImprovement": "NCR, FMEA & FAI",
     "projects": "Projects",
+    "documents": "Controlled documents",
     "costBudget": "Cost centers & budgets",
     "currencies": "Foreign currency",
     "consolidation": "Consolidation",
@@ -265,6 +266,10 @@
       "permit_issued": "Permit issued",
       "condition_alarm": "Condition alarm",
       "calibration_due": "Calibration",
+      "document_review": "Document to review",
+      "document_rejected": "Document revision rejected",
+      "document_approved": "Document revision approved",
+      "document_released": "Document revision released",
       "document_expiring": "Document expiring",
       "rental_expiring": "Lease ending",
       "system": "System"

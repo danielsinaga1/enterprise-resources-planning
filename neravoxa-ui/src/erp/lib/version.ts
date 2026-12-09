@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.30.1';
-export const APP_BUILD_DATE = '2026-12-08';
+export const APP_VERSION = '4.31.0';
+export const APP_BUILD_DATE = '2026-12-09';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,19 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.31.0',
+    date: '2026-12-09',
+    title: 'Dokumen Terkendali & Revisi',
+    changes: [
+      'Menu baru Data Induk → Dokumen Terkendali untuk SOP, instruksi kerja, gambar teknik, spesifikasi, formulir, dan kebijakan',
+      'Revisi A, B, C (atau 0, 1, 2) dengan berkas PDF atau gambar dan ringkasan perubahan',
+      'Pemeriksaan oleh satu atau lebih pemeriksa dengan notifikasi; satu penolakan mengembalikan revisi ke Draft',
+      'Rilis revisi yang disetujui dengan tanggal berlaku; revisi lama otomatis menjadi Diganti',
+      'Tinjauan berkala, dokumen usang, dan tautan ke barang, aset, proyek, kontrak, atau mitra',
+      'Perbaikan: kolom pada konfirmasi atau dialog yang terbuka di atas dialog lain kini langsung bisa diketik, tanpa fokus melompat kembali ke dialog di bawahnya',
+    ],
+  },
   {
     version: '4.30.1',
     date: '2026-12-08',

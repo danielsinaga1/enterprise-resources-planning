@@ -110,7 +110,8 @@ public class ErpMenuProvider {
                     i("Neraca Saldo", "/reports/trial-balance", "reports"),
                     i("Buku Besar", "/reports/ledger-book", "reports"))),
             new Group("Data Induk ERP", "pi pi-users", List.of(
-                    i("Customer & Supplier", "/parties", "parties"))),
+                    i("Customer & Supplier", "/parties", "parties"),
+                    i("Dokumen Terkendali", "/documents", "document_control"))),
             new Group("Sistem ERP", "pi pi-cog", List.of(
                     i("Pengaturan ERP", "/settings", "settings"),
                     i("Pengguna & Hak Akses ERP", "/users", "users"),

@@ -95,6 +95,7 @@ public class ErpBootstrap {
                 runScript("db/erp/28_work_permit_condition.sql");
                 runScript("db/erp/29_purchase_contracts.sql");
                 runScript("db/erp/30_project_accounting.sql");
+                runScript("db/erp/31_document_control.sql");
             }
             if (!tableExists("roles")) {
                 log.warn("ERP: tabel db_erp belum ada. Jalankan sql/erp_service/01_schema.sql & 02_seed.sql.");

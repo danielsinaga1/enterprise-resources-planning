@@ -109,6 +109,9 @@ public class ErpRouteGuard implements HandlerInterceptor {
             // Pemilih proyek (form kontrak, penandaan jurnal): cukup hak lihat salah satu modul pemakai.
             new Rule("projects/options", Mode.ANY, List.of("project", "purchase_order", "journal")),
             perm("projects", "project"),
+            // Keputusan pemeriksa: hanya pemeriksa yang ditugaskan (diperiksa service), tanpa butuh hak ubah modul.
+            open("documents/reviews"),
+            perm("documents", "document_control"),
             // Jadwal Kirim (baca saja): perencana penjualan atau gudang/pengiriman.
             new Rule("delivery-schedule", Mode.ANY, List.of("sales_order", "delivery_order")),
             perm("sales-returns", "sales_return"),

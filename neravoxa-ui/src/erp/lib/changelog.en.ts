@@ -8,6 +8,17 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.31.0': {
+    title: 'Controlled Documents & Revisions',
+    changes: [
+      'New Master Data → Controlled documents menu for SOPs, work instructions, drawings, specifications, forms, and policies',
+      'Revisions A, B, C (or 0, 1, 2) with PDF or image files and a change summary',
+      'Review by one or more reviewers with notifications; a single rejection returns the revision to Draft',
+      'Release approved revisions with an effective date; the previous revision becomes Superseded automatically',
+      'Periodic review, obsolete documents, and links to items, assets, projects, contracts, or parties',
+      'Fix: fields in a confirmation or dialog opened on top of another dialog can now be typed in right away, without focus jumping back to the dialog underneath',
+    ],
+  },
   '4.30.1': {
     title: 'Projects in General Journals and Purchase Invoices',
     changes: [

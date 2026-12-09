@@ -31,6 +31,7 @@ const PurchaseOrders = lazyPage(() => import('./pages/PurchaseOrders'));
 const PurchaseContracts = lazyPage(() => import('./pages/PurchaseContracts'));
 const Projects = lazyPage(() => import('./pages/Projects'));
 const ProjectDetailPage = lazyPage(() => import('./pages/ProjectDetail'));
+const Documents = lazyPage(() => import('./pages/Documents'));
 const Payments = lazyPage(() => import('./pages/Payments').then((m) => ({ default: m.Payments })));
 const PartiesPage = lazyPage(() => import('./pages/PartiesPage').then((m) => ({ default: m.PartiesPage })));
 const InventoryPage = lazyPage(() => import('./pages/InventoryPage').then((m) => ({ default: m.InventoryPage })));
@@ -179,6 +180,7 @@ export default function ErpApp() {
           <Route path="purchase-contracts" element={<Perm module="purchase_order"><PurchaseContracts /></Perm>} />
           <Route path="projects" element={<Perm module="project"><Projects /></Perm>} />
           <Route path="projects/:id" element={<Perm module="project"><ProjectDetailPage /></Perm>} />
+          <Route path="documents" element={<Perm module="document_control"><Documents /></Perm>} />
           <Route path="reports" element={<Perm module="reports"><Reports /></Perm>} />
           <Route path="reports/daily" element={<Perm module="reports"><DailyReport /></Perm>} />
           <Route path="reports/trial-balance" element={<Perm module="reports"><TrialBalance /></Perm>} />

@@ -55,6 +55,7 @@
     "quality": "Mutu (QC)",
     "qualityImprovement": "NCR, FMEA & FAI",
     "projects": "Proyek",
+    "documents": "Dokumen Terkendali",
     "costBudget": "Pusat Biaya & Anggaran",
     "currencies": "Valas & Kurs",
     "consolidation": "Konsolidasi",
@@ -265,6 +266,10 @@
       "calibration_due": "Kalibrasi",
       "permit_issued": "Izin Kerja Terbit",
       "condition_alarm": "Kondisi Mesin Alarm",
+      "document_review": "Dokumen Perlu Diperiksa",
+      "document_rejected": "Revisi Dokumen Ditolak",
+      "document_approved": "Revisi Dokumen Disetujui",
+      "document_released": "Revisi Dokumen Dirilis",
       "document_expiring": "Dokumen Kedaluwarsa",
       "rental_expiring": "Sewa Berakhir",
       "system": "Sistem"

@@ -18,6 +18,8 @@ import {
   ShieldCheck,
   Truck,
   Wrench,
+  FileSearch,
+  FileCheck2,
   type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -100,6 +102,10 @@ const TYPE_META: Record<string, { key: TypeKey; tone: StatusTone; icon: LucideIc
   calibration_due: { key: 'calibration_due', tone: 'warning', icon: CalendarClock },
   permit_issued: { key: 'permit_issued', tone: 'success', icon: ShieldCheck },
   condition_alarm: { key: 'condition_alarm', tone: 'danger', icon: Activity },
+  document_review: { key: 'document_review', tone: 'warning', icon: FileSearch },
+  document_rejected: { key: 'document_rejected', tone: 'danger', icon: Ban },
+  document_approved: { key: 'document_approved', tone: 'success', icon: CheckCheck },
+  document_released: { key: 'document_released', tone: 'success', icon: FileCheck2 },
   document_expiring: { key: 'document_expiring', tone: 'warning', icon: CalendarClock },
   rental_expiring: { key: 'rental_expiring', tone: 'warning', icon: CalendarClock },
   system: { key: 'system', tone: 'neutral', icon: Info },

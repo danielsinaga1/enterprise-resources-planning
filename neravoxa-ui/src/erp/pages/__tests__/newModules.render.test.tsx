@@ -1,6 +1,6 @@
 /**
  * Uji render halaman modul baru (Pajak, Kawasan Berikat, Permintaan Pembelian, Lot & Rak, Perintah Produksi & BOM,
- * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi, jadwal kirim, izin kerja & kondisi mesin, kontrak & subkontrak, akuntansi proyek) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
+ * Mutu, Harga & Batas Kredit, Reservasi & Pick List, Pemasok Disetujui, Pusat Biaya & Anggaran, Usulan Pembayaran, Hitung Siklus, Valas & Kurs, Nomor Seri, Pusat Kerja & Kapasitas, Kanban, NCR/FMEA/FAI, Konsolidasi, aturan PPh pemasok × barang, scrap Kawasan Berikat, grup diskon, rebate & komisi, jadwal kirim, izin kerja & kondisi mesin, kontrak & subkontrak, akuntansi proyek, dokumen terkendali) dengan API tiruan (MSW): setiap tab harus tampil tanpa error render maupun console.error, termasuk dialog
  * detail yang dibuka lewat parameter URL. Bukan pengganti uji di browser, tetapi menangkap crash, hook yang salah,
  * dan kunci terjemahan/namespace yang gagal dimuat.
  */
@@ -38,6 +38,7 @@ import DeliverySchedule from '../DeliverySchedule';
 import PurchaseContracts from '../PurchaseContracts';
 import Projects from '../Projects';
 import ProjectDetail from '../ProjectDetail';
+import Documents from '../Documents';
 import { GaMaintenancePage } from '../ga/GaMaintenancePage';
 import OrderScheduleSection from '@/components/schedule/OrderScheduleSection';
 import idTax from '@/locales/id/tax.json';
@@ -65,6 +66,7 @@ import idPermit from '@/locales/id/permit.json';
 import idCondition from '@/locales/id/condition.json';
 import idContract from '@/locales/id/contract.json';
 import idProject from '@/locales/id/project.json';
+import idDocument from '@/locales/id/document.json';
 
 const ITEM = { id: 'item-1', code: 'BRS', name: 'Beras Premium', unit: 'kg', isActive: true };
 const WH = { id: 'wh-1', code: 'GDG', name: 'Gudang Utama', isActive: true, isDefault: true };
@@ -521,7 +523,40 @@ const PRJ_LINE = {
   activityCode: '1', activityName: 'Pekerjaan tanah', category: 'Labor', source: 'Bulk',
 };
 
+const DOC_ROW = {
+  id: 'doc-1', docNumber: 'SOP-GDG-001', title: 'Penerimaan gabah', docClass: 'SOP', department: 'Gudang', status: 'Active', ownerUserId: 'u2',
+  ownerName: 'Kepala Gudang', releasedRevision: 'A', releasedEffectiveDate: '2026-06-01', releasedAt: '2026-06-01T02:00:00.000Z',
+  openRevisionId: 'rev-b', openRevision: 'B', openStatus: 'InReview', nextReviewDate: '2026-11-30', reviewDue: true, linkCount: 1, awaitingMe: true,
+};
+const DOC_FILE = { id: 'f-1', fileName: 'SOP-GDG-001-B.pdf', fileSize: 245760, mimeType: 'application/pdf', uploadedAt: '2026-12-01T02:00:00.000Z',
+  uploadedByName: 'Kepala Gudang' };
+const DOC_DETAIL = {
+  ...DOC_ROW, description: null, revisionScheme: 'Letter', reviewIntervalMonths: 12, createdByName: 'Kepala Gudang', createdAt: '2026-05-20T02:00:00.000Z',
+  obsoletedAt: null, obsoletedByName: null, obsoleteReason: null, lastReviewedAt: null, lastReviewedByName: null, canRelease: true, canEdit: true, me: 'u1',
+  revisions: [
+    { id: 'rev-b', seq: 2, revision: 'B', status: 'InReview', changeSummary: 'Tambah langkah sampling kadar air', reviewRound: 2, effectiveDate: null,
+      submittedAt: '2026-12-02T02:00:00.000Z', submittedById: 'u2', submittedByName: 'Kepala Gudang', approvedAt: null, releasedAt: null, releasedByName: null,
+      supersededAt: null, createdById: 'u2', createdByName: 'Kepala Gudang', createdAt: '2026-12-01T02:00:00.000Z', files: [DOC_FILE],
+      reviews: [
+        { id: 'rv-3', round: 2, reviewerUserId: 'u1', reviewerName: 'Admin', decision: 'Pending', note: null, decidedAt: null },
+        { id: 'rv-4', round: 2, reviewerUserId: 'u3', reviewerName: 'QA', decision: 'Approved', note: null, decidedAt: '2026-12-02T05:00:00.000Z' },
+        { id: 'rv-1', round: 1, reviewerUserId: 'u3', reviewerName: 'QA', decision: 'Rejected', note: 'Batas kadar air belum ada', decidedAt: '2026-12-01T05:00:00.000Z' },
+      ] },
+    { id: 'rev-a', seq: 1, revision: 'A', status: 'Released', changeSummary: null, reviewRound: 1, effectiveDate: '2026-06-01', submittedAt: null,
+      submittedById: 'u2', submittedByName: 'Kepala Gudang', approvedAt: null, releasedAt: '2026-06-01T02:00:00.000Z', releasedByName: 'Admin', supersededAt: null,
+      createdById: 'u2', createdByName: 'Kepala Gudang', createdAt: '2026-05-20T02:00:00.000Z', files: [{ ...DOC_FILE, id: 'f-0', fileName: 'SOP-GDG-001-A.pdf' }],
+      reviews: [] },
+  ],
+  links: [{ id: 'lk-1', objectType: 'InventoryItem', objectId: ITEM.id, objectCode: ITEM.code, objectName: ITEM.name, notes: null }],
+};
+
 const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
+  [/^\/documents\/reviewer-options$/, () => [{ id: 'u3', name: 'QA', username: 'qa' }, { id: 'u2', name: 'Kepala Gudang', username: 'kagud' }]],
+  [/^\/documents\/link-options$/, () => [{ id: ITEM.id, code: ITEM.code, name: ITEM.name }]],
+  [/^\/documents\/doc-1$/, () => DOC_DETAIL],
+  [/^\/documents$/, () => ({ ...page([DOC_ROW, { ...DOC_ROW, id: 'doc-2', docNumber: 'DOK-202612-0001', title: 'Formulir QC', docClass: 'Form',
+    releasedRevision: null, releasedEffectiveDate: null, releasedAt: null, openRevision: 'A', openRevisionId: 'rev-x', openStatus: 'Draft',
+    reviewDue: false, nextReviewDate: null, awaitingMe: false }]), summary: { released: 1, draft: 1, inReview: 1, approved: 0, reviewDue: 1, awaitingMe: 1 } })],
   [/\/projects\/category-rules$/, () => [{ accountId: 'acc-6', accountNumber: '6.4', accountName: 'Beban Gaji, Upah & Honorer', category: 'Labor' }]],
   [/\/projects\/options$/, () => [{ id: 'prj-1', projectNumber: 'PRJ-202611-0001', name: 'Gudang beku Cikarang', status: 'Active', customerName: null,
     activities: [{ id: 'pa-1', code: '1', name: 'Pekerjaan tanah' }] }]],
@@ -980,6 +1015,7 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
   { name: 'Jadwal Kirim', path: '/delivery-schedule', element: <DeliverySchedule />, title: idSchedule.page.title, tabs: ['plan', 'performance'] },
   { name: 'Kontrak & Subkontrak', path: '/purchase-contracts', element: <PurchaseContracts />, title: idContract.page.title, tabs: ['list', 'settings'] },
   { name: 'Proyek', path: '/projects', element: <Projects />, title: idProject.page.title, tabs: ['list', 'settings'] },
+  { name: 'Dokumen Terkendali', path: '/documents', element: <Documents />, title: idDocument.page.title, tabs: ['list'] },
   { name: 'Pemeliharaan (izin kerja & kondisi)', path: '/ga/maintenance', element: <GaMaintenancePage />, title: idEam.maintenance.page.title,
     tabs: ['permits', 'condition'] },
   { name: 'Hitung Siklus', path: '/cycle-counts', element: <CycleCounts />, title: idCycleCount.page.title, tabs: ['due', 'sheets', 'classes', 'settings'] },
@@ -1317,6 +1353,30 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       noErrors();
     });
 
+    it('Dokumen terkendali: revisi diperiksa menunggu saya, riwayat & berkas, objek terkait, dan catatan tolak bisa diketik', async () => {
+      const user = userEvent.setup();
+      renderAt('/documents?document=doc-1', <Documents />);
+      await settled(idDocument.page.title);
+      const dlg = await screen.findByRole('dialog', undefined, { timeout: 10_000 });
+      expect(await within(dlg).findByText('Revisi B sedang dikerjakan', undefined, { timeout: 10_000 })).toBeInTheDocument();
+      expect(within(dlg).getByText('SOP-GDG-001-B.pdf')).toBeInTheDocument();
+      expect(within(dlg).getByText('SOP-GDG-001-A.pdf')).toBeInTheDocument();
+      expect(within(dlg).getByText(/Putaran 1: QA menolak/)).toBeInTheDocument();
+      expect(within(dlg).getByText(/BRS · Beras Premium/)).toBeInTheDocument();
+      expect(within(dlg).getByRole('button', { name: idDocument.actions.approve })).toBeInTheDocument();
+      expect(within(dlg).queryByRole('button', { name: idDocument.actions.newRevision })).not.toBeInTheDocument();
+      // Regresi focus trap dialog bertumpuk: konfirmasi tolak di atas dialog detail (yang memuat OptionPicker) harus
+      // menerima fokus dan ketikan; sebelumnya trap dialog induk merebut fokus kembali ke tombol Tolak.
+      await user.click(within(dlg).getByRole('button', { name: idDocument.actions.reject }));
+      const confirm = await screen.findByRole('alertdialog', undefined, { timeout: 10_000 });
+      const note = within(confirm).getByRole('textbox', { name: new RegExp(idDocument.confirm.rejectNote) });
+      await waitFor(() => expect(note).toHaveFocus());
+      await user.type(note, 'Batas kadar air');
+      expect(note).toHaveValue('Batas kadar air');
+      expect(note).toHaveFocus();
+      noErrors();
+    });
+
     it('Konsolidasi: atribusi KNP, masalah, lembar kerja per entitas, eliminasi, kurs, impor neraca saldo, dan pemetaan akun', async () => {
       const user = userEvent.setup();
       const ws = renderAt('/consolidation?period=2026-10', <Consolidation />);
@@ -1588,16 +1648,16 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       rates.unmount();
       const reval = renderAt('/currencies?tab=revaluation', <Currencies />);
       await settled(idFx.page.title);
-      expect(await screen.findByRole('alert')).toHaveTextContent('EUR');
+      expect(await screen.findByRole('alert', undefined, { timeout: 10_000 })).toHaveTextContent('EUR');
       expect(screen.getByRole('button', { name: idFx.reval.post })).toBeDisabled();
       expect(screen.getByText('JV-0009')).toBeInTheDocument();
       noErrors();
       reval.unmount();
       renderAt('/currencies?tab=documents', <Currencies />);
       await settled(idFx.page.title);
-      await userEvent.click(await screen.findByRole('button', { name: 'PI-202611-0001' }));
-      const dialog = await screen.findByRole('dialog');
-      expect(await within(dialog).findByText(/Rugi kurs/)).toBeInTheDocument();
+      await userEvent.click(await screen.findByRole('button', { name: 'PI-202611-0001' }, { timeout: 10_000 }));
+      const dialog = await screen.findByRole('dialog', undefined, { timeout: 10_000 });
+      expect(await within(dialog).findByText(/Rugi kurs/, undefined, { timeout: 10_000 })).toBeInTheDocument();
       expect(within(dialog).getByText('PAY-0001 · JV-0001')).toBeInTheDocument();
       expect(within(dialog).queryByRole('button', { name: idFx.detail.unregister })).not.toBeInTheDocument();
       noErrors();

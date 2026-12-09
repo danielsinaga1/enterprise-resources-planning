@@ -17,6 +17,8 @@ import {
   ShieldCheck,
   Wrench,
   X,
+  FileSearch,
+  FileCheck2,
   type LucideIcon,
 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -80,6 +82,10 @@ const TYPE_META: Record<string, { icon: LucideIcon; tone: Tone }> = {
   calibration_due: { icon: Gauge, tone: 'warning' },
   permit_issued: { icon: ShieldCheck, tone: 'success' },
   condition_alarm: { icon: Activity, tone: 'danger' },
+  document_review: { icon: FileSearch, tone: 'warning' },
+  document_rejected: { icon: Ban, tone: 'danger' },
+  document_approved: { icon: CheckCheck, tone: 'success' },
+  document_released: { icon: FileCheck2, tone: 'success' },
   document_expiring: { icon: FileWarning, tone: 'warning' },
   rental_expiring: { icon: Building2, tone: 'warning' },
 };

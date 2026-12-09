@@ -22,6 +22,7 @@ import {
   FileBarChart,
   FileSignature,
   Handshake,
+  FileStack,
   FileText,
   FolderCog,
   FolderKanban,
@@ -295,6 +296,7 @@ export const ROUTES: readonly RouteEntry[] = [
 
   // Data Induk
   r({ path: '/parties', labelKey: 'nav.parties', section: 'master', icon: Users, module: 'parties', keywords: ['mitra', 'customer', 'supplier', 'pelanggan', 'vendor', 'pemasok', 'kontak', 'party'] }),
+  r({ path: '/documents', labelKey: 'nav.documents', section: 'master', icon: FileStack, module: 'document_control', keywords: ['dokumen', 'dokumen terkendali', 'document control', 'revisi', 'revisi dokumen', 'revision', 'sop', 'instruksi kerja', 'work instruction', 'gambar teknik', 'drawing', 'spesifikasi', 'formulir', 'kebijakan', 'review dokumen', 'persetujuan dokumen', 'rilis dokumen', 'dokumen usang', 'tinjauan berkala', 'iso', 'qms'] }),
 
   // Sistem
   r({ path: '/settings', labelKey: 'nav.settings', section: 'system', icon: Settings, module: 'settings', keywords: ['settings', 'konfigurasi', 'perusahaan'] }),
