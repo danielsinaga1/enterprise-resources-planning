@@ -35,8 +35,9 @@ services:
       ERP_STORAGE_DIR: /app/erp-files
       APP_ALLOWED_ORIGINS: ${UI_ORIGIN}
       APP_BASE_URL: ${UI_ORIGIN}
-      # Belum ada OpenTelemetry collector di VM ini.
+      # Belum ada OpenTelemetry collector maupun Loki di VM ini (log dibaca lewat docker compose logs).
       MANAGEMENT_TRACING_ENABLED: "false"
+      LOKI_ENABLED: "false"
       TZ: Asia/Jakarta
     volumes:
       - uploads:/app/uploads
