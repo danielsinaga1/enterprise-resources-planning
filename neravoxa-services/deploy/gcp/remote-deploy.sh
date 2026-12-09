@@ -33,6 +33,15 @@ docker compose pull
 docker compose up -d cloudsql redis
 bash ./init-auth-db.sh
 docker compose up -d --remove-orphans
+# Caddyfile di-bind-mount sebagai berkas: ekstrak tar membuat inode baru, sedangkan container caddy yang sedang
+# jalan tetap melihat isi lama (compose tidak membuat ulang container hanya karena isi berkas berubah).
+# Buat ulang caddy bila Caddyfile berbeda dari deploy sebelumnya; sertifikat tetap di volume caddy-data.
+CADDY_SUM=$(sha256sum Caddyfile | cut -d' ' -f1)
+if [ "$CADDY_SUM" != "$(cat .caddyfile.sha256 2>/dev/null || true)" ]; then
+  echo "Caddyfile berubah: container caddy dibuat ulang"
+  docker compose up -d --no-deps --force-recreate caddy
+  echo "$CADDY_SUM" > .caddyfile.sha256
+fi
 docker image prune -f >/dev/null
 
 echo "Menunggu backend sehat (maks. 5 menit)…"
