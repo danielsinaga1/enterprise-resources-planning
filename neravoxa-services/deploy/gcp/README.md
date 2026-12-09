@@ -1,17 +1,20 @@
-# Deploy backend Neravoxa ke Google Cloud
+# Deploy Neravoxa ke Google Cloud
 
-Backend Spring Boot (`neravoxa-service`, berisi modul ERP) dan gateway berjalan di **satu VM Compute Engine**
-dengan Docker Compose. Database memakai **Cloud SQL PostgreSQL** (`db_auth` dan `db_erp`).
+Backend Spring Boot (`neravoxa-service`, berisi modul ERP), gateway, dan aplikasi web (`neravoxa-ui`) berjalan
+di **satu VM Compute Engine** dengan Docker Compose. Database memakai **Cloud SQL PostgreSQL** (`db_auth` dan
+`db_erp`).
 
 ```
-internet ──443──▶ Caddy (HTTPS otomatis) ──▶ gateway :8080 ──▶ backend :8000 ──▶ Cloud SQL Auth Proxy ──▶ Cloud SQL
-                                                  │                  │
-                                                  └────── Redis ─────┘   berkas: volume Docker di disk VM
+internet ──443──▶ Caddy (HTTPS otomatis)
+                    ├─ /api/*, /uploads/* ──▶ gateway :8080 ──▶ backend :8000 ──▶ Cloud SQL Auth Proxy ──▶ Cloud SQL
+                    │                             │                  │
+                    │                             └────── Redis ─────┘   berkas: volume Docker di disk VM
+                    └─ selebihnya ──────────▶ ui (nginx, SPA React)
 ```
 
 | Komponen | Tempat | Catatan |
 |---|---|---|
-| backend, gateway | VM `neravoxa-vm` (Debian 12, Docker) | image dari Artifact Registry, tag = hash commit |
+| backend, gateway, ui | VM `neravoxa-vm` (Debian 12, Docker) | image dari Artifact Registry, ketiganya bertag sama (hash commit) |
 | PostgreSQL | Cloud SQL `neravoxa-pg` (PG 16) | backup harian 01.00 WIB + PITR 7 hari, deletion protection |
 | Redis | container di VM | refresh token & blacklist JWT, rate limiter gateway |
 | Berkas (`uploads/`, lampiran ERP) | volume Docker di disk VM | snapshot disk harian 02.00 WIB, disimpan 14 hari |
@@ -24,14 +27,16 @@ Pengaturan khusus di server ini:
   migrasi skema ERP ikut terpasang di setiap rilis.
 - Tracing OpenTelemetry dimatikan, karena belum ada collector.
 - Log tidak dikirim ke Loki (`LOKI_ENABLED=false`). Baca log dengan `docker compose logs` (lihat Operasi harian).
+- UI dan API berada di alamat yang sama. UI di-build dengan `VITE_API_URL` kosong, jadi memanggil `/api/...`
+  di host yang sama, tanpa CORS. Image UI tidak terikat ke domain tertentu.
 
 ## Prasyarat
 
 1. Google Cloud SDK (`gcloud`) terpasang, lalu login sendiri dengan `gcloud auth login`.
 2. Project GCP dengan billing aktif. Akun Anda butuh peran Owner, atau setara untuk Compute, Cloud SQL, IAM,
    Secret Manager, Cloud Build, dan Artifact Registry.
-3. Salin `config.env.example` menjadi `config.env`, lalu isi `PROJECT_ID`. Isi `SITE_ADDRESS` dan `UI_ORIGIN`
-   bila sudah ada domain. Bila kosong, dipakai `<ip>.sslip.io`.
+3. Salin `config.env.example` menjadi `config.env`, lalu isi `PROJECT_ID`. Isi `SITE_ADDRESS` bila sudah ada
+   domain. Bila kosong, dipakai `<ip>.sslip.io`. `UI_ORIGIN` hanya perlu diisi bila UI dilayani dari alamat lain.
 
 Semua perintah dijalankan dari folder `neravoxa-services` (Git Bash di Windows).
 
@@ -39,7 +44,7 @@ Semua perintah dijalankan dari folder `neravoxa-services` (Git Bash di Windows).
 
 ```bash
 deploy/gcp/01-provision.sh   # infrastruktur (± 15 menit; aman diulang)
-deploy/gcp/02-build.sh       # build image di Cloud Build (± 10 menit)
+deploy/gcp/02-build.sh       # build image backend, gateway & UI di Cloud Build (± 15 menit)
 deploy/gcp/03-deploy.sh      # kirim ke VM, pasang db_auth, jalankan stack
 ```
 
@@ -64,6 +69,9 @@ deploy/gcp/03-deploy.sh <tag-lama>                  # rollback image
 Rollback image tidak membatalkan perubahan skema database. Skrip ERP hanya menambah (idempoten), jadi versi
 lama tetap bisa berjalan di skema yang lebih baru. Untuk memulihkan data, gunakan PITR Cloud SQL.
 
+Tag dari sebelum UI ikut di-deploy (mis. `ea47b74`) tidak punya image `neravoxa-ui`, jadi tidak bisa dipakai
+untuk rollback.
+
 ## Operasi harian
 
 ```bash
@@ -73,3 +81,11 @@ sudo docker compose -f /opt/neravoxa/docker-compose.yml logs -f --tail 200 backe
 ```
 
 Endpoint `/actuator/*` gateway tidak dibuka ke internet oleh Caddy.
+
+Firewall hanya membuka 80/443 (`neravoxa-allow-web`) dan SSH dari rentang IAP (`neravoxa-allow-iap-ssh`).
+Project baru membawa aturan bawaan `default-allow-ssh` dan `default-allow-rdp` yang terbuka ke seluruh internet.
+Di project `neravoxa-prod-4eaf3a` keduanya sudah dihapus. Bila memasang di project lain, hapus juga:
+
+```bash
+gcloud compute firewall-rules delete default-allow-ssh default-allow-rdp --project <PROJECT_ID>
+```

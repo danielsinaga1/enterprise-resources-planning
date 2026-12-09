@@ -64,7 +64,16 @@ services:
       - redis
     restart: unless-stopped
 
-  # HTTPS otomatis (Let's Encrypt) untuk SITE_ADDRESS, lalu diteruskan ke gateway.
+  # Aplikasi web (SPA hasil build Vite) disajikan nginx. Bundel memanggil API di alamat yang sama (/api/...).
+  # nginx di image ini juga punya proxy /api → gateway:8080 (butuh nama gateway saat start), tetapi di VM ini
+  # /api dan /uploads sudah diteruskan Caddy langsung ke gateway.
+  ui:
+    image: ${REGISTRY}/neravoxa-ui:${TAG}
+    depends_on:
+      - gateway
+    restart: unless-stopped
+
+  # HTTPS otomatis (Let's Encrypt) untuk SITE_ADDRESS: /api & /uploads ke gateway, selebihnya ke ui.
   caddy:
     image: caddy:2.8-alpine
     ports:
@@ -78,6 +87,7 @@ services:
       - caddy-config:/config
     depends_on:
       - gateway
+      - ui
     restart: unless-stopped
 
 volumes:
