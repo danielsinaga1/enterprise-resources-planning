@@ -7,7 +7,8 @@ set -euo pipefail
 # Git Bash di Windows: SDK hasil winget belum tentu ada di PATH terminal yang sudah terbuka.
 command -v gcloud >/dev/null 2>&1 || PATH="$HOME/AppData/Local/Google/Cloud SDK/google-cloud-sdk/bin:$PATH"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-source "$HERE/config.env"
+# config.env bisa tersimpan CRLF oleh editor Windows: baca tanpa \r.
+source <(tr -d '\r' < "$HERE/config.env")
 : "${PROJECT_ID:?isi PROJECT_ID di config.env}"
 cd "$HERE/../.."   # neravoxa-services
 

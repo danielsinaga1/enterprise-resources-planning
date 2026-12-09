@@ -7,9 +7,12 @@ set -euo pipefail
 # Git Bash di Windows: SDK hasil winget belum tentu ada di PATH terminal yang sudah terbuka.
 command -v gcloud >/dev/null 2>&1 || PATH="$HOME/AppData/Local/Google/Cloud SDK/google-cloud-sdk/bin:$PATH"
 cd "$(dirname "$0")"
-source ./config.env
+# config.env bisa tersimpan CRLF oleh editor Windows: baca tanpa \r.
+source <(tr -d '\r' < ./config.env)
 : "${PROJECT_ID:?isi PROJECT_ID di config.env}" "${REGION:?}" "${ZONE:?}" "${VM_NAME:?}" "${SQL_INSTANCE:?}" "${AR_REPO:?}"
 g() { gcloud --project "$PROJECT_ID" --quiet "$@"; }
+# gcloud di Windows mencetak CRLF: buang \r dari setiap nilai yang ditangkap (IP, nama, rahasia).
+gv() { g "$@" | tr -d '\r'; }
 retry() { local n=0; until "$@"; do n=$((n + 1)); [ "$n" -ge 6 ] && return 1; sleep 10; done; }
 
 VM_SA="neravoxa-vm@${PROJECT_ID}.iam.gserviceaccount.com"
@@ -49,22 +52,22 @@ done
 
 echo "== 5/8 Cloud SQL $SQL_INSTANCE (pembuatan pertama ± 10–15 menit)"
 if ! g sql instances describe "$SQL_INSTANCE" >/dev/null 2>&1; then
-  g sql instances create "$SQL_INSTANCE" --database-version POSTGRES_16 --edition ENTERPRISE --tier "$SQL_TIER" \
+  g sql instances create "$SQL_INSTANCE" --database-version POSTGRES_16 --edition enterprise --tier "$SQL_TIER" \
     --region "$REGION" --availability-type zonal --storage-type SSD --storage-size 10 --storage-auto-increase \
     --backup-start-time 18:00 --enable-point-in-time-recovery --retained-backups-count 7 --deletion-protection
 fi
 for db in db_auth db_erp; do
   g sql databases describe "$db" --instance "$SQL_INSTANCE" >/dev/null 2>&1 || g sql databases create "$db" --instance "$SQL_INSTANCE"
 done
-if ! g sql users list --instance "$SQL_INSTANCE" --format 'value(name)' | grep -qx "$SQL_DB_USER"; then
+if ! gv sql users list --instance "$SQL_INSTANCE" --format 'value(name)' | grep -qx "$SQL_DB_USER"; then
   g sql users create "$SQL_DB_USER" --instance "$SQL_INSTANCE" \
-    --password "$(g secrets versions access latest --secret neravoxa-db-password)" >/dev/null
+    --password "$(gv secrets versions access latest --secret neravoxa-db-password)" >/dev/null
   echo "   pengguna database dibuat: $SQL_DB_USER"
 fi
 
 echo "== 6/8 IP statis & firewall"
 g compute addresses describe neravoxa-ip --region "$REGION" >/dev/null 2>&1 || g compute addresses create neravoxa-ip --region "$REGION"
-IP=$(g compute addresses describe neravoxa-ip --region "$REGION" --format 'value(address)')
+IP=$(gv compute addresses describe neravoxa-ip --region "$REGION" --format 'value(address)')
 g compute firewall-rules describe neravoxa-allow-web >/dev/null 2>&1 \
   || g compute firewall-rules create neravoxa-allow-web --network default --direction INGRESS \
        --allow tcp:80,tcp:443 --target-tags neravoxa-web --source-ranges 0.0.0.0/0
