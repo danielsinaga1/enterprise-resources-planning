@@ -1,0 +1,2 @@
+# Berkas ini dijalankan/dibaca di Linux (VM, Cloud Build): selalu LF walau core.autocrlf=true di Windows.
+* text=auto eol=lf

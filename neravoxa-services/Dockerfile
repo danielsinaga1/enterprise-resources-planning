@@ -18,7 +18,9 @@ FROM eclipse-temurin:17-jre
 ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ=Asia/Jakarta
 
-RUN mkdir -p /dumps /app/keys /app/uploads && \
+# /app/erp-files: lampiran privat ERP (ERP_STORAGE_DIR) — dibuat di image agar volume Docker yang dipasang di sana
+# mewarisi pemilik appuser.
+RUN mkdir -p /dumps /app/keys /app/uploads /app/erp-files && \
     useradd -m -s /bin/bash appuser && \
     chown -R appuser:appuser /app /dumps
 

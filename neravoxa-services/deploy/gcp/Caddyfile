@@ -1,0 +1,13 @@
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Endpoint actuator gateway (rute, metrik Prometheus) tidak dibuka ke internet.
+	@actuator path /actuator /actuator/*
+	handle @actuator {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy gateway:8080
+	}
+}
