@@ -33,7 +33,7 @@ services:
       # Skrip SQL ERP idempoten (01..NN) dijalankan setiap boot → migrasi ikut setiap rilis.
       ERP_AUTO_INIT: "true"
       ERP_STORAGE_DIR: /app/erp-files
-      APP_ALLOWED_ORIGINS: ${UI_ORIGIN}
+      APP_ALLOWED_ORIGINS: ${CORS_ORIGINS}
       APP_BASE_URL: ${UI_ORIGIN}
       # Belum ada OpenTelemetry collector maupun Loki di VM ini (log dibaca lewat docker compose logs).
       MANAGEMENT_TRACING_ENABLED: "false"
@@ -56,7 +56,7 @@ services:
       BACKEND_SERVICE_URL: http://backend:8000
       REDIS_HOST: redis
       REDIS_PORT: "6379"
-      ALLOWED_ORIGINS: ${UI_ORIGIN}
+      ALLOWED_ORIGINS: ${CORS_ORIGINS}
       MANAGEMENT_TRACING_ENABLED: "false"
       TZ: Asia/Jakarta
     depends_on:

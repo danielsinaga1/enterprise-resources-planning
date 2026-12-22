@@ -18,6 +18,9 @@ TAG=${1:-$(tr -d '\r' < "$HERE/.last-tag" 2>/dev/null || true)}
 IP=$(gv compute addresses describe neravoxa-ip --region "$REGION" --format 'value(address)')
 SITE_ADDRESS=${SITE_ADDRESS:-${IP//./-}.sslip.io}
 UI_ORIGIN=${UI_ORIGIN:-https://$SITE_ADDRESS}
+# UI tetap dilayani di SITE_ADDRESS; bila UI utama di alamat lain (mis. Vercel), kedua origin diizinkan.
+CORS_ORIGINS="https://$SITE_ADDRESS"
+[ "$UI_ORIGIN" = "$CORS_ORIGINS" ] || CORS_ORIGINS="$CORS_ORIGINS,$UI_ORIGIN"
 CLOUDSQL_INSTANCE=$(gv sql instances describe "$SQL_INSTANCE" --format 'value(connectionName)')
 
 STAGE=$(mktemp -d)
@@ -33,6 +36,7 @@ TAG=$TAG
 CLOUDSQL_INSTANCE=$CLOUDSQL_INSTANCE
 SITE_ADDRESS=$SITE_ADDRESS
 UI_ORIGIN=$UI_ORIGIN
+CORS_ORIGINS=$CORS_ORIGINS
 DB_USER=$SQL_DB_USER
 EOF
 tar -C "$STAGE" -czf "$STAGE/neravoxa-deploy.tgz" neravoxa

@@ -23,6 +23,7 @@ umask 077
   echo "CLOUDSQL_INSTANCE=$CLOUDSQL_INSTANCE"
   echo "SITE_ADDRESS=$SITE_ADDRESS"
   echo "UI_ORIGIN=$UI_ORIGIN"
+  echo "CORS_ORIGINS=$CORS_ORIGINS"
   echo "DB_USERNAME=$DB_USER"
   echo "DB_PASSWORD=$(secret neravoxa-db-password)"
   echo "JWT_SECRET=$(secret neravoxa-jwt-secret)"
