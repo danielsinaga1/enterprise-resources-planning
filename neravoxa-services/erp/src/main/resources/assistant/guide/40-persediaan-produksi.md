@@ -144,7 +144,7 @@
   …). Item ber-BOM yang kurang mendapat saran Produksi; bahan lain mendapat saran Beli. Kolom "untuk:" menunjukkan
   produk induk yang membutuhkannya.
 - Centang saran lalu "Buat SPK" (SPK Draft per item dengan BOM default, gudang & jadwal dipilih) atau "Buat SPP" (satu
-  SPP Draft). Kuantitas saran bisa diubah sebelum dibuat. MRP tidak membagi waktu; tanggal diatur di SPK/SPP.
+  SPP Draft). Kuantitas saran bisa diubah sebelum dibuat. Jadwal mengikuti lead time (lihat MRP berbasis waktu).
 - Detail BOM → "Lihat struktur bertingkat": pohon komponen untuk kuantitas hasil tertentu, rekap bahan dasar dengan
   stoknya, dan biaya bahan dasar per satuan.
 - Di detail SPK, bahan bertanda "dibuat sendiri" yang kurang dibuatkan "SPK komponen" (selesai sebelum SPK induk
