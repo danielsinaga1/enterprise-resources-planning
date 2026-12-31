@@ -391,7 +391,11 @@ public class ErpCycleCountService {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record CountLine(String id, BigDecimal countedQty, String notes) {
+    public record PreviousCount(BigDecimal countedQty, String notes) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record CountLine(String id, BigDecimal countedQty, String notes, PreviousCount previous) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -423,9 +427,19 @@ public class ErpCycleCountService {
                 if (l.countedQty() != null && l.countedQty().signum() < 0) {
                     throw ErpException.business("Hasil hitung tidak boleh negatif.");
                 }
-                int n = jdbc.update("UPDATE cycle_count_lines SET counted_qty = :q, notes = :notes WHERE id = :id AND cycle_count_id = :c",
-                        map("q", l.countedQty(), "notes", has(l.notes()) ? l.notes().trim() : null, "id", l.id(), "c", id));
-                if (n == 0) {
+                // Klien lama tidak mengirim previous. Objek dengan countedQty null berarti belum dihitung, berbeda dari nol.
+                String sql = "UPDATE cycle_count_lines SET counted_qty = :q, notes = :notes WHERE id = :id AND cycle_count_id = :c";
+                Map<String, Object> params = map("q", l.countedQty(), "notes", has(l.notes()) ? l.notes().trim() : null, "id", l.id(), "c", id);
+                if (l.previous() != null) {
+                    sql += " AND counted_qty IS NOT DISTINCT FROM :oldQty AND notes IS NOT DISTINCT FROM :oldNotes";
+                    params.put("oldQty", l.previous().countedQty());
+                    params.put("oldNotes", l.previous().notes());
+                }
+                if (jdbc.update(sql, params) == 0) {
+                    if (l.previous() != null) {
+                        throw ErpException.conflict("Hasil hitung atau catatan sudah berubah. Buka kembali lembar dan periksa hasil terbaru.")
+                                .with("lineId", l.id());
+                    }
                     throw ErpException.business("Baris tidak ada di lembar hitung ini.");
                 }
             }

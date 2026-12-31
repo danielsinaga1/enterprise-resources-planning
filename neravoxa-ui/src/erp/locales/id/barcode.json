@@ -1,0 +1,97 @@
+{
+  "common": {
+    "loading": "Memuat…", "failed": "Gagal diproses. Coba lagi.", "back": "Kembali", "cancel": "Batal", "save": "Simpan", "saving": "Menyimpan…",
+    "search": "Cari", "edit": "Ubah", "delete": "Hapus", "actions": "Aksi", "readOnly": "Anda hanya bisa melihat, tidak mengubah."
+  },
+  "types": { "item": "Barang", "bin": "Rak", "lot": "Lot", "serial": "Nomor seri", "pick": "Pick list", "count": "Lembar hitung" },
+  "fields": {
+    "warehouse": "Gudang", "allWarehouses": "Semua gudang", "bin": "Rak", "binPlaceholder": "Pilih rak", "noBin": "Tanpa rak", "lot": "Nomor lot",
+    "expiryDate": "Tanggal kedaluwarsa", "expires": "Kdl {{date}}", "quantity": "Jumlah ({{unit}})"
+  },
+  "page": {
+    "title": "Pindai Gudang", "tabsLabel": "Pekerjaan gudang",
+    "tabs": { "check": "Cek", "putaway": "Simpan", "move": "Pindah rak", "pick": "Ambil", "count": "Hitung" },
+    "description": {
+      "check": "Pindai kode apa saja untuk melihat stok dan lokasinya.",
+      "putaway": "Simpan barang masuk ke rak dan lot.",
+      "move": "Pindahkan isi rak dalam satu gudang.",
+      "pick": "Ambil barang pesanan sesuai pick list.",
+      "count": "Isi lembar Hitung Siklus dengan pindai."
+    }
+  },
+  "scan": {
+    "placeholder": "Pindai atau ketik, lalu Enter", "failed": "Kode gagal diperiksa. Periksa koneksi lalu pindai lagi.",
+    "unknown": "Kode {{code}} tidak dikenal.", "wrongType": "{{type}} {{code}} tidak sesuai untuk langkah ini.",
+    "ambiguous": "Kode {{code}} cocok dengan beberapa data. Pilih salah satu.", "choose": "Pilih yang dimaksud",
+    "otherWarehouse": "Rak {{code}} ada di {{warehouse}}, bukan di gudang ini.", "inactiveBin": "Rak {{code}} tidak aktif.",
+    "otherItem": "Itu milik {{name}}, bukan barang ini.", "serialTwice": "Nomor seri {{serial}} sudah dipindai.",
+    "multiplier": "Jumlah per pindai", "multiplierHint": "Ubah bila satu pindai mewakili beberapa unit. Nomor seri selalu 1."
+  },
+  "camera": {
+    "open": "Buka kamera", "close": "Tutup kamera", "preview": "Tampilan kamera", "starting": "Menyalakan kamera…",
+    "insecure": "Kamera hanya bisa dipakai lewat alamat HTTPS. Pakai pemindai atau ketik kodenya.",
+    "denied": "Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser, lalu buka lagi.",
+    "notFound": "Kamera tidak ditemukan di perangkat ini.", "failed": "Kamera gagal dinyalakan. Tutup aplikasi lain yang memakai kamera, lalu coba lagi."
+  },
+  "check": {
+    "scan": "Pindai kode", "hint": "Barang, rak, lot, atau nomor seri. Pick list dan lembar hitung langsung dibuka.", "result": "Hasil pindai",
+    "pack": "{{label}}: {{qty}} {{unit}} per pindai", "serialHistory": "Lihat riwayat unit", "perWarehouse": "Stok per gudang", "perBin": "Per rak dan lot",
+    "contents": "Isi rak", "noStock": "Tidak ada stok.", "emptyBin": "Rak ini kosong."
+  },
+  "putaway": {
+    "scanItem": "Pindai barang yang akan disimpan", "hint": "Atau pilih dari daftar barang masuk di bawah.", "list": "Barang masuk belum disimpan",
+    "nothingFor": "Tidak ada penerimaan {{name}} yang perlu disimpan.", "several": "{{name}} ada di {{count}} penerimaan. Pilih salah satu.", "showAll": "Tampilkan semua",
+    "empty": "Semua barang masuk sudah disimpan", "emptyHint": "Barang dari STT, transfer, retur, atau produksi muncul di sini.",
+    "disabled": "Lot & Rak belum aktif", "disabledHint": "Aktifkan di Lot & Rak → Pengaturan & master.",
+    "scanBinLot": "Pindai rak dan lot", "scanBin": "Pindai rak tujuan", "scanLot": "Pindai atau ketik lot",
+    "remaining": "Sisa {{remaining}} dari {{total}} {{unit}}", "newLot": "Lot baru {{lot}}", "lotWillBeCreated": "Lot baru, dibuat saat disimpan.",
+    "over": "Melebihi sisa {{qty}} {{unit}}.", "save": "Simpan ke rak", "saved": "{{qty}} {{unit}} tersimpan."
+  },
+  "move": {
+    "stepFrom": "Pindai rak asal", "stepItem": "Pindai barang yang dipindah", "stepTo": "Pindai rak tujuan", "hint": "Urutan: rak asal, barang, rak tujuan.",
+    "fromSet": "Dari rak {{code}} · {{warehouse}}", "toSet": "Ke rak {{code}}", "sameBin": "Rak tujuan sama dengan rak asal.", "scanFromFirst": "Pindai rak asal dulu.",
+    "loadingContents": "Isi rak masih dimuat. Pindai lagi sebentar lagi.", "notInBin": "{{name}} tidak ada di rak {{code}}.", "chooseLot": "{{name}} punya beberapa lot di rak ini. Pindai label lot atau pilih dari daftar.",
+    "over": "Isi rak hanya {{qty}} {{unit}}.", "reset": "Ulangi", "save": "Pindahkan", "saved": "{{number}} tersimpan."
+  },
+  "pick": {
+    "scanList": "Pindai pick list", "hint": "Kode QR ada di kanan atas cetakan pick list. Bisa juga pilih dari daftar.", "list": "Pick list terbuka", "lineCount": "{{count}} barang",
+    "empty": "Tidak ada pick list terbuka", "emptyHint": "Pick list dibuat dari Reservasi & Pick List.",
+    "scanItem": "Pindai barang yang diambil", "lines": "Barang di pick list", "pickedFor": "Terambil {{name}}", "doneCount": "{{done}} dari {{total}} barang lengkap",
+    "progress": "{{name}}: {{done}} dari {{total}} {{unit}}", "over": "{{name}} sudah cukup atau pindaian ini melebihi daftar.", "notOnList": "{{name}} tidak ada di pick list ini.",
+    "overList": "Ada jumlah yang melebihi pick list.", "finish": "Selesai ambil", "saved": "{{number}} selesai diambil.",
+    "partialTitle": "Selesaikan sebagian?", "partialDescription": "{{count}} barang belum lengkap. Sisanya tetap terbuka di Sales Order dan bisa dibuatkan pick list lagi.",
+    "notOpen": "Pick list ini sudah tidak terbuka.", "openDetail": "Buka detail"
+  },
+  "count": {
+    "conflict": "Hasil hitung atau catatan {{name}} berubah. Hasil terbaru di server {{value}} {{unit}}. Gunakan hasil terbaru untuk membuang draf baris ini, lalu periksa kembali.", "useServer": "Gunakan hasil terbaru",
+    "scanSheet": "Pindai lembar hitung", "hint": "Kode QR ada di kanan atas cetakan lembar hitung. Bisa juga pilih dari daftar.", "list": "Lembar hitung terbuka",
+    "empty": "Tidak ada lembar hitung terbuka", "emptyHint": "Lembar hitung dibuat dari menu Hitung Siklus.",
+    "scanItem": "Pindai barang yang dihitung", "lines": "Barang di lembar hitung", "countedFor": "Hasil hitung {{name}}", "doneCount": "{{done}} dari {{total}} barang dihitung",
+    "progress": "{{name}}: {{qty}} {{unit}}", "notOnSheet": "{{name}} tidak ada di lembar ini.", "unsaved": "belum disimpan",
+    "save": "Simpan hitungan ({{count}})", "saved": "Hasil hitung tersimpan.", "openSheet": "Selesaikan di Hitung Siklus", "notOpen": "Lembar hitung ini sudah selesai atau dibatalkan."
+  },
+  "receipt": {
+    "scan": "Pindai barang yang diterima", "hint": "Setiap pindai menambah jumlah; barang baru otomatis jadi baris.",
+    "hintPO": "Pindaian pertama mengganti jumlah sisa PO dengan hasil hitung, berikutnya menambah.",
+    "progress": "{{name}}: {{qty}} {{unit}}", "unitMismatch": "{{name}} di baris ini memakai satuan {{line}}, sedangkan barcode menghitung dalam {{unit}}. Isi jumlahnya manual."
+  },
+  "labelPage": {
+    "title": "Label & Barcode", "tabsLabel": "Label dan barcode", "tabs": { "labels": "Cetak label", "codes": "Barcode barang" },
+    "description": { "labels": "Cetak label QR untuk barang, rak, lot, dan nomor seri.", "codes": "Daftarkan barcode pabrik dan kemasan supaya bisa langsung dipindai." }
+  },
+  "labels": {
+    "type": "Jenis label", "detail": "Keterangan", "copies": "Jumlah", "copiesFor": "Jumlah label {{name}}", "onePerRow": "Satu per baris", "tableLabel": "Data label", "itemLabel": "data",
+    "search": { "item": "Cari kode atau nama barang", "bin": "Cari kode rak atau zona", "lot": "Cari nomor lot atau barang", "serial": "Cari nomor seri atau barang" },
+    "empty": { "item": "Belum ada barang", "bin": "Belum ada rak", "lot": "Belum ada lot", "serial": "Belum ada nomor seri" },
+    "printTitle": "Cetak", "size": "Ukuran label", "sizeRoll": "{{width}} × {{height}} mm", "sizeSheet": "A4, {{count}} stiker ({{width}} × {{height}} mm)", "preview": "Pratinjau label",
+    "total": "{{count}} label", "tooMany": "Maksimal {{max}} label sekali cetak.", "print": "Cetak label", "clear": "Kosongkan pilihan", "printFailed": "Label gagal dibuat. Coba lagi.",
+    "printHint": "Di dialog cetak, pilih ukuran kertas yang sama, margin Tidak ada, dan skala 100%."
+  },
+  "codes": {
+    "barcode": "Barcode", "label": "Keterangan", "labelPlaceholder": "mis. Dus 12", "packQty": "Isi per pindai", "packQtyUnit": "Isi per pindai ({{unit}})", "packQtyHint": "Dus isi 12 → isi 12.",
+    "barcodeHint": "Klik kotak ini lalu pindai barcode di kemasan.", "itemPlaceholder": "Cari barang", "searchPlaceholder": "Cari barcode atau barang", "add": "Tambah barcode", "editTitle": "Ubah barcode",
+    "dialogDescription": "Satu barang boleh punya beberapa barcode, misalnya satuan dan dus.", "saved": "Barcode tersimpan.", "deleted": "Barcode dihapus.",
+    "deleteTitle": "Hapus barcode {{barcode}}?", "deleteDescription": "Kode ini tidak akan dikenali lagi saat dipindai. Stok tidak berubah.",
+    "tableLabel": "Daftar barcode barang", "itemLabel": "barcode", "empty": "Belum ada barcode", "emptyHint": "Kode barang dan label cetakan ERP sudah bisa dipindai tanpa didaftarkan."
+  }
+}

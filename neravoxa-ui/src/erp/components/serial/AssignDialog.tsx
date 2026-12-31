@@ -18,10 +18,12 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Field } from '@/components/shared';
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader, ScrollRegion } from '../sales/dialog-parts-b';
 import { dialogShellClass } from '../sales/dialog-classes-b';
+import ScanBar from '../barcode/ScanBar';
+import type { ScanMatch } from '../barcode/common';
 import { SN_BASE, duplicateSerials, errorMessage, parseSerials, sequenceSerials, type MovementDetail } from './common';
 
 export default function AssignDialog({ id, canEdit, onClose }: { id: string; canEdit: boolean; onClose: () => void }) {
-  const { t } = useTranslation('serial');
+  const { t } = useTranslation(['serial', 'barcode']);
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ['serial', 'movement', id],
@@ -31,14 +33,12 @@ export default function AssignDialog({ id, canEdit, onClose }: { id: string; can
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [filter, setFilter] = useState('');
-  const [scan, setScan] = useState('');
   const [error, setError] = useState('');
   const done = (d: MovementDetail, message: string) => {
     queryClient.setQueryData(['serial', 'movement', id], d);
     queryClient.invalidateQueries({ queryKey: ['serial'], predicate: (q) => q.queryKey[1] !== 'movement' });
     setText('');
     setPicked([]);
-    setScan('');
     setError('');
     toast.success(message);
   };
@@ -74,17 +74,20 @@ export default function AssignDialog({ id, canEdit, onClose }: { id: string; can
   }, [m?.available, filter]);
   const togglePick = (serialId: string) => setPicked((p) => (p.includes(serialId) ? p.filter((x) => x !== serialId)
     : p.length >= remaining ? p : [...p, serialId]));
-  const addScan = () => {
-    const code = scan.trim().toUpperCase();
-    if (!code || !m) return;
-    const hit = m.available.find((a) => a.serialNo.toUpperCase() === code);
-    if (!hit) {
-      setError(t('assign.notInStock', { serial: scan.trim(), warehouse: m.warehouseName ?? '' }));
-      return;
-    }
-    setError('');
-    if (!picked.includes(hit.serialId) && picked.length < remaining) setPicked([...picked, hit.serialId]);
-    setScan('');
+  const isOwnSerial = (x: ScanMatch) => x.type === 'serial' && x.itemId === m?.itemId;
+  const addPicked = (serialNo: string) => {
+    const hit = m?.available.find((a) => a.serialNo.toUpperCase() === serialNo.trim().toUpperCase());
+    if (!hit) return { ok: false, message: t('assign.notInStock', { serial: serialNo, warehouse: m?.warehouseName ?? '' }) };
+    if (picked.includes(hit.serialId)) return { ok: false, message: t('barcode:scan.serialTwice', { serial: hit.serialNo }) };
+    if (picked.length >= remaining) return { ok: false, message: t('assign.tooMany', { remaining }) };
+    setPicked([...picked, hit.serialId]);
+    return { ok: true, message: hit.serialNo };
+  };
+  const addTyped = (serialNo: string) => {
+    if (typed.some((x) => x.toUpperCase() === serialNo.toUpperCase())) return { ok: false, message: t('barcode:scan.serialTwice', { serial: serialNo }) };
+    if (typed.length >= remaining) return { ok: false, message: t('assign.tooMany', { remaining }) };
+    setText(text.trim() ? `${text.trim()}\n${serialNo}` : serialNo);
+    return { ok: true, message: serialNo };
   };
   const count = isIn ? typed.length : picked.length;
   const canSave = editable && count > 0 && count <= remaining && dups.length === 0 && !busy;
@@ -150,6 +153,7 @@ export default function AssignDialog({ id, canEdit, onClose }: { id: string; can
                   {t('assign.fillSequence', { from: sequenceSerials(m.sequence, 1)[0], count: remaining })}
                 </Button>
               )}
+              <ScanBar label={t('assign.scanLabel')} disabled={busy} accept={isOwnSerial} onMatch={(x) => addTyped(x.serialNo ?? x.code)} onUnknown={addTyped} />
               <Field label={t('assign.serialsLabel')} hint={dups.length > 0 ? undefined : t('assign.serialsHint', { count: typed.length, remaining })}
                 error={dups.length > 0 ? t('assign.duplicates', { serials: dups.join(', ') }) : typed.length > remaining ? t('assign.tooMany', { remaining }) : undefined}>
                 <Textarea rows={6} className="font-mono" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('assign.serialsPlaceholder')} />
@@ -159,10 +163,8 @@ export default function AssignDialog({ id, canEdit, onClose }: { id: string; can
           {m && editable && !isIn && (
             <section aria-label={t('assign.outTitle')} className="space-y-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label={t('assign.scanLabel')} hint={t('assign.scanHint')}>
-                  <Input value={scan} className="font-mono" onChange={(e) => setScan(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addScan(); } }} />
-                </Field>
+                <ScanBar label={t('assign.scanLabel')} hint={t('assign.scanHint')} disabled={busy} accept={isOwnSerial}
+                  onMatch={(x) => addPicked(x.serialNo ?? x.code)} onUnknown={addPicked} />
                 <Field label={t('assign.filterLabel')}>
                   <Input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
                 </Field>

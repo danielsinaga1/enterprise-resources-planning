@@ -26,6 +26,32 @@ class CycleCountFlowTest extends FulfillmentTestSupport {
     }
 
     @Test
+    void stale_count_or_notes_reject_the_entire_save() throws Exception {
+        adminUserId();
+        String first = item(uniq("CC-A"), "100", "5");
+        String second = item(uniq("CC-B"), "100", "6");
+        JsonNode sheet = ok(post(CC, map("warehouseId", defaultWarehouseId(), "itemIds", List.of(first, second))));
+        String url = CC + "/" + sheet.get("id").asText();
+        String a = row(sheet.get("lines"), first).get("id").asText();
+        String b = row(sheet.get("lines"), second).get("id").asText();
+        var blank = map("countedQty", null, "notes", null);
+        ok(put(url + "/counts", map("lines", List.of(map("id", b, "countedQty", 0, "notes", "Kosong", "previous", blank)))));
+
+        for (var stale : List.of(blank, map("countedQty", 0, "notes", null))) {
+            var response = call(put(url + "/counts", map("lines", List.of(
+                    map("id", a, "countedQty", 1, "previous", blank), map("id", b, "countedQty", 2, "previous", stale)))));
+            assertEquals(409, response.status());
+            JsonNode lines = ok(get(url)).get("lines");
+            assertTrue(row(lines, first).get("countedQty").isNull());
+            assertAmount("0", row(lines, second).get("countedQty"));
+            assertEquals("Kosong", row(lines, second).get("notes").asText());
+        }
+        JsonNode updated = ok(put(url + "/counts", map("lines", List.of(
+                map("id", b, "countedQty", 3, "previous", map("countedQty", 0, "notes", "Kosong"))))));
+        assertAmount("3", row(updated.get("lines"), second).get("countedQty"));
+    }
+
+    @Test
     void abc_classes_drive_due_counts_and_submitted_counts_adjust_stock() throws Exception {
         adminUserId();
         String wh = defaultWarehouseId();

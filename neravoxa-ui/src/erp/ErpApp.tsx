@@ -67,6 +67,8 @@ const FixedAssetsPage = lazyPage(() => import('./pages/FixedAssetsPage'));
 const TaxPage = lazyPage(() => import('./pages/Tax'));
 const BondedZonePage = lazyPage(() => import('./pages/BondedZone'));
 const LotBinPage = lazyPage(() => import('./pages/LotBin'));
+const WarehouseScanPage = lazyPage(() => import('./pages/WarehouseScan'));
+const BarcodeLabelsPage = lazyPage(() => import('./pages/BarcodeLabels'));
 const ProductionOrdersPage = lazyPage(() => import('./pages/ProductionOrders'));
 const QualityPage = lazyPage(() => import('./pages/Quality'));
 const SalesPricingPage = lazyPage(() => import('./pages/SalesPricing'));
@@ -165,6 +167,8 @@ export default function ErpApp() {
           <Route path="toll-service" element={<Perm module="toll_service"><TollService /></Perm>} />
           <Route path="bonded-zone" element={<Perm module="bonded_zone"><BondedZonePage /></Perm>} />
           <Route path="lot-bin" element={<Perm module="inventory"><LotBinPage /></Perm>} />
+          <Route path="warehouse-scan" element={<Perm module="inventory"><WarehouseScanPage /></Perm>} />
+          <Route path="barcode-labels" element={<Perm module="inventory"><BarcodeLabelsPage /></Perm>} />
           <Route path="serial-numbers" element={<Perm module="inventory"><SerialNumbersPage /></Perm>} />
           <Route path="kanban" element={<Perm module="inventory"><KanbanPage /></Perm>} />
           <Route path="production-orders" element={<Perm module="production"><ProductionOrdersPage /></Perm>} />

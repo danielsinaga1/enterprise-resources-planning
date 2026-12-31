@@ -47,6 +47,8 @@
     "purchaseRequisitions": "Purchase requisitions",
     "tollService": "Toll processing & consignment",
     "bondedZone": "Bonded zone",
+    "warehouseScan": "Warehouse scan",
+    "barcodeLabels": "Labels & barcodes",
     "lotBin": "Lots & bins",
     "serialNumbers": "Serial numbers",
     "kanban": "Kanban",

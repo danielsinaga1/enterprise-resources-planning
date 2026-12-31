@@ -134,6 +134,9 @@ public class ErpRouteGuard implements HandlerInterceptor {
             perm("lot-bin", "inventory"),
             perm("serial-numbers", "inventory"),
             perm("kanban", "inventory"),
+            perm("barcodes", "inventory"),
+            // Mengenali kode hasil pindai juga dipakai di form STT, pengiriman, dan lembar hitung.
+            new Rule("barcodes/resolve", Mode.ANY, List.of("inventory", "goods_receipt", "delivery_order", "stock_opname")),
             perm("quality", "quality"),
             perm("quality-improvement", "quality"),
             new Rule("stock-reservations", Mode.ANY, List.of("inventory", "sales_order", "production")),

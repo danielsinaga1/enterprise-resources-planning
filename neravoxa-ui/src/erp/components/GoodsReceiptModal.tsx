@@ -15,6 +15,8 @@ import { usePartyPicker } from '@/hooks/usePartyPicker';
 import { ErrorAlert, Callout } from './purchase-cash/ErrorAlert';
 import { useTollOrderOptions } from './toll/common';
 import { unitOptions } from '@/components/sales-a/invoice-units';
+import ScanBar from './barcode/ScanBar';
+import { applyReceiptScan, qty as formatQty, type ScanMatch } from './barcode/common';
 
 const UNITS = ['Kg', 'Ton', 'Sak', 'Liter', 'Pcs', 'Box', 'Unit', 'Set', 'Meter'];
 
@@ -100,7 +102,7 @@ function getCurrentUserName(): string {
 }
 
 const GoodsReceiptModal: React.FC<Props> = ({ onClose, initialPurchaseOrder = null }) => {
-  const { t } = useTranslation('purchasing');
+  const { t } = useTranslation(['purchasing', 'barcode']);
   const queryClient = useQueryClient();
   const today = new Date().toISOString().split('T')[0];
 
@@ -119,6 +121,9 @@ const GoodsReceiptModal: React.FC<Props> = ({ onClose, initialPurchaseOrder = nu
     initialPurchaseOrder ? itemsFromPO(initialPurchaseOrder) : [defaultItem()],
   );
   const [error, setError] = useState('');
+  const [scanExpected, setScanExpected] = useState<Record<string, number>>({});
+  // Barang hasil pindai bisa berada di luar 500 barang yang dimuat ke pilihan.
+  const [scannedItems, setScannedItems] = useState<ScanMatch[]>([]);
   const [loadingPO, setLoadingPO] = useState(false);
   // PO lines waiting for the user to confirm replacing lines they already typed.
   const [poItemRefs, setPoItemRefs] = useState<Array<{ id: string; inventoryItemId: string | null }>>(
@@ -216,6 +221,11 @@ const GoodsReceiptModal: React.FC<Props> = ({ onClose, initialPurchaseOrder = nu
     label: `${i.code} · ${i.name}`,
     meta: { unit: i.unit, avgCost: Number(i.averageCost ?? 0), name: i.name },
   }));
+  for (const m of scannedItems) {
+    if (!itemOptions.some((o: any) => o.value === m.itemId)) {
+      itemOptions.push({ value: m.itemId, label: `${m.itemCode} · ${m.itemName}`, meta: { unit: m.unit, avgCost: 0, name: m.itemName } });
+    }
+  }
 
   const warehouseOptions: SelectOption[] = (warehouses ?? []).map((w: any) => ({ value: w.id, label: w.name }));
 
@@ -237,6 +247,15 @@ const GoodsReceiptModal: React.FC<Props> = ({ onClose, initialPurchaseOrder = nu
 
   const updateItem = (idx: number, patch: Partial<GRItem>) => {
     setItems((prev) => prev.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
+  };
+
+  const onScan = (m: ScanMatch) => {
+    const r = applyReceiptScan(items, scanExpected, m, defaultItem);
+    if (!r.ok) return { ok: false, message: t('barcode:receipt.unitMismatch', { name: m.itemName, line: r.unit, unit: m.unit }) };
+    setItems(r.items);
+    setScanExpected(r.expected);
+    setScannedItems((prev) => (prev.some((p) => p.itemId === m.itemId) ? prev : [...prev, m]));
+    return { ok: true, message: t('barcode:receipt.progress', { name: r.line.itemName, qty: formatQty(r.line.quantity), unit: r.line.unit }) };
   };
 
   const addItem = () => setItems((prev) => [...prev, defaultItem()]);
@@ -374,6 +393,9 @@ const GoodsReceiptModal: React.FC<Props> = ({ onClose, initialPurchaseOrder = nu
           <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
       </div>
+
+      <ScanBar autoFocus={false} label={t('barcode:receipt.scan')} hint={t(purchaseOrderId ? 'barcode:receipt.hintPO' : 'barcode:receipt.hint')}
+        accept={(m) => !!m.itemId} onMatch={onScan} disabled={mutation.isPending} />
 
       {/* Harga & subtotal tidak ditampilkan di STT; harga diisi saat invoice pembelian dibuat. */}
       <section aria-labelledby="gr-items-title" className="overflow-hidden rounded-xl border border-border">

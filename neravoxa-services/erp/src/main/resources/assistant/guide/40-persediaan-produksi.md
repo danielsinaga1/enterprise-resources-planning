@@ -217,6 +217,30 @@
 - Nomor seri bisa dilepas dari gerakan selama belum dipakai gerakan sesudahnya. Dokumen yang gerakannya sudah memakai nomor
   seri di gerakan lain (mis. STT yang unitnya sudah dikirim) tidak bisa dibatalkan sampai nomor itu dilepas dulu.
 
+## Pindai Gudang (barcode)
+- Menu: Persediaan & Produksi → Pindai Gudang. Dipakai di HP (kamera) atau dengan pemindai USB/Bluetooth. Kamera butuh
+  alamat HTTPS dan izin kamera di browser. Pilih gudang di atas supaya daftar pekerjaan hanya untuk gudang itu.
+- Cek: pindai barang, rak, lot, atau nomor seri → stok per gudang dan per rak/lot, atau isi rak. Memindai pick list atau
+  lembar hitung langsung membuka pekerjaannya.
+- Simpan: barang masuk yang belum punya rak/lot. Pindai barang → pindai rak dan lot → isi jumlah → Simpan ke rak. Boleh
+  bertahap ke beberapa rak. Butuh Lot & Rak aktif.
+- Pindah rak: pindai rak asal → barang atau lot → rak tujuan → jumlah → Pindahkan (nomor PRK-…, hanya dalam satu gudang).
+- Ambil: buka pick list (pindai QR di cetakannya atau pilih), pindai barang; jumlah dijaga tidak melebihi daftar. Selesai
+  ambil mengubah status menjadi Terambil; Surat Jalan tetap dibuat dari Reservasi & Pick List.
+- Hitung: isi lembar Hitung Siklus dengan pindai lalu Simpan hitungan. Submit (penyesuaian stok) tetap di menu Hitung Siklus.
+- Draf Ambil dan Hitung disimpan per akun dan per dokumen di browser pada perangkat yang dipakai.
+- Bila hasil atau catatan di lembar hitung sudah berubah, penyimpanan dibatalkan. Bandingkan draf dengan hasil terbaru.
+  Pada tab Hitung, pilih Gunakan hasil terbaru untuk membuang draf baris itu saja, periksa ulang, lalu simpan kembali.
+- Form STT dan dialog Nomor Seri juga punya kotak pindai. Di STT dari PO, pindaian pertama mengganti jumlah sisa PO dengan
+  hasil hitung, berikutnya menambah.
+
+## Label & Barcode
+- Menu: Persediaan & Produksi → Label & Barcode. Cetak label: pilih jenis (barang, rak, lot, nomor seri), isi jumlah per baris,
+  pilih ukuran (50×30, 70×40, 100×50 mm, atau A4 isi 24 stiker 70×37 mm), Cetak label. Di dialog cetak pakai margin Tidak ada
+  dan skala 100%.
+- Barcode barang: daftarkan barcode pabrik atau kemasan. Isi per pindai = jumlah satuan stok yang ditambahkan sekali pindai,
+  mis. barcode dus isi 12 → 12. Satu barcode hanya untuk satu barang. Kode barang dan label cetakan ERP tidak perlu didaftarkan.
+
 ## Pusat Kerja & Kapasitas (routing)
 - Menu: Persediaan & Produksi → Pusat Kerja & Kapasitas. Tab: Beban kapasitas, Antrian kerja, Routing BOM, Pusat kerja,
   Hari libur. Hak akses modul Produksi.

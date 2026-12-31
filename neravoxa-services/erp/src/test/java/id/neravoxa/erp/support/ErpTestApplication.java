@@ -89,6 +89,7 @@ public class ErpTestApplication {
             jdbc.execute(read("db/erp/29_purchase_contracts.sql"));
             jdbc.execute(read("db/erp/30_project_accounting.sql"));
             jdbc.execute(read("db/erp/31_document_control.sql"));
+            jdbc.execute(read("db/erp/32_item_barcode.sql"));
         }
         HikariDataSource ds = new HikariDataSource();
         ds.setJdbcUrl(postgres.getJdbcUrl("postgres", "postgres"));

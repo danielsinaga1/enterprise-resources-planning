@@ -77,6 +77,8 @@ export const authService = {
   // ---- Token helpers ----
 
   saveLoginData(loginResponse: LoginResponse): void {
+    // Profil ERP harus dimuat ulang sebelum membuka draf milik akun yang baru masuk.
+    localStorage.removeItem("erp_user");
     localStorage.setItem("access_token", loginResponse.token);
     if (loginResponse.refreshToken) {
       localStorage.setItem("refresh_token", loginResponse.refreshToken);

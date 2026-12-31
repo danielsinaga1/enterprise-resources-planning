@@ -8,6 +8,16 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.32.0': {
+    title: 'Warehouse Barcodes',
+    changes: [
+      'New Inventory → Warehouse scan menu for phones and USB/Bluetooth scanners: check stock, put away, move between bins, pick, and fill in cycle counts',
+      'Scan with the phone camera or a scanner; every scan beeps and vibrates to confirm or reject it',
+      'New Inventory → Labels & barcodes menu: print QR labels for items, bins, lots, and serial numbers on a label printer or A4 stickers',
+      'Manufacturer and pack barcodes per item, with a quantity per scan (such as a box of 12)',
+      'Scan items straight into goods receipts and serial number entry; printed pick lists and count sheets now carry a QR code',
+    ],
+  },
   '4.31.0': {
     title: 'Controlled Documents & Revisions',
     changes: [
