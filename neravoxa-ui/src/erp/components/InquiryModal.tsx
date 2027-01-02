@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { DateInput, Field } from '@/components/shared';
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader } from './sales/dialog-parts-b';
 import { dialogShellClass } from './sales/dialog-classes-b';
+import { unitOptions } from '@/components/sales-a/invoice-units';
 
 interface InquiryItem {
   id: string;
@@ -282,7 +283,7 @@ const InquiryModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
                           <Select value={it.unit} onValueChange={(v) => updateItem(idx, 'unit', v)}>
                             <SelectTrigger {...control}><SelectValue /></SelectTrigger>
                             <SelectContent>
-                              {UNITS.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}
+                              {unitOptions(UNITS, it.unit).map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                             </SelectContent>
                           </Select>
                         )}

@@ -1,5 +1,6 @@
 # ========== BUILD STAGE ==========
-FROM node:20-alpine AS builder
+# Node 24 LTS (Node 20 reached end of life in April 2026; Vite 7 needs Node 20.19+ / 22.12+).
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -14,7 +15,8 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # ========== RUN STAGE ==========
-FROM nginx:1.27-alpine
+# Current nginx stable branch (1.27 and 1.28 no longer receive updates).
+FROM nginx:1.30-alpine
 ENV TZ=Asia/Jakarta
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf

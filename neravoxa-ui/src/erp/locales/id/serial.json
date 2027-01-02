@@ -1,0 +1,194 @@
+{
+  "page": {
+    "title": "Nomor Seri",
+    "tabsLabel": "Bagian nomor seri",
+    "tabs": {
+      "pending": "Perlu nomor seri",
+      "serials": "Daftar nomor seri",
+      "items": "Barang & saldo awal"
+    },
+    "description": {
+      "pending": "Gerakan stok barang bernomor seri yang nomornya belum lengkap: daftarkan nomor barang masuk, pilih nomor barang keluar.",
+      "serials": "Posisi setiap unit: di gudang mana, dikirim ke pelanggan siapa, dan masa garansinya.",
+      "items": "Barang yang dilacak per nomor seri, mulai tanggal berapa, masa garansi, dan saldo awal per gudang."
+    }
+  },
+  "common": {
+    "cancel": "Batal",
+    "close": "Tutup",
+    "save": "Simpan",
+    "actions": "Aksi",
+    "search": "Cari",
+    "loading": "Memuat…",
+    "failed": "Gagal memproses. Coba lagi.",
+    "warehouse": "Gudang",
+    "allWarehouses": "Semua gudang"
+  },
+  "movementTypes": {
+    "In": "Barang masuk",
+    "Out": "Barang keluar",
+    "AdjustmentIn": "Penyesuaian masuk",
+    "AdjustmentOut": "Penyesuaian keluar",
+    "TransferIn": "Transfer masuk",
+    "TransferOut": "Transfer keluar"
+  },
+  "referenceTypes": {
+    "GoodsReceipt": "STT",
+    "DeliveryOrder": "Surat jalan",
+    "SalesReturn": "Retur penjualan",
+    "StockTransfer": "Transfer gudang",
+    "ProductionRun": "Produksi",
+    "StockOpname": "Stock opname",
+    "JournalEntry": "Jurnal",
+    "OpeningBalance": "Saldo awal stok",
+    "Manual": "Manual"
+  },
+  "status": {
+    "InStock": "Di gudang",
+    "Delivered": "Terkirim",
+    "InTransit": "Dalam transfer",
+    "Out": "Keluar",
+    "Registered": "Belum masuk"
+  },
+  "pending": {
+    "hint": "Setiap unit barang bernomor seri yang masuk atau keluar sejak tanggal mulai pelacakan perlu dicatat nomornya.",
+    "directionLabel": "Arah gerakan",
+    "direction": {
+      "In": "Barang masuk",
+      "Out": "Barang keluar"
+    },
+    "searchPlaceholder": "Cari nomor gerakan, dokumen, atau barang",
+    "tableLabel": "Gerakan yang perlu nomor seri",
+    "itemLabel": "gerakan",
+    "cols": {
+      "movement": "Gerakan",
+      "date": "Tanggal",
+      "item": "Barang & gudang",
+      "reference": "Dokumen",
+      "remaining": "Kurang"
+    },
+    "remainingOf": "{{remaining}} dari {{needed}}",
+    "empty": {
+      "title": "Semua nomor seri sudah lengkap",
+      "description": "Tidak ada gerakan barang bernomor seri yang menunggu nomor."
+    }
+  },
+  "assign": {
+    "summary": "Butuh {{needed}} nomor seri · terpasang {{assigned}} · kurang {{remaining}}.",
+    "fractional": "(kuantitas {{qty}} dibulatkan)",
+    "attached": "Nomor terpasang",
+    "removeOne": "Lepas {{serial}}",
+    "cancelled": "Gerakan ini sudah dibatalkan; nomor serinya tidak lagi dihitung.",
+    "notTracked": "Barang ini tidak dilacak per nomor seri.",
+    "beforeStart": "Gerakan ini sebelum pelacakan dimulai ({{date}}); stok sebelum tanggal itu didaftarkan lewat saldo awal di tab Barang.",
+    "inTitle": "Daftarkan nomor seri",
+    "outTitle": "Pilih nomor seri",
+    "suggestTransfer": "Nomor yang dikirim dari gudang asal transfer ini:",
+    "suggestReturn": "Nomor yang pernah dikirim ke pelanggan ini:",
+    "fillSequence": "Isi urutan mulai {{from}} ({{count}} nomor)",
+    "serialsLabel": "Nomor seri (satu per baris)",
+    "serialsPlaceholder": "Ketik, tempel dari Excel, atau pindai satu per satu",
+    "serialsHint": "{{count}} dari {{remaining}} nomor",
+    "duplicates": "Tertulis dua kali: {{serials}}",
+    "tooMany": "Maksimal {{remaining}} nomor.",
+    "scanLabel": "Pindai / ketik nomor",
+    "scanHint": "Tekan Enter untuk memilih.",
+    "filterLabel": "Saring daftar",
+    "notInStock": "Nomor {{serial}} tidak ada di stok {{warehouse}}.",
+    "inStockCount": "{{count}} nomor ada di stok {{warehouse}}, urut paling lama masuk.",
+    "auto": "Pilih otomatis ({{count}})",
+    "availableLabel": "Nomor seri di stok",
+    "pickOne": "Pilih {{serial}}",
+    "receivedOn": "masuk {{date}}",
+    "noneInStock": "Tidak ada nomor yang cocok di stok.",
+    "saveIn_one": "Simpan {{count}} nomor",
+    "saveIn_other": "Simpan {{count}} nomor",
+    "saveOut_one": "Pasang {{count}} nomor",
+    "saveOut_other": "Pasang {{count}} nomor",
+    "saved": "Nomor seri disimpan.",
+    "autoDone": "Nomor seri dipilih otomatis.",
+    "removed": "Nomor seri dilepas."
+  },
+  "list": {
+    "searchPlaceholder": "Cari nomor seri, barang, atau pelanggan",
+    "allStatuses": "Semua status",
+    "tableLabel": "Daftar nomor seri",
+    "itemLabel": "nomor seri",
+    "cols": {
+      "serial": "Nomor seri",
+      "item": "Barang",
+      "status": "Status",
+      "position": "Posisi / tujuan",
+      "warranty": "Garansi"
+    },
+    "warrantyActive": "s.d. {{date}}",
+    "warrantyExpired": "habis {{date}}",
+    "empty": {
+      "title": "Belum ada nomor seri",
+      "description": "Nomor seri muncul di sini setelah didaftarkan pada barang masuk atau saldo awal."
+    }
+  },
+  "detail": {
+    "description": "Posisi saat ini dan riwayat lengkap unit ini.",
+    "position": "Posisi",
+    "received": "Pertama masuk",
+    "delivered": "Dikirim ke pelanggan",
+    "warranty": "Garansi",
+    "warrantyMonths_one": "{{count}} bulan",
+    "warrantyMonths_other": "{{count}} bulan",
+    "warrantyNotStarted": "dimulai saat dikirim ke pelanggan",
+    "history": "Riwayat",
+    "cols": {
+      "date": "Tanggal",
+      "event": "Kejadian",
+      "document": "Gerakan & dokumen",
+      "party": "Pihak",
+      "warehouse": "Gudang"
+    },
+    "opening": "Saldo awal",
+    "noEvents": "Belum ada riwayat masuk/keluar."
+  },
+  "items": {
+    "hint": "Aktifkan pelacakan untuk barang bernilai tinggi atau bergaransi (mesin, pompa, elektronik). Gerakan sejak tanggal mulai perlu nomor seri; stok yang sudah ada sebelum tanggal itu didaftarkan lewat Saldo awal.",
+    "add": "Lacak barang",
+    "tableLabel": "Barang bernomor seri",
+    "cols": {
+      "item": "Barang",
+      "since": "Mulai dilacak",
+      "warranty": "Garansi",
+      "stock": "Stok",
+      "inStock": "Bernomor di stok",
+      "pending": "Menunggu"
+    },
+    "prefix": "awalan {{prefix}}",
+    "off": "Nonaktif",
+    "months_one": "{{count}} bulan",
+    "months_other": "{{count}} bulan",
+    "gap": "selisih {{gap}}",
+    "pendingCount": "{{in}} masuk · {{out}} keluar",
+    "opening": "Saldo awal",
+    "editFor": "Ubah pengaturan {{item}}",
+    "empty": "Belum ada barang yang dilacak per nomor seri.",
+    "editTitle": "Pengaturan {{item}}",
+    "dialogDescription": "Gerakan stok sejak tanggal mulai perlu nomor seri sejumlah kuantitasnya.",
+    "itemPlaceholder": "Pilih barang",
+    "trackLabel": "Lacak per nomor seri",
+    "sinceHint": "Stok sebelum tanggal ini didaftarkan lewat saldo awal.",
+    "warrantyLabel": "Masa garansi (bulan)",
+    "warrantyHint": "Dihitung dari tanggal surat jalan; kosongkan bila tanpa garansi.",
+    "prefixLabel": "Awalan nomor seri",
+    "prefixHint": "Untuk mengisi urutan otomatis, mis. PMP- → PMP-0001, PMP-0002.",
+    "saved": "Pengaturan barang disimpan."
+  },
+  "opening": {
+    "title": "Saldo awal nomor seri · {{item}}",
+    "description": "Daftarkan nomor seri stok yang sudah ada sebelum {{date}}.",
+    "summary": "Stok per {{date}}: {{stock}} {{unit}} · sudah terdaftar {{opened}} · bisa didaftarkan {{available}}.",
+    "registered": "Sudah terdaftar",
+    "moved": "sudah keluar",
+    "saved_one": "{{count}} nomor seri saldo awal disimpan.",
+    "saved_other": "{{count}} nomor seri saldo awal disimpan.",
+    "save_one": "Simpan {{count}} nomor",
+    "save_other": "Simpan {{count}} nomor"
+  }
+}

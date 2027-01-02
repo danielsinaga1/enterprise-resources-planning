@@ -22,6 +22,7 @@ import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
 import { getStoredUser } from '@/lib/permissions';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import WorkOrderPermitsSection from '../permits/WorkOrderPermitsSection';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfirmDialog, EmptyState, StatusBadge } from '@/components/shared';
 import { DueDate } from '@/components/ProjectGuaranteeDueDate';
@@ -228,6 +229,8 @@ export function WorkOrderDetailSheet({
                     </Detail>
                   )}
                 </dl>
+
+                <WorkOrderPermitsSection woId={wo.id} woStatus={wo.status} canEdit={canEdit} />
 
                 <Section id="wo-cost" title={t('workOrder.detail.cost')}>
                   <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">

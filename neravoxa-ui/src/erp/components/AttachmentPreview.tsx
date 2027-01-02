@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { AuthedImg, openAuthed } from '@/lib/authedFile';
 
 interface AttachmentPreviewProps {
-  referenceType: 'payment' | 'journal' | 'purchase_invoice' | 'sales_invoice' | 'sales_order' | 'delivery_order' | 'goods_receipt' | 'approval_request';
+  referenceType: 'payment' | 'journal' | 'purchase_invoice' | 'sales_invoice' | 'sales_order' | 'delivery_order' | 'goods_receipt' | 'approval_request' | 'tax_invoice_in' | 'tax_withholding';
   referenceId: string;
   canDelete?: boolean;
 }

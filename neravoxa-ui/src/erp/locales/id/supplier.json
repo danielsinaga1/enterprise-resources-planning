@@ -1,0 +1,100 @@
+{
+  "common": {
+    "cancel": "Batal",
+    "failed": "Gagal memproses. Coba lagi.",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "search": "Cari"
+  },
+  "page": {
+    "title": "Pemasok Disetujui",
+    "tabsLabel": "Bagian pemasok disetujui",
+    "tabs": {
+      "list": "Daftar",
+      "settings": "Pengaturan"
+    },
+    "description": {
+      "list": "Pemasok yang boleh dipakai per barang (Approved Supplier List).",
+      "settings": "Cara daftar ini diperiksa saat Purchase Order diajukan."
+    }
+  },
+  "status": {
+    "Approved": "Disetujui",
+    "Conditional": "Bersyarat",
+    "Blocked": "Diblokir",
+    "Expired": "Kedaluwarsa",
+    "Scheduled": "Belum berlaku"
+  },
+  "list": {
+    "hint": "Barang yang punya minimal satu baris di sini hanya boleh dibeli dari pemasoknya yang disetujui. Barang lain bebas pemasok.",
+    "searchPlaceholder": "Cari barang, pemasok, atau kode barang pemasok",
+    "tableLabel": "Pemasok disetujui",
+    "itemLabel": "baris",
+    "allStatuses": "Semua status",
+    "create": "Tambah pemasok",
+    "supplierCode": "Kode di pemasok: {{code}}",
+    "always": "Selalu berlaku",
+    "from": "Mulai {{date}}",
+    "until": "Sampai {{date}}",
+    "cols": {
+      "item": "Barang",
+      "supplier": "Pemasok",
+      "validity": "Masa berlaku",
+      "lead": "Lead time (hari)",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "Belum ada pemasok disetujui",
+      "description": "Tambahkan pemasok untuk barang yang pembeliannya perlu dikendalikan."
+    }
+  },
+  "dialog": {
+    "editTitle": "Ubah pemasok disetujui",
+    "description": "Status, masa berlaku, dan catatan persetujuan pemasok untuk barang ini.",
+    "itemPlaceholder": "Pilih barang",
+    "supplierPlaceholder": "Pilih pemasok",
+    "leadTime": "Lead time (hari)",
+    "validFrom": "Berlaku mulai",
+    "validTo": "Berlaku sampai",
+    "supplierItemCode": "Kode barang di pemasok",
+    "notes": "Catatan",
+    "notesHint": {
+      "Approved": "Mis. nomor hasil audit pemasok.",
+      "Conditional": "Syaratnya — tampil sebagai peringatan di PO.",
+      "Blocked": "Alasan pemblokiran — wajib, tampil saat PO ditolak."
+    },
+    "saved": "Pemasok disimpan.",
+    "deleted": "Pemasok dihapus dari daftar.",
+    "delete": "Hapus",
+    "deleteConfirm": "Hapus pemasok dari daftar?",
+    "deleteHint": "Bila ini satu-satunya baris barang tersebut, barang itu menjadi bebas pemasok."
+  },
+  "settings": {
+    "title": "Pemeriksaan saat PO diajukan",
+    "mode": "Cara pemeriksaan",
+    "modes": {
+      "Off": {
+        "label": "Nonaktif",
+        "hint": "Daftar hanya sebagai referensi."
+      },
+      "Warn": {
+        "label": "Peringatan",
+        "hint": "PO tetap diajukan; pengguna melihat peringatan."
+      },
+      "Block": {
+        "label": "Tolak",
+        "hint": "PO ditolak bila barangnya dibeli dari pemasok yang belum disetujui, kedaluwarsa, atau diblokir."
+      }
+    },
+    "summary": "{{items}} barang dikendalikan, {{entries}} baris pemasok.",
+    "note": "Pemasok bersyarat selalu boleh dipakai dengan peringatan. PO draf tidak diperiksa sampai diajukan.",
+    "saved": "Pengaturan pemasok disetujui disimpan."
+  },
+  "note": {
+    "warning": "Periksa pemasok untuk barang berikut:",
+    "blocking": "PO ini akan ditolak saat diajukan:"
+  },
+  "toast": {
+    "warnings": "Peringatan pemasok: {{list}}"
+  }
+}

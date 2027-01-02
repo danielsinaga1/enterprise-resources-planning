@@ -1,0 +1,191 @@
+{
+  "common": {
+    "cancel": "Batal",
+    "close": "Tutup",
+    "back": "Kembali",
+    "failed": "Gagal memproses. Coba lagi.",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "search": "Cari",
+    "status": "Status"
+  },
+  "page": {
+    "title": "Reservasi & Pick List",
+    "tabsLabel": "Bagian reservasi stok dan pick list",
+    "tabs": {
+      "availability": "Ketersediaan",
+      "reservations": "Reservasi",
+      "pick-lists": "Pick list",
+      "settings": "Pengaturan"
+    },
+    "description": {
+      "availability": "Stok yang benar-benar bisa dijanjikan: stok gudang dikurangi yang ditahan QC dan yang sudah direservasi.",
+      "reservations": "Stok yang disisihkan untuk Sales Order dan SPK tertentu.",
+      "pick-lists": "Daftar ambil gudang dari Sales Order, sampai menjadi Surat Jalan.",
+      "settings": "Aktifkan penjagaan stok yang direservasi."
+    },
+    "notEnabled": "Reservasi stok belum aktif: reservasi belum bisa dibuat dan stok belum dijaga.",
+    "openSettings": "Buka pengaturan"
+  },
+  "sourceTypes": {
+    "SalesOrder": "Sales Order",
+    "ProductionOrder": "SPK"
+  },
+  "availability": {
+    "hint": "Tersedia = stok − ditahan QC − direservasi. Angka merah berarti reservasi melebihi stok yang ada.",
+    "searchPlaceholder": "Cari kode atau nama barang",
+    "tableLabel": "Ketersediaan stok",
+    "itemLabel": "baris",
+    "filter": "Tampilkan",
+    "all": "Semua stok",
+    "onlyReserved": "Yang direservasi saja",
+    "cols": {
+      "item": "Barang · gudang",
+      "stock": "Stok",
+      "qcHeld": "Ditahan QC",
+      "reserved": "Direservasi",
+      "available": "Tersedia"
+    },
+    "empty": {
+      "title": "Tidak ada stok",
+      "description": "Ubah pencarian atau filter."
+    }
+  },
+  "reservations": {
+    "searchPlaceholder": "Cari barang, nomor SO/SPK, atau pelanggan",
+    "tableLabel": "Reservasi stok",
+    "itemLabel": "reservasi",
+    "filter": "Tampilkan",
+    "openOnly": "Yang masih terbuka",
+    "all": "Semua (termasuk selesai & dilepas)",
+    "cols": {
+      "item": "Barang · gudang",
+      "source": "Dokumen",
+      "quantity": "Direservasi",
+      "open": "Terbuka",
+      "created": "Dibuat",
+      "actions": "Aksi"
+    },
+    "status": {
+      "Open": "Terbuka",
+      "Fulfilled": "Terpenuhi",
+      "Released": "Dilepas"
+    },
+    "release": "Lepas",
+    "releaseTitle": "Lepas reservasi?",
+    "releaseDescription": "{{qty}} {{unit}} {{item}} untuk {{source}} kembali menjadi stok bebas.",
+    "reason": "Alasan (opsional)",
+    "empty": {
+      "title": "Belum ada reservasi",
+      "description": "Reservasi dibuat dari detail Sales Order atau SPK."
+    }
+  },
+  "reserve": {
+    "button": "Reservasi stok",
+    "title": "Reservasi stok {{number}}",
+    "description": "Sisihkan stok gudang untuk dokumen ini. Stok yang direservasi tidak bisa dipakai Surat Jalan, produksi, atau transfer lain.",
+    "warehouse": "Gudang",
+    "warehousePlaceholder": "Pilih gudang",
+    "tableLabel": "Baris yang bisa direservasi",
+    "cols": {
+      "item": "Barang",
+      "remaining": {
+        "SalesOrder": "Belum dikirim",
+        "ProductionOrder": "Belum dipakai"
+      },
+      "reserved": "Sudah direservasi",
+      "available": "Tersedia di gudang",
+      "quantity": "Reservasi di gudang ini"
+    },
+    "stockOf": "stok {{stock}}",
+    "qtyFor": "Kuantitas reservasi {{name}}",
+    "otherWarehouses": "Di gudang lain: {{list}}",
+    "noLines": "Dokumen ini tidak punya baris barang.",
+    "hint": "Kosongkan atau isi 0 untuk melepas reservasi baris di gudang ini. Reservasi menyusut sendiri saat barang dikirim/dipakai.",
+    "all": "Reservasi semua yang tersedia",
+    "releaseAll": "Lepas semua reservasi",
+    "releaseReason": "Dilepas dari dialog reservasi",
+    "saved": "Reservasi disimpan ({{count}} baris berubah).",
+    "released": "Reservasi dilepas.",
+    "shortfall": "Sebagian tidak cukup stok: {{items}}.",
+    "disabled": "Reservasi stok belum aktif. Aktifkan di menu Reservasi & Pick List → Pengaturan.",
+    "notReservable": {
+      "SalesOrder": "Hanya Sales Order yang sudah diajukan dan belum terkirim penuh yang bisa direservasi.",
+      "ProductionOrder": "Hanya SPK yang sudah dirilis atau sedang berjalan yang bisa direservasi."
+    }
+  },
+  "pick": {
+    "hint": "Pick list dibuat dari sisa barang Sales Order di satu gudang, dengan saran rak/lot bila Lot & Rak aktif. Setelah barang diambil, jadikan Surat Jalan.",
+    "searchPlaceholder": "Cari nomor pick list, SO, atau pelanggan",
+    "tableLabel": "Pick list",
+    "itemLabel": "pick list",
+    "allStatuses": "Semua status",
+    "active": "Aktif (terbuka & terambil)",
+    "create": "Buat pick list",
+    "createDescription": "Baris diambil dari barang Sales Order yang belum dikirim.",
+    "soPlaceholder": "Pilih Sales Order",
+    "date": "Tanggal",
+    "notes": "Catatan",
+    "loading": "Memuat…",
+    "created": "Pick list {{number}} dibuat.",
+    "pickedSaved": "Kuantitas terambil disimpan.",
+    "cancelled": "Pick list dibatalkan.",
+    "delivered": "Surat Jalan {{number}} dibuat.",
+    "doLinked": "Sudah menjadi Surat Jalan {{number}}.",
+    "cancelReason": "Dibatalkan: {{reason}}",
+    "cols": {
+      "number": "Nomor",
+      "salesOrder": "Sales Order",
+      "warehouse": "Gudang",
+      "lines": "Baris"
+    },
+    "status": {
+      "Open": "Terbuka",
+      "Picked": "Terambil",
+      "Delivered": "Jadi Surat Jalan",
+      "Cancelled": "Dibatalkan"
+    },
+    "lines": {
+      "label": "Baris pick list",
+      "item": "Barang",
+      "location": "Ambil dari",
+      "quantity": "Diminta",
+      "reserved": "Direservasi",
+      "picked": "Terambil",
+      "pickedFor": "Kuantitas terambil {{name}}",
+      "noLocation": "Lokasi bebas"
+    },
+    "savePicked": "Simpan terambil",
+    "reopen": "Buka kembali",
+    "deliver": "Buat Surat Jalan",
+    "deliverTitle": "Data Surat Jalan",
+    "deliverConfirm": "Buat Surat Jalan",
+    "vehicle": "No. kendaraan",
+    "driver": "Sopir",
+    "recipient": "Penerima",
+    "cancel": "Batalkan pick list",
+    "cancelConfirm": "Batalkan",
+    "cancelReasonLabel": "Alasan pembatalan",
+    "print": {
+      "button": "Cetak",
+      "title": "Pick List",
+      "code": "Kode",
+      "picker": "Diambil oleh",
+      "checker": "Diperiksa oleh"
+    },
+    "fromSo": "Buat pick list",
+    "empty": {
+      "title": "Belum ada pick list",
+      "description": "Buat pick list dari Sales Order yang siap dikirim."
+    }
+  },
+  "settings": {
+    "title": "Reservasi stok",
+    "enabled": "Aktifkan reservasi stok",
+    "point1": "Reservasi dibuat per baris Sales Order atau bahan SPK, di gudang tertentu.",
+    "point2": "Saat aktif, barang keluar (Surat Jalan, pemakaian produksi, transfer, keluar manual) yang memakai stok reservasi dokumen lain ditolak.",
+    "point3": "Reservasi menyusut sendiri saat barang dikirim/dipakai, dan habis saat SO/SPK selesai atau dibatalkan.",
+    "summary": "{{reservations}} reservasi terbuka, {{pickLists}} pick list aktif.",
+    "saved": "Pengaturan reservasi disimpan."
+  }
+}

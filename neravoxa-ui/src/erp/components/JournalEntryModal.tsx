@@ -11,12 +11,15 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { OptionPicker, type PickerOption } from '@/components/purchase-cash/OptionPicker';
 import { DateInput, Field } from '@/components/shared';
 import { FormError, PinnedBody, PinnedFooter, PinnedHeader, pinnedDialogClass } from '@/components/overlays/dialog-parts';
+import { useCostCenters } from '@/components/costing/common';
+import { useProjectOptions } from '@/components/project/common';
 
 interface Account {
   id: string;
   accountNumber: string;
   name: string;
   isGroup: boolean;
+  rootType?: string;
 }
 
 interface JournalItem {
@@ -26,10 +29,21 @@ interface JournalItem {
   debit: number;
   credit: number;
   description: string;
+  costCenterId?: string;
+  projectId?: string;
+  projectActivityId?: string;
 }
 
 const JournalEntryModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
   const { t } = useTranslation('finance');
+  const { t: tc } = useTranslation('costing');
+  const { data: costCenters } = useCostCenters(true);
+  const { t: tp } = useTranslation('project');
+  const { data: projectOptions } = useProjectOptions();
+  const costCenterOptions: PickerOption[] = useMemo(
+    () => (costCenters ?? []).map((c) => ({ value: c.id, label: `${c.code} · ${c.name}` })),
+    [costCenters],
+  );
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [narration, setNarration] = useState('');
   const [items, setItems] = useState<JournalItem[]>([
@@ -153,6 +167,40 @@ const JournalEntryModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
                           placeholder={t('journalEntryModal.chooseAccount')}
                           aria-label={t('journalEntryModal.row.account', { n: index + 1 })}
                         />
+                        {costCenterOptions.length > 0 && ['REVENUE', 'EXPENSE'].includes((accounts ?? []).find((a: Account) => a.id === item.accountId)?.rootType ?? '') && (
+                          <div className="mt-1">
+                            <OptionPicker
+                              value={item.costCenterId ?? ''}
+                              onChange={(v) => updateItem(index, 'costCenterId', v)}
+                              options={costCenterOptions}
+                              searchable
+                              placeholder={tc('journal.costCenterPlaceholder')}
+                              aria-label={tc('journal.costCenter', { n: index + 1 })}
+                            />
+                          </div>
+                        )}
+                        {(projectOptions ?? []).length > 0 && ['REVENUE', 'EXPENSE'].includes((accounts ?? []).find((a: Account) => a.id === item.accountId)?.rootType ?? '') && (
+                          <div className="mt-1 grid gap-1">
+                            <OptionPicker
+                              value={item.projectId ?? ''}
+                              onChange={(v) => setItems((prev) => prev.map((it, i) => (i === index ? { ...it, projectId: v, projectActivityId: '' } : it)))}
+                              options={(projectOptions ?? []).map((o) => ({ value: o.id, label: `${o.projectNumber} · ${o.name}` }))}
+                              emptyLabel={tp('pickers.noProject')}
+                              placeholder={tp('pickers.projectPlaceholder')}
+                              aria-label={tp('pickers.project', { n: index + 1 })}
+                            />
+                            {item.projectId && (
+                              <OptionPicker
+                                value={item.projectActivityId ?? ''}
+                                onChange={(v) => setItems((prev) => prev.map((it, i) => (i === index ? { ...it, projectActivityId: v } : it)))}
+                                options={((projectOptions ?? []).find((o) => o.id === item.projectId)?.activities ?? []).map((a) => ({ value: a.id, label: `${a.code}. ${a.name}` }))}
+                                emptyLabel={tp('pickers.noActivity')}
+                                placeholder={tp('pickers.activityPlaceholder')}
+                                aria-label={tp('pickers.activity', { n: index + 1 })}
+                              />
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td className="px-3 py-2">
                         <Input
@@ -231,7 +279,15 @@ const JournalEntryModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
           </Button>
           <Button
             type="button"
-            onClick={() => mutation.mutate({ date, narration, items })}
+            onClick={() => mutation.mutate({
+              date,
+              narration,
+              items: items.map((it) => {
+                const pl = ['REVENUE', 'EXPENSE'].includes((accounts ?? []).find((a: Account) => a.id === it.accountId)?.rootType ?? '');
+                return { ...it, costCenterId: pl && it.costCenterId ? it.costCenterId : null,
+                  projectId: pl && it.projectId ? it.projectId : null, projectActivityId: pl && it.projectId && it.projectActivityId ? it.projectActivityId : null };
+              }),
+            })}
             disabled={!canPost}
             loading={pending}
           >

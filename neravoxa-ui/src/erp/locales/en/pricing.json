@@ -1,0 +1,311 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "failed": "Something went wrong. Try again.",
+    "save": "Save",
+    "saving": "Saving…",
+    "search": "Search",
+    "status": "Status"
+  },
+  "page": {
+    "title": "Prices, Discounts & Credit",
+    "tabsLabel": "Prices, discounts and credit sections",
+    "tabs": {
+      "credit": "Credit limits",
+      "lists": "Price lists",
+      "discounts": "Discounts",
+      "settings": "Settings"
+    },
+    "description": {
+      "credit": "Credit used by each customer: receivables plus sales orders not yet invoiced.",
+      "lists": "Selling prices per item and service, for specific customers or as the default.",
+      "discounts": "Discount rules per customer or customer group × item or item group, combined with the price list discount.",
+      "settings": "How credit limits are enforced when a sales order is submitted."
+    }
+  },
+  "credit": {
+    "hint": "Click a customer to set their credit limit, credit hold, and price list. Customers without a limit are not checked.",
+    "searchPlaceholder": "Search customer name",
+    "tableLabel": "Customer credit limits",
+    "itemLabel": "customers",
+    "priceList": "Price list {{code}}",
+    "group": "Group {{code}}",
+    "salesperson": "Salesperson {{name}}",
+    "usage": "{{pct}}% used",
+    "saved": "Customer sales terms saved.",
+    "cols": {
+      "customer": "Customer",
+      "limit": "Credit limit",
+      "ar": "Receivables",
+      "openOrders": "Uninvoiced SOs",
+      "exposure": "Used",
+      "available": "Available",
+      "status": "Status"
+    },
+    "status": {
+      "hold": "On hold",
+      "unlimited": "No limit",
+      "over": "Over limit",
+      "ok": "Within limit"
+    },
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "limited": "With a limit",
+      "over": "Over limit",
+      "hold": "On credit hold"
+    },
+    "empty": {
+      "title": "No customers",
+      "description": "Change the search or filter."
+    },
+    "dialog": {
+      "description": "Credit limit, credit hold, and price list for this customer.",
+      "limit": "Credit limit (IDR)",
+      "limitHint": "Leave empty for no limit.",
+      "hold": "Put this customer on credit hold",
+      "holdReason": "Hold reason",
+      "holdReasonPlaceholder": "E.g. bounced cheque, receivables over 90 days",
+      "noCap": "Only credit managers can change credit limits and holds.",
+      "priceList": "Price list",
+      "priceListHint": "Used for suggested prices on sales orders and quotations.",
+      "defaultList": "Use the default price list",
+      "group": "Customer group",
+      "groupHint": "Used by discount, rebate, and commission rules.",
+      "noGroup": "No group",
+      "salesperson": "Default salesperson",
+      "salespersonHint": "Filled in on sales orders; used to calculate invoice commissions.",
+      "noSalesperson": "No salesperson"
+    }
+  },
+  "lists": {
+    "hint": "Suggested prices come from the customer's price list, or the default list when they have none. Users can still change the price in the form.",
+    "searchPlaceholder": "Search list code or name",
+    "tableLabel": "Price lists",
+    "itemLabel": "price lists",
+    "create": "New price list",
+    "editTitle": "Edit price list",
+    "dialogDescription": "Prices per item or service. Quantity tiers: a price applies from its minimum quantity.",
+    "saved": "Price list saved.",
+    "deleted": "Price list deleted.",
+    "delete": "Delete list",
+    "deleteConfirm": "Delete this price list?",
+    "deleteHint": "A list still used by customers can't be deleted; deactivate it instead.",
+    "default": "Default price list",
+    "allOthers": "All others",
+    "always": "Always valid",
+    "from": "From {{date}}",
+    "until": "Until {{date}}",
+    "cols": {
+      "name": "Price list",
+      "validity": "Validity",
+      "items": "Rows",
+      "customers": "Customers"
+    },
+    "status": {
+      "Active": "Valid",
+      "Scheduled": "Not yet valid",
+      "Expired": "Expired",
+      "Inactive": "Inactive"
+    },
+    "empty": {
+      "title": "No price lists yet",
+      "description": "Create a default price list, then special lists for specific customers."
+    },
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "validFrom": "Valid from",
+      "validTo": "Valid until",
+      "active": "Active",
+      "default": "Default list",
+      "defaultHint": "The default list is used for customers without their own price list. Only one list can be the default.",
+      "notes": "Notes"
+    },
+    "rows": {
+      "title": "Prices",
+      "hint": "A minimum quantity of 0 applies to any quantity. For tiered prices, add several rows for the same item with different minimum quantities.",
+      "type": "Type",
+      "product": "Item",
+      "service": "Service",
+      "item": "Item/service row {{n}}",
+      "itemPlaceholder": "Select item",
+      "servicePlaceholder": "Select service",
+      "minQty": "Min. quantity",
+      "price": "Price (IDR)",
+      "discount": "Discount %",
+      "add": "Add row",
+      "remove": "Remove row {{n}}"
+    }
+  },
+  "salesperson": {
+    "label": "Salesperson",
+    "none": "No salesperson",
+    "fromCustomer": "Customer's default salesperson"
+  },
+  "scope": {
+    "customer": "Applies to",
+    "customerTypes": {
+      "all": "All customers",
+      "party": "A specific customer",
+      "group": "A customer group"
+    },
+    "party": "Customer",
+    "partyPlaceholder": "Choose a customer",
+    "customerGroup": "Customer group",
+    "groupPlaceholder": "Choose a group",
+    "allCustomersHint": "Every customer, including those without a group.",
+    "item": "Items/services",
+    "itemTypes": {
+      "all": "All items & services",
+      "item": "A specific item",
+      "service": "A specific service",
+      "group": "An item group"
+    },
+    "inventoryItem": "Item",
+    "serviceItem": "Service",
+    "itemGroup": "Item group",
+    "allItemsHint": "Every item and service sold.",
+    "allCustomers": "All customers",
+    "allItems": "All items & services",
+    "groupLabel": "Group {{code}} · {{name}}"
+  },
+  "discounts": {
+    "sectionsLabel": "Discount sections",
+    "sections": {
+      "rules": "Discount rules",
+      "customerGroups": "Customer groups",
+      "itemGroups": "Item groups"
+    },
+    "allStatus": "All statuses",
+    "mode": {
+      "title": "How discounts combine",
+      "hint": "The discount from a rule is combined with the price list discount and filled into the line discount on sales orders and quotations.",
+      "saved": "Discount combination saved.",
+      "Cascade": {
+        "label": "Compounded",
+        "hint": "The second discount applies to the price after the first: 5% + 3% = 7.85%."
+      },
+      "Additive": {
+        "label": "Added",
+        "hint": "Both discounts are added: 5% + 3% = 8%."
+      }
+    },
+    "rules": {
+      "hint": "Automatic discounts for a customer or customer group, per item or item group, from a minimum quantity. When several rules match, the most specific one is used.",
+      "searchPlaceholder": "Search code, name, customer, or item",
+      "tableLabel": "Discount rules",
+      "itemLabel": "rules",
+      "create": "New discount rule",
+      "editTitle": "Edit discount rule",
+      "dialogDescription": "Discount suggested automatically on sales orders and quotations. Users can still change it on the form.",
+      "saved": "Discount rule saved.",
+      "deleted": "Discount rule deleted.",
+      "delete": "Delete rule",
+      "deleteConfirm": "Delete this discount rule?",
+      "deleteHint": "Discounts on documents already created do not change.",
+      "priorityNote": "Order of use: the most specific rule (a specific customer or item is more specific than a group, a group more than all; on a tie the customer scope wins), then the largest minimum quantity, then the largest discount. Only one rule applies per line.",
+      "cols": {
+        "rule": "Rule",
+        "customer": "Customer",
+        "item": "Item/service",
+        "minQty": "Min. quantity",
+        "discount": "Discount"
+      },
+      "fields": {
+        "discount": "Discount %",
+        "minQty": "Minimum quantity",
+        "minQtyHint": "Applies when the line quantity is this or more."
+      },
+      "empty": {
+        "title": "No discount rules yet",
+        "description": "Create customer groups and item groups, then their discount rules."
+      }
+    },
+    "groups": {
+      "customerHint": "Customer groups are used by discount rules, rebate agreements, and commission rules. A customer can belong to one group only.",
+      "itemHint": "Item groups (discount groups) are used by discount rules, rebate agreements, and commission rules. An item or service can belong to one group only.",
+      "searchPlaceholder": "Search group code or name",
+      "itemLabel": "groups",
+      "createCustomer": "New customer group",
+      "editCustomer": "Edit customer group",
+      "customerDescription": "Members currently in another group move to this group.",
+      "createItem": "New item group",
+      "editItem": "Edit item group",
+      "itemDescription": "Items or services currently in another group move to this group.",
+      "members_one": "Members ({{count}})",
+      "members_other": "Members ({{count}})",
+      "memberList": "Members",
+      "noMembers": "No members yet.",
+      "addCustomer": "Add customer",
+      "addItem": "Add item/service",
+      "removeMember": "Remove {{name}}",
+      "moveFrom": "moves from group {{code}}",
+      "active": "Active",
+      "saved": "Group saved.",
+      "deleted": "Group deleted.",
+      "delete": "Delete group",
+      "deleteConfirm": "Delete this group?",
+      "deleteHint": "Groups still used by discount rules, commission rules, or rebate agreements cannot be deleted; deactivate them instead.",
+      "cols": {
+        "group": "Group",
+        "customers": "Customers",
+        "items": "Items/services",
+        "rules": "Discount rules",
+        "rebates": "Rebate agreements"
+      },
+      "emptyCustomer": {
+        "title": "No customer groups yet",
+        "description": "Group customers, for example distributors, retail, or projects."
+      },
+      "emptyItem": {
+        "title": "No item groups yet",
+        "description": "Group items and services that share discounts, rebates, or commissions."
+      }
+    }
+  },
+  "settings": {
+    "title": "Credit limit check",
+    "mode": "Check mode",
+    "modes": {
+      "Off": {
+        "label": "Off",
+        "hint": "Credit limits are shown but not checked."
+      },
+      "Warn": {
+        "label": "Warn",
+        "hint": "Sales orders can still be submitted; users see a warning."
+      },
+      "Block": {
+        "label": "Block",
+        "hint": "Sales orders over the limit are rejected unless a credit manager approves the excess."
+      }
+    },
+    "openOrders": "Count sales orders not yet invoiced",
+    "openOrdersHint": "Used = receivables + value of active SOs not yet invoiced. Turn off to use receivables only.",
+    "summary": "{{limited}} customers have a credit limit, {{hold}} customers are on credit hold.",
+    "holdNote": "Credit holds always apply: sales orders and delivery orders for customers on hold are rejected regardless of this setting.",
+    "noCap": "Only credit managers (the \"Manage customer credit limits & holds\" capability) can change this setting.",
+    "saved": "Credit limit settings saved."
+  },
+  "note": {
+    "onHold": "This customer is on credit hold: {{reason}}. Sales orders and delivery orders can't be submitted until the hold is released.",
+    "summary": "Credit limit {{limit}} · used {{exposure}} · available {{available}}",
+    "within": "After this order: {{projected}}, within the limit.",
+    "over": "After this order: {{projected}}, over the limit by {{excess}}.",
+    "overBlock": "After this order: {{projected}}, over the limit by {{excess}}. Submitting will be rejected unless a credit manager approves.",
+    "notEnforced": "Credit limit checking is turned off."
+  },
+  "suggest": {
+    "fromList": "Price from list {{code}}",
+    "fromRule": "Discount {{rule}} {{pct}}%",
+    "fromListAndRule": "List {{code}} · discount {{rule}} {{pct}}% (total {{total}}%)"
+  },
+  "submit": {
+    "overrideTitle": "Approve exceeding the credit limit?",
+    "overrideConfirm": "Approve & submit",
+    "overrideBack": "Back",
+    "overrideNote": "Your approval is recorded on this sales order.",
+    "overrideBy": "Credit limit excess approved by {{name}} on {{date}}."
+  }
+}

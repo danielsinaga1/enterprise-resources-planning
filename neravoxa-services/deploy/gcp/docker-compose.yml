@@ -1,0 +1,99 @@
+# Stack Neravoxa di VM Compute Engine. Disalin ke /opt/neravoxa di VM oleh 03-deploy.sh; .env (rahasia dari
+# Secret Manager + konfigurasi) ditulis oleh remote-deploy.sh. Hanya Caddy yang membuka port ke luar.
+name: neravoxa
+
+services:
+  # Cloud SQL Auth Proxy: koneksi TLS ke Cloud SQL memakai service account VM (tanpa authorized network).
+  cloudsql:
+    image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.1
+    command: ["--address=0.0.0.0", "--port=5432", "${CLOUDSQL_INSTANCE}"]
+    restart: unless-stopped
+
+  # Refresh token & blacklist JWT (backend) serta rate limiter (gateway). Hanya di jaringan internal Docker.
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  backend:
+    image: ${REGISTRY}/neravoxa-service:${TAG}
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # Profil prod mengikat 127.0.0.1; di container harus semua antarmuka agar gateway bisa menjangkaunya.
+      SERVER_ADDRESS: 0.0.0.0
+      DB_HOST: cloudsql
+      DB_PORT: "5432"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      # AD kantor tidak terjangkau dari GCP: login memakai password lokal (bcrypt).
+      LDAP_ENABLED: "false"
+      # Skrip SQL ERP idempoten (01..NN) dijalankan setiap boot → migrasi ikut setiap rilis.
+      ERP_AUTO_INIT: "true"
+      ERP_STORAGE_DIR: /app/erp-files
+      APP_ALLOWED_ORIGINS: ${CORS_ORIGINS}
+      APP_BASE_URL: ${UI_ORIGIN}
+      # Belum ada OpenTelemetry collector maupun Loki di VM ini (log dibaca lewat docker compose logs).
+      MANAGEMENT_TRACING_ENABLED: "false"
+      LOKI_ENABLED: "false"
+      TZ: Asia/Jakarta
+    volumes:
+      - uploads:/app/uploads
+      - erp-files:/app/erp-files
+      - dumps:/dumps
+    depends_on:
+      - cloudsql
+      - redis
+    restart: unless-stopped
+
+  gateway:
+    image: ${REGISTRY}/neravoxa-gateway:${TAG}
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      BACKEND_SERVICE_URL: http://backend:8000
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      ALLOWED_ORIGINS: ${CORS_ORIGINS}
+      MANAGEMENT_TRACING_ENABLED: "false"
+      TZ: Asia/Jakarta
+    depends_on:
+      - backend
+      - redis
+    restart: unless-stopped
+
+  # Aplikasi web (SPA hasil build Vite) disajikan nginx. Bundel memanggil API di alamat yang sama (/api/...).
+  # nginx di image ini juga punya proxy /api → gateway:8080 (butuh nama gateway saat start), tetapi di VM ini
+  # /api dan /uploads sudah diteruskan Caddy langsung ke gateway.
+  ui:
+    image: ${REGISTRY}/neravoxa-ui:${TAG}
+    depends_on:
+      - gateway
+    restart: unless-stopped
+
+  # HTTPS otomatis (Let's Encrypt) untuk SITE_ADDRESS: /api & /uploads ke gateway, selebihnya ke ui.
+  caddy:
+    image: caddy:2.8-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - gateway
+      - ui
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+  uploads:
+  erp-files:
+  dumps:
+  caddy-data:
+  caddy-config:

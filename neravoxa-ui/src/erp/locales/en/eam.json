@@ -1455,7 +1455,7 @@
       "requestTax": "Request tax / KIR",
       "requestService": "Request service",
       "title": "Maintenance",
-      "description": "Repair work orders, preventive maintenance schedules, and asset service requests.",
+      "description": "Repair work orders, preventive maintenance schedules, work permits, machine condition, and asset service requests.",
       "tabsLabel": "Maintenance sections",
       "tabWo": "Work orders",
       "tabSchedules": "Preventive schedules",

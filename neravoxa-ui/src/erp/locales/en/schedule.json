@@ -1,0 +1,184 @@
+{
+  "common": {
+    "search": "Search",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "failed": "Something went wrong. Try again."
+  },
+  "page": {
+    "title": "Delivery schedule",
+    "tabsLabel": "Delivery schedule sections",
+    "tabs": {
+      "plan": "Delivery plan",
+      "performance": "On-time delivery"
+    },
+    "description": {
+      "plan": "Sales order delivery dates not yet shipped, by planned date, with current stock coverage.",
+      "performance": "How many scheduled deliveries shipped in full on time, by month and by customer."
+    }
+  },
+  "status": {
+    "Delivered": "Delivered",
+    "deliveredLate_one": "Delivered {{count}} day late",
+    "deliveredLate_other": "Delivered {{count}} days late",
+    "overdueDays_one": "{{count}} day late",
+    "overdueDays_other": "{{count}} days late",
+    "DueToday": "Today",
+    "Soon": "Next 7 days",
+    "Upcoming": "Upcoming",
+    "Unscheduled": "No date",
+    "partial": "partly delivered"
+  },
+  "cols": {
+    "plannedDate": "Planned date",
+    "quantity": "Scheduled",
+    "delivered": "Delivered",
+    "status": "Status",
+    "order": "Sales order",
+    "customer": "Customer",
+    "item": "Item",
+    "remaining": "Left to deliver",
+    "stock": "Stock"
+  },
+  "section": {
+    "title": "Delivery schedule",
+    "edit": "Edit delivery schedule",
+    "tableLabel": "Delivery dates per item line",
+    "explicit_one": "{{count}} delivery date",
+    "explicit_other": "{{count}} delivery dates",
+    "followsOrder": "uses the order's delivery date",
+    "completed": "Completed {{date}} · {{number}}",
+    "history_one": "Schedule changes ({{count}})",
+    "history_other": "Schedule changes ({{count}})",
+    "reason": "Reason: {{reason}}",
+    "logDefault": "the order's delivery date"
+  },
+  "dialog": {
+    "title": "Delivery schedule {{number}}",
+    "description": "Each item line can use the order's delivery date or be split across several dates. The scheduled total must equal the ordered quantity. Deliveries (delivery orders) count toward the earliest dates first.",
+    "ordered": "Ordered {{quantity}} {{unit}}",
+    "delivered": "{{quantity}} {{unit}} delivered",
+    "followsOrder": "Uses the order's delivery date: {{date}}.",
+    "noDate": "No date",
+    "custom": "Set dates",
+    "useDefault": "Use the order's delivery date",
+    "rowDate": "Delivery date {{n}}",
+    "rowQty": "Quantity {{n}} ({{unit}})",
+    "rowNotes": "Notes {{n}}",
+    "removeRow": "Remove delivery {{n}} of {{item}}",
+    "addRow": "Add date",
+    "balanced": "{{quantity}} {{unit}} scheduled, matching the order.",
+    "short": "{{quantity}} of {{ordered}} {{unit}} scheduled: {{diff}} {{unit}} short.",
+    "over": "{{quantity}} of {{ordered}} {{unit}} scheduled: {{diff}} {{unit}} too many.",
+    "split": {
+      "open": "Split evenly",
+      "count": "Deliveries",
+      "start": "First delivery",
+      "every": "Interval",
+      "Weekly": "Every week",
+      "Biweekly": "Every 2 weeks",
+      "Monthly": "Every month",
+      "apply": "Apply"
+    },
+    "reason": "Reason for the change",
+    "reasonHint": "The order has been submitted, so changes to promised dates are recorded with a reason (for example, a customer request or late stock).",
+    "save": "Save schedule",
+    "saved": "Delivery schedule saved.",
+    "errors": {
+      "noRows": "{{item}}: add at least one date, or choose Use the order's delivery date.",
+      "dateRequired": "{{item}}: a delivery date is required.",
+      "qtyPositive": "{{item}}: quantity must be more than 0.",
+      "beforeOrder": "{{item}}: a delivery date can't be before the order date ({{date}}).",
+      "duplicateDate": "{{item}}: two deliveries share a date; combine their quantities.",
+      "total": "{{item}}: the scheduled total {{total}} {{unit}} must equal the order quantity {{quantity}} {{unit}}."
+    }
+  },
+  "generate": {
+    "hint": "Fill quantities with what is scheduled up to the delivery order date.",
+    "fill": "Fill from schedule",
+    "due": "Scheduled to {{date}}"
+  },
+  "plan": {
+    "hint": "Delivery dates from submitted sales orders that are not yet fully delivered. Current stock goes to the earliest dates first; incoming goods not yet received are not counted.",
+    "summaryLabel": "Delivery schedule summary",
+    "cards": {
+      "overdue": "Late",
+      "dueToday": "Today",
+      "soon": "Next 7 days",
+      "upcoming": "Upcoming",
+      "unscheduled": "No date",
+      "short": "Short of stock",
+      "shortHint": "dates not covered by stock"
+    },
+    "orders_one": "{{count}} order",
+    "orders_other": "{{count}} orders",
+    "searchPlaceholder": "Search order number, customer, customer PO, or item",
+    "allOpen": "All statuses",
+    "filter": {
+      "Overdue": "Late",
+      "DueToday": "Today",
+      "Soon": "Next 7 days",
+      "Upcoming": "Upcoming",
+      "Unscheduled": "No date",
+      "Short": "Short of stock"
+    },
+    "allCustomers": "All customers",
+    "customerSearch": "Search customers",
+    "customerRef": "PO {{ref}}",
+    "mobileRemaining": "{{quantity}} {{unit}} left",
+    "partialOf": "{{delivered}} of {{quantity}} delivered",
+    "noStockItem": "Not a stock item",
+    "short": "{{quantity}} {{unit}} short",
+    "enough": "Enough",
+    "onHand": "{{quantity}} {{unit}} in stock",
+    "tableLabel": "Delivery plan",
+    "itemLabel": "delivery dates",
+    "empty": {
+      "title": "No open delivery dates",
+      "description": "Every submitted sales order has been delivered, or none match the filters."
+    }
+  },
+  "perf": {
+    "hint": "Delivery dates planned within the period. On time = delivered in full by the planned date plus the tolerance. Dates not yet due are left out.",
+    "from": "Planned from",
+    "to": "To",
+    "tolerance": "Late tolerance",
+    "toleranceDays_zero": "No tolerance",
+    "toleranceDays_one": "{{count}} day",
+    "toleranceDays_other": "{{count}} days",
+    "cards": {
+      "onTimePct": "On time",
+      "measured_one": "of {{count}} delivery date measured",
+      "measured_other": "of {{count}} delivery dates measured",
+      "onTime": "Delivered on time",
+      "late": "Delivered late",
+      "openLate": "Not delivered, past date",
+      "avgDaysLate": "Average delay"
+    },
+    "days_one": "{{days}} day",
+    "days_other": "{{days}} days",
+    "cols": {
+      "month": "Planned month",
+      "onTime": "On time",
+      "late": "Late",
+      "openLate": "Open & late",
+      "notDue": "Not yet due",
+      "onTimePct": "On-time rate",
+      "completed": "Delivered in full",
+      "daysLate": "Days late"
+    },
+    "byMonth": "On-time delivery by month",
+    "byCustomer": "On-time delivery by customer",
+    "avgLate": "{{days}} days late on average",
+    "lateTitle_one": "Late deliveries ({{count}})",
+    "lateTitle_other": "Late deliveries ({{count}})",
+    "noLate": "No late deliveries in this period.",
+    "notDelivered": "Not complete · {{delivered}} {{unit}} delivered",
+    "empty": "No delivery dates planned in this period."
+  },
+  "list": {
+    "next": "Next delivery {{date}}",
+    "overdue_one": "{{count}} late delivery",
+    "overdue_other": "{{count}} late deliveries"
+  }
+}

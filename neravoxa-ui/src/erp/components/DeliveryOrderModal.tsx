@@ -28,6 +28,7 @@ import { WarehouseSelect } from '@/components/sales-a/WarehouseSelect';
 import { cap } from '@/lib/permissions';
 
 import { addNoteRows, fillIfEmpty, removeNoteRows, rowsFromNote, type SjsLinkable } from '@/lib/sjsPrefill';
+import { unitOptions } from '@/components/sales-a/invoice-units';
 
 const UNITS = ['Kg', 'Ton', 'Sak', 'Liter', 'Pcs', 'Box', 'Unit', 'Set', 'Meter'];
 
@@ -585,7 +586,7 @@ const DeliveryOrderModal: React.FC<Props> = ({ onClose, editDO }) => {
                             aria-label={t('deliveryOrderModal.rows.unit', { row: idx + 1 })}
                             value={item.unit}
                             onChange={(v) => updateItem(idx, 'unit', v)}
-                            options={UNITS.map((u) => ({ value: u, label: u }))}
+                            options={unitOptions(UNITS, item.unit)}
                           />
                         </td>
                         <td className="px-3 py-3">

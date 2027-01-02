@@ -1,0 +1,285 @@
+{
+  "common": {
+    "search": "Cari",
+    "allStatus": "Semua status",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "failed": "Gagal memproses. Coba lagi.",
+    "close": "Tutup",
+    "status": "Status",
+    "date": "Tanggal",
+    "journal": "Jurnal",
+    "notes": "Catatan",
+    "reason": "Alasan pembatalan",
+    "createdBy": "Dibuat oleh",
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "cancelledBecause": "Dibatalkan {{name}}: {{reason}}"
+  },
+  "status": {
+    "Posted": "Diposting",
+    "Cancelled": "Dibatalkan"
+  },
+  "page": {
+    "title": "Rebate & Komisi",
+    "tabsLabel": "Bagian rebate & komisi",
+    "tabs": {
+      "rebates": "Rebate",
+      "commission": "Komisi",
+      "setup": "Sales & aturan"
+    },
+    "description": {
+      "rebates": "Perjanjian rebate pelanggan, rebate berjalan per pelanggan, dan penyelesaiannya menjadi kredit pelanggan.",
+      "commission": "Hitung dan posting komisi sales dari invoice penjualan.",
+      "setup": "Daftar sales, aturan tarif komisi, serta dasar komisi dan akun rebate & komisi."
+    }
+  },
+  "rebates": {
+    "hint": "Rebate dihitung dari invoice penjualan dalam masa berlaku (DPP setelah diskon, dikurangi retur). Penyelesaian menambah kredit pelanggan yang bisa dipakai di invoice berikutnya atau dikembalikan.",
+    "searchPlaceholder": "Cari kode, nama, atau pelanggan",
+    "tableLabel": "Perjanjian rebate",
+    "itemLabel": "perjanjian",
+    "create": "Perjanjian rebate baru",
+    "editTitle": "Ubah perjanjian rebate",
+    "edit": "Ubah perjanjian",
+    "dialogDescription": "Tingkat rebate berdasarkan nilai penjualan atau kuantitas dalam masa berlaku.",
+    "saved": "Perjanjian rebate disimpan.",
+    "deleted": "Perjanjian rebate dihapus.",
+    "delete": "Hapus perjanjian",
+    "deleteConfirm": "Hapus perjanjian rebate ini?",
+    "deleteHint": "Perjanjian yang sudah punya penyelesaian tidak bisa dihapus; nonaktifkan saja.",
+    "members_one": "{{count}} anggota",
+    "members_other": "{{count}} anggota",
+    "tierSummary_one": "{{count}} tingkat, s.d. {{max}}",
+    "tierSummary_other": "{{count}} tingkat, s.d. {{max}}",
+    "until": "s.d. {{date}}",
+    "fromValue": "≥ {{v}}",
+    "fromQty": "≥ {{v}}",
+    "cols": {
+      "agreement": "Perjanjian",
+      "customer": "Pelanggan",
+      "item": "Barang/jasa",
+      "tiers": "Tingkat",
+      "validity": "Masa berlaku",
+      "settled": "Sudah diselesaikan"
+    },
+    "basis": {
+      "Value": "Dasar nilai penjualan",
+      "Quantity": "Dasar kuantitas"
+    },
+    "method": {
+      "Retro": "Retro",
+      "Progressive": "Progresif"
+    },
+    "methodHint": {
+      "Retro": "Retro: seluruh penjualan memakai tarif tingkat tertinggi yang tercapai.",
+      "Progressive": "Progresif: tiap lapisan penjualan memakai tarif lapisannya sendiri."
+    },
+    "empty": {
+      "title": "Belum ada perjanjian rebate",
+      "description": "Buat perjanjian untuk pelanggan atau grup pelanggan, lengkap dengan tingkat rebatenya."
+    },
+    "form": {
+      "scope": "Cakupan perjanjian",
+      "basis": "Dasar rebate",
+      "method": "Cara hitung tingkat",
+      "account": "Akun rebate",
+      "accountHint": "Kosongkan untuk memakai akun bawaan: {{account}}.",
+      "defaultAccount": "Akun bawaan",
+      "noDefault": "belum diatur",
+      "lockedNote": "Perjanjian ini sudah punya penyelesaian: pelanggan, cakupan barang, dasar, cara hitung, dan tanggal mulai dikunci.",
+      "tiers": "Tingkat rebate",
+      "tiersHintValue": "Batas minimum dalam rupiah penjualan (DPP). Tingkat pertama biasanya mulai dari 0.",
+      "tiersHintQty": "Batas minimum dalam kuantitas barang yang dicakup.",
+      "thresholdValue": "Mulai dari (Rp) tingkat {{n}}",
+      "thresholdQty": "Mulai dari (kuantitas) tingkat {{n}}",
+      "rate": "Rebate % tingkat {{n}}",
+      "removeTier": "Hapus tingkat {{n}}",
+      "addTier": "Tambah tingkat"
+    },
+    "detailTitle": "Perjanjian rebate",
+    "asOf": "Hitung s.d. tanggal",
+    "period": "Periode {{from}} – {{to}}",
+    "notStarted": "Masa berlaku perjanjian belum dimulai pada tanggal ini.",
+    "noVolume": "Belum ada penjualan dalam cakupan perjanjian.",
+    "statementLabel": "Rebate berjalan per pelanggan",
+    "st": {
+      "volume": "Penjualan (DPP)",
+      "rate": "Tarif",
+      "earned": "Hak rebate",
+      "settled": "Sudah diselesaikan",
+      "due": "Perlu diselesaikan",
+      "total": "Total",
+      "amount": "Rebate",
+      "credit": "Kredit pelanggan"
+    },
+    "toNext": "Kurang {{gap}} lagi untuk tarif {{rate}}",
+    "over": "Lebih {{amount}}",
+    "overNote": "Ada rebate yang sudah diberikan melebihi hak rebatenya (mis. karena retur atau invoice batal). Kelebihan tidak ditarik otomatis; selesaikan lewat retur atau penyesuaian manual.",
+    "settleNote": "Penyelesaian membuat jurnal Rebate Penjualan / Uang Muka Pelanggan dan menambah kredit tiap pelanggan. PPN keluaran tidak dikoreksi.",
+    "history": "Riwayat penyelesaian",
+    "noSettlements": "Belum ada penyelesaian.",
+    "partyCount_one": "{{count}} pelanggan",
+    "partyCount_other": "{{count}} pelanggan",
+    "settle": "Selesaikan rebate",
+    "settleTitle": "Selesaikan rebate {{amount}} s.d. {{date}}?",
+    "settleDescription": "Rebate dibukukan dan menjadi kredit pelanggan yang bisa dipakai di invoice berikutnya.",
+    "settled": "Rebate diselesaikan: {{number}}.",
+    "settlementTitle": "Penyelesaian rebate",
+    "settlementLines": "Rebate per pelanggan",
+    "applied": "Terpakai {{amount}}",
+    "refunded": "Dikembalikan {{amount}}",
+    "cancel": "Batalkan penyelesaian",
+    "cancelTitle": "Batalkan {{number}}?",
+    "cancelDescription": "Jurnal dan kredit pelanggan dibalik. Ditolak bila kredit rebate sudah dipakai atau dikembalikan.",
+    "cancelled": "Penyelesaian rebate dibatalkan."
+  },
+  "commission": {
+    "hint": "Komisi dihitung per baris invoice dari aturan komisi yang berlaku pada tanggal invoice. Baris yang sudah dihitung hanya dikoreksi bila ada retur atau invoicenya dibatalkan.",
+    "date": "Hitung s.d. tanggal",
+    "salesperson": "Sales",
+    "allSalespeople": "Semua sales",
+    "basis": {
+      "Invoiced": "Dasar: invoice terbit",
+      "Paid": "Dasar: invoice lunas"
+    },
+    "accounts": "Jurnal: {{expense}} / {{payable}}",
+    "noAccounts": "Akun beban komisi dan akun utang komisi belum diatur. Atur di tab Sales & aturan → Pengaturan.",
+    "summary": {
+      "amount": "Komisi yang akan diposting",
+      "invoices": "Invoice",
+      "lines_one": "{{count}} baris",
+      "lines_other": "{{count}} baris",
+      "skipped": "Baris tanpa aturan",
+      "skippedHint": "Baris invoice bersales yang tidak cocok dengan aturan komisi mana pun."
+    },
+    "bySalesperson": "Komisi per sales",
+    "cols": {
+      "invoices": "Invoice",
+      "base": "Dasar komisi",
+      "new": "Komisi baru",
+      "adjustment": "Koreksi",
+      "total": "Total",
+      "invoice": "Invoice",
+      "item": "Barang/jasa",
+      "rate": "Tarif",
+      "previous": "Sudah diposting",
+      "amount": "Komisi"
+    },
+    "linesLabel": "Baris komisi",
+    "emptyPreview": "Tidak ada komisi baru maupun koreksi s.d. tanggal ini.",
+    "adjustmentNote": "Koreksi retur/invoice batal",
+    "post": "Posting komisi",
+    "postTitle": "Posting komisi {{amount}} s.d. {{date}}?",
+    "postDescription": "Komisi dibukukan ke Beban Komisi dan Hutang Komisi per sales. Bayar komisinya lewat transaksi kas/bank ke akun utang komisi.",
+    "posted": "Komisi diposting: {{number}}.",
+    "runs": {
+      "title": "Riwayat perhitungan komisi",
+      "searchPlaceholder": "Cari nomor perhitungan",
+      "itemLabel": "perhitungan",
+      "cols": {
+        "number": "Nomor"
+      },
+      "empty": {
+        "title": "Belum ada perhitungan komisi",
+        "description": "Posting komisi dari pratinjau di atas."
+      }
+    },
+    "cancel": "Batalkan perhitungan",
+    "cancelTitle": "Batalkan {{number}}?",
+    "cancelDescription": "Jurnal komisi dibalik dan baris invoicenya dihitung ulang pada perhitungan berikutnya.",
+    "cancelled": "Perhitungan komisi dibatalkan."
+  },
+  "setup": {
+    "sectionsLabel": "Bagian pengaturan rebate & komisi",
+    "sections": {
+      "salespeople": "Sales",
+      "rules": "Aturan komisi",
+      "settings": "Pengaturan"
+    },
+    "salespeople": {
+      "hint": "Sales dipakai di Sales Order, invoice, dan perhitungan komisi. Isi mitra penerima komisi agar utang komisi tercatat per orang.",
+      "searchPlaceholder": "Cari kode, nama, atau mitra",
+      "create": "Sales baru",
+      "editTitle": "Ubah sales",
+      "dialogDescription": "Data sales dan mitra penerima pembayaran komisinya.",
+      "itemLabel": "sales",
+      "saved": "Sales disimpan.",
+      "deleted": "Sales dihapus.",
+      "delete": "Hapus sales",
+      "deleteConfirm": "Hapus sales ini?",
+      "deleteHint": "Sales yang sudah dipakai di dokumen atau perhitungan komisi tidak bisa dihapus; nonaktifkan saja.",
+      "cols": {
+        "name": "Sales",
+        "party": "Penerima komisi",
+        "contact": "Kontak",
+        "customers": "Pelanggan",
+        "rules": "Aturan"
+      },
+      "fields": {
+        "code": "Kode",
+        "name": "Nama",
+        "party": "Mitra penerima komisi",
+        "partyHint": "Baris utang komisi di jurnal memakai mitra ini.",
+        "partyPlaceholder": "Pilih mitra (opsional)",
+        "phone": "Telepon",
+        "email": "Email"
+      },
+      "empty": {
+        "title": "Belum ada sales",
+        "description": "Tambahkan sales atau agen penjualan."
+      }
+    },
+    "rules": {
+      "hint": "Tarif komisi per sales (atau semua sales), pelanggan, dan barang. Aturan khusus sales didahulukan atas aturan semua sales.",
+      "searchPlaceholder": "Cari sales, pelanggan, atau barang",
+      "create": "Aturan komisi baru",
+      "editTitle": "Ubah aturan komisi",
+      "dialogDescription": "Tarif berlaku untuk invoice yang tanggalnya dalam masa berlaku aturan.",
+      "itemLabel": "aturan",
+      "salespersonHint": "Pilih Semua sales untuk tarif umum.",
+      "rate": "Komisi %",
+      "priorityNote": "Urutan pemakaian: aturan khusus sales lebih dulu, lalu yang paling spesifik (pelanggan/barang tertentu > grup > semua), lalu tarif terbesar. Tarif yang sudah dipakai menghitung komisi tidak berubah walau aturannya diubah.",
+      "saved": "Aturan komisi disimpan.",
+      "deleted": "Aturan komisi dihapus.",
+      "delete": "Hapus aturan",
+      "deleteConfirm": "Hapus aturan komisi ini?",
+      "deleteHint": "Komisi yang sudah dihitung tidak berubah.",
+      "empty": {
+        "title": "Belum ada aturan komisi",
+        "description": "Buat tarif umum untuk semua sales, lalu tarif khusus bila perlu."
+      }
+    },
+    "settings": {
+      "title": "Dasar komisi & akun",
+      "basis": "Dasar komisi",
+      "basisHint": {
+        "Invoiced": "Komisi dihitung dari invoice yang sudah terbit s.d. tanggal hitung.",
+        "Paid": "Komisi hanya dihitung untuk invoice yang sudah lunas saat dihitung."
+      },
+      "rebateAccount": "Akun rebate",
+      "rebateAccountHint": "Pengurang penjualan; bisa diganti per perjanjian.",
+      "expenseAccount": "Akun beban komisi",
+      "expenseAccountHint": "Didebit saat komisi diposting.",
+      "payableAccount": "Akun utang komisi",
+      "payableAccountHint": "Dikredit per mitra sales; dilunasi lewat pembayaran.",
+      "notSet": "Belum diatur",
+      "noCap": "Hanya pemegang kapabilitas posting rebate & komisi yang bisa mengubah pengaturan ini.",
+      "saved": "Pengaturan rebate & komisi disimpan."
+    }
+  },
+  "invoice": {
+    "title": "Sales",
+    "none": "Belum ada sales",
+    "source": {
+      "Invoice": "Dipilih di invoice ini",
+      "SalesOrder": "Dari Sales Order asal",
+      "Customer": "Sales bawaan pelanggan"
+    },
+    "commission": "Komisi {{amount}} sudah dihitung di {{runs}}; sales tidak bisa diganti.",
+    "change": "Ganti sales",
+    "followDefault": "Ikuti Sales Order / pelanggan",
+    "saved": "Sales invoice disimpan."
+  }
+}

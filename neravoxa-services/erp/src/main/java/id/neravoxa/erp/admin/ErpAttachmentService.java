@@ -157,6 +157,8 @@ public class ErpAttachmentService {
             case "sales_order" -> exists(SalesOrder.class, referenceId, "Pesanan (SO) tidak ditemukan.");
             case "delivery_order" -> exists(DeliveryOrder.class, referenceId, "Surat Jalan tidak ditemukan.");
             case "goods_receipt" -> exists(GoodsReceipt.class, referenceId, "STT/BPB tidak ditemukan.");
+            case "tax_invoice_in" -> existsNative("tax_invoices_in", referenceId, "Faktur pajak masukan tidak ditemukan.");
+            case "tax_withholding" -> existsNative("tax_withholdings", referenceId, "Bukti potong tidak ditemukan.");
             case "approval_request" -> {
                 List<String> status = em.createQuery("select r.status from ApprovalRequest r where r.id = :id", String.class)
                         .setParameter("id", referenceId).getResultList();
@@ -170,6 +172,15 @@ public class ErpAttachmentService {
             default -> {
                 // tipe lain sudah ditolak sebelum titik ini
             }
+        }
+    }
+
+    /** Dokumen tanpa entity JPA (modul Pajak); nama tabel berasal dari konstanta di atas, bukan input. */
+    private void existsNative(String table, String id, String message) {
+        Number n = (Number) em.createNativeQuery("SELECT count(*) FROM " + table + " WHERE id = :id")
+                .setParameter("id", id).getSingleResult();
+        if (n.longValue() == 0) {
+            throw ErpException.notFound(message);
         }
     }
 

@@ -8,6 +8,326 @@ export interface ChangelogTranslation {
 }
 
 export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
+  '4.31.0': {
+    title: 'Controlled Documents & Revisions',
+    changes: [
+      'New Master Data → Controlled documents menu for SOPs, work instructions, drawings, specifications, forms, and policies',
+      'Revisions A, B, C (or 0, 1, 2) with PDF or image files and a change summary',
+      'Review by one or more reviewers with notifications; a single rejection returns the revision to Draft',
+      'Release approved revisions with an effective date; the previous revision becomes Superseded automatically',
+      'Periodic review, obsolete documents, and links to items, assets, projects, contracts, or parties',
+      'Fix: fields in a confirmation or dialog opened on top of another dialog can now be typed in right away, without focus jumping back to the dialog underneath',
+    ],
+  },
+  '4.30.1': {
+    title: 'Projects in General Journals and Purchase Invoices',
+    changes: [
+      'General journal: expense or revenue lines can be given a project and activity directly',
+      'Purchase invoice: choose a project and activity, and its expense lines become project cost automatically',
+      'Committed subcontract cost now includes VAT and withholding tax when the company does not use VAT-registered (PKP) mode',
+    ],
+  },
+  '4.30.0': {
+    title: 'Project Accounting',
+    changes: [
+      'New Accounting → Projects menu: projects with a customer, contract value, activities (WBS), and a cost budget by category',
+      'Project costs and revenue come from journal lines tagged to the project, with a default category per account',
+      'Subcontracts linked to a project automatically record their certificates as project cost and the remaining BOQ as committed cost',
+      'Project billing milestones become sales invoices directly, and their revenue is recorded on the project',
+      'Project overview: budget vs actual by activity, estimate at completion, forecast margin, physical progress, CPI, and under- or over-billing',
+    ],
+  },
+  '4.29.0': {
+    title: 'Purchase Contracts & Subcontracts',
+    changes: [
+      'New Purchasing → Contracts & subcontracts menu: supply (blanket) contracts with prices, committed quantities, a value cap, and a validity period per supplier',
+      'Create purchase orders straight from a contract; every PO using a contract line is held to its price, item, unit, remaining commitment, cap, and supplier',
+      'Work subcontracts with a bill of quantities: cumulative progress certificates create purchase invoices with VAT, withholding tax, and retention to retention payable',
+      'Release retention in part or in full, and cancel the latest certificate together with its invoice; contract invoices can only be changed through the contract',
+      'Amend active contracts (lines, prices, end date, cap) with a reason and a before → after value history, and close or terminate contracts',
+    ],
+  },
+  '4.28.0': {
+    title: 'Work Permits (PTW & LOTO) and Machine Condition Monitoring',
+    changes: [
+      'Maintenance → Work permits: permits for hot work, confined space, electrical work, work at height, and excavation with standard precautions',
+      'Energy isolation (LOTO): locks/tags are applied and verified before a permit is issued, and removed after the job is handed back',
+      'Gas tests for O2, LEL, H2S, and CO; a failed test on an active permit suspends it automatically',
+      'A work order that requires a permit can only start once the permit is issued, and can only be closed after the permit is closed',
+      'Maintenance → Machine condition: monitoring points with warning and alarm limits, trend charts, and automatic corrective work orders on alarm',
+    ],
+  },
+  '4.27.0': {
+    title: 'Sales Order Delivery Schedules',
+    changes: [
+      'Delivery schedule per sales order line: split an order across several delivery dates, or evenly every week, two weeks, or month',
+      'Deliveries count toward the earliest dates first; late, today, and upcoming statuses show on the sales order',
+      'New Sales → Delivery schedule menu: a delivery plan across sales orders with stock shortages, and on-time delivery by month and by customer',
+      'Create delivery orders from a sales order with Fill from schedule; schedule changes after submission need a reason and are kept in the history',
+      'The sales order list shows the next delivery date and how many deliveries are late',
+    ],
+  },
+  '4.26.0': {
+    title: 'Discount Groups, Rebates & Sales Commissions',
+    changes: [
+      'Prices, Discounts & Credit → Discounts: customer groups, item groups, and discount rules per customer or group × item or group, with a minimum quantity and validity period',
+      'Rule discounts combine automatically with the price list discount (compounded or added) on sales orders and quotations, with a note on where they came from',
+      'New Sales → Rebates & Commissions menu: retroactive or progressive rebate agreements per customer or group, running rebates, and settlement as customer credit',
+      'Salesperson commission per invoice line from commission rules, with automatic corrections for returns and cancelled invoices, posted to commission expense and payable',
+      'A customer\'s default salesperson fills in sales orders; an invoice\'s salesperson can be changed on the invoice until its commission is calculated',
+    ],
+  },
+  '4.25.0': {
+    title: 'Automatic Supplier × Item Withholding & Bonded Zone Scrap',
+    changes: [
+      'Tax → Master → Supplier × item withholding: withholding type rules per supplier and item pair, with a special rate or not withheld',
+      'The withholding % on purchase invoice lines fills in automatically from supplier × item rules, the item\'s type, or the supplier default for service lines',
+      'Withholding slips use the type from the same rules',
+      'Bonded Zone → Scrap: record scrap as it arises (production, damaged goods, process waste) and its destruction, with where scrap came from and went to',
+      'Scrap destruction can be recorded on a destruction report customs document right away and shows up in Checks until it is',
+    ],
+  },
+  '4.24.0': {
+    title: 'Group Consolidation',
+    changes: [
+      'New Accounting → Consolidation menu for monthly consolidated financial statements of the parent and its subsidiaries',
+      'Import subsidiary trial balances from Excel/CSV with automatic and manual account mapping to the group chart of accounts',
+      'Foreign currency translation at closing, average, and historical rates, including the translation reserve',
+      'Automatic elimination of intercompany balances and transactions and of investments in subsidiaries, with goodwill and non-controlling interests',
+      'Full and proportional methods, consolidation adjustments, worksheet export to Excel, and locked period finalization',
+    ],
+  },
+  '4.23.0': {
+    title: 'NCR & MRB, FMEA, First Article Inspection',
+    changes: [
+      'New Inventory & Production → NCR, FMEA & FAI menu for quality improvement',
+      'Nonconformance reports (NCR) from QC rejections, customer complaints, or internal findings, with MRB recommendations and decisions',
+      'The MRB decision becomes the QC inspection\'s disposition; root cause and corrective action are required before an NCR is closed',
+      'Process/design FMEA with automatic RPN, mandatory actions for high risks, and the RPN after action',
+      'First article inspection (FAI) per item and supplier with automatic evaluation against measurement limits',
+    ],
+  },
+  '4.22.0': {
+    title: 'Kanban',
+    changes: [
+      'New Inventory & Production → Kanban menu: pull replenishment with one card per container for each item at its consuming warehouse',
+      'Empty cards (clicked or scanned) become a draft production order, a draft requisition, or a stock transfer from another warehouse',
+      'The kanban board flags circuits that need replenishment or have run out of containers, with a suggested card count from average usage',
+      'Printable kanban cards, card history, and the average replenishment cycle time per circuit',
+    ],
+  },
+  '4.21.0': {
+    title: 'Routing, Work Centers & Capacity',
+    changes: [
+      'New Inventory & Production → Work Centers & Capacity menu: machines/lines/crews with working hours, parallel units, efficiency, working days, and an hourly rate',
+      'Routing per BOM: an operation sequence with setup and per-unit run times, including the standard conversion cost',
+      'Production orders get an operation schedule per work center that respects working days and holidays, with an expected finish date',
+      'Work reports per operation (hours, good output, scrap) from the order detail or the work queue, with actual hours and conversion cost',
+      'A daily load vs capacity report per work center that flags overloaded days',
+    ],
+  },
+  '4.20.0': {
+    title: 'Serial Numbers per Unit',
+    changes: [
+      'New Inventory & Production → Serial Numbers menu: high-value or warrantied items can be tracked per unit from a chosen date',
+      'Serial numbers are recorded for every receipt and issue: type, paste, scan, fill a sequence, or pick the oldest stock automatically',
+      'Stock transfers carry their serial numbers to the destination warehouse; customer returns suggest the serials that were delivered',
+      'The serial list shows where each unit is, which customer received it, its warranty, and its full history',
+      'Documents whose units were already used by later transactions cannot be cancelled until those serials are detached',
+    ],
+  },
+  '4.19.0': {
+    title: 'Foreign Currency',
+    changes: [
+      'New Accounting → Foreign currency menu: currency list and daily rates (manual, BI rate, or KMK tax rate)',
+      'Sales/purchase invoices can be marked as foreign-currency documents; book value stays in Rupiah at the document rate and the foreign balance shows in the list',
+      'Foreign settlements record the payment against that invoice together with a realized exchange gain/loss journal',
+      'Month-end revaluation of open foreign balances, with an automatic reversal on the 1st of the next month',
+    ],
+  },
+  '4.18.0': {
+    title: 'Cycle Counts',
+    changes: [
+      'New Inventory & Production → Cycle Counts menu: items are recounted on a rolling basis by ABC class, without stopping the warehouse for a full stock count',
+      'Automatic ABC classes from outgoing value (can be set manually), with a count frequency per class',
+      'Due list per warehouse, printable blind count sheets, and results that automatically become an adjusting stock count',
+      'Count accuracy report per class with an adjustable tolerance',
+    ],
+  },
+  '4.17.0': {
+    title: 'Bulk Payment Runs',
+    changes: [
+      'New Cash & Bank → Payment Runs menu: pay many due supplier bills at once, with an adjustable amount per supplier',
+      'Supplier bank accounts (more than one allowed, one main account) are recorded and used as the transfer destination',
+      'A run is approved by someone other than its creator, then processed into one payment per supplier allocated to the oldest invoices first',
+      'Download the bank transfer file (CSV) from an approved run',
+    ],
+  },
+  '4.16.0': {
+    title: 'Cost Centers & Budgets',
+    changes: [
+      'New Accounting → Cost Centers & Budgets menu: P&L by cost center, journal line allocation, budgets, and settings',
+      'Revenue/expense journal lines can carry a cost center: automatically through a per-account rule, chosen per line in the journal form, or allocated in bulk',
+      'P&L by cost center for a date range, with an "Unallocated" column so no cost is missed',
+      'Budgets per fiscal year by account, cost center, and month (enter a yearly amount and spread it), with locking approval and copying from another budget',
+      'Budget vs actual up to a chosen month: percent used and a red flag when expenses exceed budget or revenue falls below target',
+    ],
+  },
+  '4.15.0': {
+    title: 'Approved Suppliers (ASL)',
+    changes: [
+      'New Purchasing → Approved Suppliers menu: suppliers per item with an approved, conditional, or blocked status, validity period, supplier item code, and lead time',
+      'Items with a supplier list can only be bought from approved, currently valid suppliers; other items can still use any supplier',
+      'Check when a PO is submitted: off, warn, or block; conditional suppliers are always allowed with a warning',
+      'The PO form shows a warning as soon as the supplier and items are chosen, and supplier warnings appear after the PO is submitted',
+    ],
+  },
+  '4.14.0': {
+    title: 'Stock Reservations & Pick Lists',
+    changes: [
+      'New Inventory & Production → Reservations & Pick Lists menu: stock availability per item × warehouse (stock − QC hold − reserved), reservation list, pick lists, and settings',
+      'Reserve stock from the sales order and production order detail, per warehouse: per line or "reserve everything available" with a shortfall report; reservations shrink by themselves as items are delivered/consumed',
+      'With reservations on, reserved stock can\'t be issued for another document\'s delivery order, production, or transfer',
+      'Pick lists from sales orders with bin/lot suggestions (when Lots & Bins is on): confirm picked quantities, print, then turn into a delivery order',
+      'Stock rejection messages (reservations, QC holds, Lots & Bins) now write quantities without trailing decimal zeros, e.g. "65" instead of "65.000"',
+    ],
+  },
+  '4.13.0': {
+    title: 'Selling Prices & Credit Limits',
+    changes: [
+      'New Sales → Prices & Credit Limits menu: price lists per item and service, tiered by minimum quantity, with a validity period and one default list',
+      'The sales order and quotation forms suggest the price & discount from the customer\'s price list (or the default list), and update it when the quantity or customer changes',
+      'Credit limit per customer: credit used = receivables + sales orders not yet invoiced, shown on the sales order form and detail',
+      'Credit limit check when a sales order is submitted: off, warn, or block; credit managers can approve the excess and the approval is recorded on the SO',
+      'Customer credit hold (with a reason) rejects sales orders and delivery orders until the hold is released',
+      'The unit choice on the sales order, quotation, delivery order, goods receipt, PO, and customer inquiry forms is no longer blank when the item\'s unit is not in the standard list (e.g. "kg")',
+    ],
+  },
+  '4.12.1': {
+    title: 'Display Fixes',
+    changes: [
+      'Column layouts on ERP pages and dialogs no longer spill outside their container: dialog content now lines up with its title and summary cards line up with the table',
+      'The AI Assistant button and panel now show their shadow as intended',
+      'Quality inspection plan form: the parameter type choice is no longer cut off; item names in the plan list and the BOM list use the regular typeface; quantity labels no longer show empty brackets before an item is chosen',
+      'MRP action messages: document numbers are no longer written twice (e.g. "PO PO-…") and the excess-supply sentence is clearer',
+      'Attachment upload boxes outside payments (tax invoices, withholding slips, delivery notes, goods receipts, sales orders, journals) no longer say "proof of transfer"',
+    ],
+  },
+  '4.12.0': {
+    title: 'MRP Action Messages',
+    changes: [
+      'MRP now pulls in scheduled supply (production orders, POs, requisitions) that arrives after it is needed before suggesting new orders, with a "pull in from date X to date Y" message per document',
+      'Scheduled supply that the plan does not need is flagged as excess so it can be postponed or cancelled',
+      'An Action messages summary card on the MRP tab, production orders/requisitions in messages open directly, and the "needs action" filter also shows items that only have messages',
+    ],
+  },
+  '4.11.0': {
+    title: 'Time-phased MRP & Lead Times',
+    changes: [
+      "MRP now projects the balance day by day: dated demand (SO delivery dates, production order planned starts, parent planned start dates) and dated supply (production order planned finish, PO delivery dates, requisition needed-by dates, or document date + purchase lead time)",
+      'Planning parameters per item (settings icon on the MRP tab): purchase lead time, production lead time, minimum order and order multiple',
+      'Every shortage becomes a planned order with a needed date and a start/order date (needed date − lead time); suggestions that should already have been ordered or started are flagged late, and an item can have several planned orders',
+      "Material requirements from planned production fall on the parent's production start date, so lead times stack across BOM levels",
+      'Production orders from MRP are created per planned order with the suggested start & finish dates; requisitions from MRP use the earliest needed date',
+    ],
+  },
+  '4.10.0': {
+    title: 'QC Stock Hold',
+    changes: [
+      'QC stock hold (optional, Quality control → Master → Settings): goods waiting for inspection and rejected quantities without follow-up cannot be issued through delivery notes, production use, goods out or warehouse transfers; stock count adjustments are still allowed',
+      "The hold is checked against the warehouse's final stock on every issuing path; a pass/conditional result or a follow-up releases it right away, and the rejection message states the held quantity",
+      'New Held stock tab: per item and warehouse it shows stock, not-yet-inspected and rejected quantities, and stock free to use, with links to the inspection queue',
+    ],
+  },
+  '4.9.0': {
+    title: 'Quality Inspection (QC)',
+    changes: [
+      'New menu Inventory & Production → Quality control with To inspect, Inspection results, Reports and Master tabs; new Quality access module (existing roles inherit their Stock & Warehouse permissions)',
+      'Inspection plans per item and stage (goods receipt or production output): number parameters with minimum/maximum limits and unit, pass/fail, or text, required or optional, plus the sampling method',
+      'An automatic inspection queue from goods receipts and production runs since the start date, for items with an active plan',
+      'The inspection form checks every value against the specification as you type; the result is Passed/Failed automatically and can be set to Failed or Conditionally accepted with a note, with accepted/rejected quantities, sample size and lot',
+      'Non-conformance follow-up for failed/conditional results (return to supplier, rework, scrap, use as is); cancelling an inspection puts its movement back in the queue',
+      'Quality reports per supplier and per item (pass rate, rejected quantity, Excel download) and parameter value history; QC results also show in lot tracing',
+      'The AI assistant reminds about goods waiting for inspection and QC results without follow-up',
+    ],
+  },
+  '4.8.0': {
+    title: 'MRP & Multi-level BOMs',
+    changes: [
+      'New Planning (MRP) tab in Production orders & BOM: multi-level material requirements from open sales orders (optional), open production orders and minimum stock (optional), less stock and open production orders, POs and requisitions',
+      'Product demand is exploded through default BOMs into semi-finished goods and then raw materials (levels worked out automatically); BOM items get production suggestions and other materials purchase suggestions, with where the demand comes from and an estimated purchase value',
+      'Selected suggestions become draft production orders (one per item, with its default BOM) or one draft requisition; suggested quantities can be changed first',
+      'Multi-level BOM structure in the BOM detail: the component tree for a given output quantity, raw material totals with stock, and raw material cost per unit',
+      "Production order details flag materials made in-house: their shortages get component orders (due before the parent order starts), while shortage requisitions only include purchased materials",
+      'Circular BOMs (a component whose BOM uses the product again) are rejected when saved; MRP and the BOM structure stay safe and report any existing circular data',
+    ],
+  },
+  '4.7.0': {
+    title: 'BOM & Production Orders',
+    changes: [
+      'New menu Inventory & Production → Production orders & BOM with Production orders and BOM tabs; uses the Production access permissions',
+      'BOMs per product and version: materials with scrap allowance, by-products with an NRV value, process route, one default BOM per product, copy as a new version, and an estimated material cost per unit from average inventory costs',
+      'Production orders: product, BOM, planned quantity, production warehouse, schedule and reference sales order; material requirements come from the BOM and are frozen when the order is released',
+      'Material availability per order: production warehouse stock, remaining requirement, shortage for this order alone or together with other open orders, and a draft purchase requisition straight from the shortages',
+      "Create production runs from an order: a production run draft filled with scaled materials & by-products and the BOM's process route, reviewed and posted through the usual production draft flow (including approvals); orders can also be picked in the production run form",
+      'Order actuals come automatically from posted production runs: output progress, material use with variance against standard, by-products, actual vs standard material cost and average unit cost; the status moves between Released and In progress with the active runs',
+      "Runs linked to an order must produce the order's product while the order is released or in progress; orders can be completed (with a note when short of plan), reopened, or cancelled before work starts",
+      'The AI assistant suggests orders past their planned finish and released orders short of materials',
+    ],
+  },
+  '4.6.0': {
+    title: 'Lots/Batches, Expiry & Warehouse Bin Locations',
+    changes: [
+      'New menu Inventory & Production → Lots & bins with Balances, To allocate, Expiry, Bin moves and Master tabs; uses the Stock & Warehouse access permissions',
+      'Bins per warehouse (code, zone, order): warehouses with active bins record every incoming and outgoing movement per bin; warehouses without bins keep working as before',
+      'Lot/batch tracking per item, optionally with a required expiry date and shelf life (expiry calculated automatically from the manufacturing date)',
+      'Put-away of incoming goods: every receipt, transfer, production output and adjustment in is allocated to a bin and lot, and new lots are created straight from the form; warehouse transfers suggest the lots shipped from the source warehouse',
+      'Picking of outgoing goods: choose the source bin/lot or pick automatically with FEFO (earliest expiry first), per movement or for all unallocated movements at once',
+      'Bin/lot balances cannot go negative: allocations of cancelled movements stop counting automatically, and incoming documents (receipts, returns, production, transfers, manual) whose bin/lot contents were already picked cannot be cancelled until those picking allocations are changed; moves between bins within a warehouse can be recorded and cancelled',
+      'Opening balances: stock from before the recording start date is allocated to bins/lots, capped at the stock as of the start date, and unallocated stock is shown per item × warehouse',
+      'Balance report per bin & lot (Excel download), a list of expired or expiring lots, and lot tracing from supplier receipt through production consumption & output to customer delivery',
+    ],
+  },
+  '4.5.0': {
+    title: 'Purchase Requisitions, Multi-level Authorisation & RFQ',
+    changes: [
+      'New menu Purchasing → Purchase requisitions with Requisitions, Approvals, RFQ and Authorisation matrix tabs; new access module (existing roles inherit their PO permissions)',
+      'Purchase requisitions (SPP): inventory-item or free-text lines, estimated prices, suggested suppliers, needed-by date and destination warehouse; save as draft or submit directly',
+      'Multi-level authorisation by position: levels required by requisition value are approved in order by position holders; requesting a revision starts a new submission round, rejection is final, and requesters cannot approve their own requisitions',
+      'Temporary substitutes: an approver who is away can appoint a substitute for a date range, whose decisions are recorded on behalf of the original approver',
+      'Approval inbox with notifications to the next level approvers and the requester, plus AI assistant suggestions for requisitions awaiting approval or not yet ordered',
+      'Direct POs from approved requisitions; ordered and remaining quantities are tracked per line, and cancelled or deleted POs give the remainder back',
+      'RFQs to several suppliers: record quotes, compare prices (cheapest highlighted), choose a winner per line or pick the cheapest, then create one PO per winning supplier with the prices and payment terms from their quotes',
+    ],
+  },
+  '4.4.0': {
+    title: 'Bonded Zone (IT Inventory)',
+    changes: [
+      'New module Inventory & Production → Bonded zone with Customs documents, IT Inventory reports, Checks and Master tabs; new access module (existing roles inherit their Stock & Warehouse permissions)',
+      'Customs documents (BC 2.3, BC 4.0, BC 2.7, BC 2.6.1/2.6.2, BC 3.0, BC 2.5, BC 4.1, destruction record) with registration number & date, submission number, partner, country, currency, exchange rate and customs value; each covers receipts, delivery notes or manual stock movements',
+      'Customs document goods lines come straight from the stock movements of the linked documents, and the customs value is split across lines by inventory value',
+      'Receipts, delivery notes and stock movements recorded on an active customs document cannot be cancelled until that customs document is cancelled',
+      'IT Inventory reports (Excel download): goods in & out by customs document, movement accountability for raw & auxiliary materials, finished goods, waste & scrap, and machinery & equipment (opening, in, out, adjustment, closing, stock count, difference), and production conversion',
+      'Completeness checks: receipts, delivery notes and manual movements of bonded-zone goods without a customs document, and items without a goods group; documents can be recorded straight from the list',
+      'Master data: operator profile (licence, customs office, start date), bonded warehouses, bonded-zone goods groups & HS codes per item (in bulk too), and customs document types',
+      'The AI assistant suggests bonded-zone receipts/delivery notes not yet recorded on a customs document',
+    ],
+  },
+  '4.3.0': {
+    title: 'Indonesian Tax: Tax Invoices, Withholding Slips & VAT Periods',
+    changes: [
+      'New module Accounting → Tax with Output invoices, Input invoices, Withholding slips, VAT period and Master tabs; new Tax access module (existing roles inherit their Journal permissions)',
+      'Output tax invoices are created from VAT-bearing sales invoices and exported as Coretax import XML (TaxInvoiceBulk), up to 1,000 per file; 11% lines under the 12% statutory rate automatically use another tax base (code 04); the Coretax invoice number is recorded once approved',
+      'Input tax invoices are recorded per purchase invoice or standalone, with file attachments, and credited in the invoice period or up to 3 periods later',
+      'Income tax withholding slips: tax we withhold from suppliers is created from purchase invoices and exported as Coretax BPPU XML; tax withheld by customers is recorded from sales invoices as a tax credit',
+      'PKP option "Post input VAT & purchase withholding separately": new purchase invoices post VAT to Input VAT and withheld tax to Withholding Tax Payable instead of inventory cost',
+      'VAT period: settles output VAT against input VAT into the new account 2.2.7 VAT Under/(Over) Paid with overpayment carry-forward, warnings before closing, a monthly return document recap (CSV), and locking of input invoices in settled periods',
+      'Tax master data: company PKP profile (16-digit NPWP, NITKU), partner tax identities (NPWP/NIK/passport, NITKU, transaction code), withholding types & tax object codes, Coretax unit code mapping, and goods/service codes per item',
+      'An invoice whose tax invoice is approved by the DGT, or whose withholding slip is issued, cannot be cancelled until that tax document is marked cancelled; tax documents that are not final are cancelled with the invoice',
+      'The monthly Tax Report now computes input VAT from the pre-tax base (it previously also taxed the VAT already included in purchase line amounts)',
+      'The AI assistant suggests VAT-bearing invoices without a tax invoice and exported tax invoices whose number is not recorded yet',
+    ],
+  },
   '4.2.0': {
     title: 'Toll Processing & Customer Consignment Stock',
     changes: [

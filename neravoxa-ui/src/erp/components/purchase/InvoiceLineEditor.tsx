@@ -29,6 +29,8 @@ interface InvoiceLineEditorProps {
   onRemove: (index: number) => void;
   onAddMaterial: () => void;
   onAddService: () => void;
+  /** Keterangan PPh otomatis per id baris (baris yang belum diubah pengguna). */
+  pphHints?: Record<string, string>;
 }
 
 const numCls = 'num h-10 text-right md:h-9';
@@ -63,6 +65,7 @@ export function InvoiceLineEditor({
   onRemove,
   onAddMaterial,
   onAddService,
+  pphHints,
 }: InvoiceLineEditorProps) {
   const { t } = useTranslation('purchasing');
   const clampPct = (v: string) => Math.max(0, Math.min(100, Number(v)));
@@ -259,7 +262,11 @@ export function InvoiceLineEditor({
                     onChange={(e) => onUpdate(idx, 'pphPct', clampPct(e.target.value))}
                     placeholder="0"
                     className={numCls}
+                    aria-describedby={pphHints?.[item.id] ? `pi-pph-hint-${k}` : undefined}
                   />
+                  {pphHints?.[item.id] && (
+                    <p id={`pi-pph-hint-${k}`} className="text-xs text-muted-foreground">{pphHints[item.id]}</p>
+                  )}
                 </Cell>
                 <Cell label={t('lineEditor.deduction')} htmlFor={`pi-pot-${k}`}>
                   <NumberInput

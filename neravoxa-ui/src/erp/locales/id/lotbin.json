@@ -1,0 +1,383 @@
+{
+  "page": {
+    "title": "Lot & Rak",
+    "description": {
+      "stock": "Saldo per rak dan lot, lengkap dengan tanggal kedaluwarsa, serta stok yang belum dialokasikan ke rak/lot.",
+      "pending": "Gerakan stok yang belum dialokasikan: tentukan rak & lot untuk barang masuk, dan ambil dari rak/lot untuk barang keluar (FEFO).",
+      "expiry": "Lot bersaldo yang sudah lewat atau mendekati tanggal kedaluwarsa, beserta lokasinya.",
+      "transfers": "Pemindahan barang antar-rak di dalam satu gudang.",
+      "master": "Pengaturan, rak per gudang, item yang dilacak per lot, dan daftar lot."
+    },
+    "tabsLabel": "Bagian Lot & Rak",
+    "tabs": {
+      "stock": "Saldo",
+      "pending": "Perlu Alokasi",
+      "expiry": "Kedaluwarsa",
+      "transfers": "Pindah Rak",
+      "master": "Master"
+    },
+    "notEnabled": "Pencatatan lot & rak belum aktif. Tentukan tanggal mulai dan aktifkan di Master → Pengaturan.",
+    "openSettings": "Buka pengaturan"
+  },
+  "common": {
+    "actions": "Aksi",
+    "cancel": "Batal",
+    "close": "Tutup",
+    "exportExcel": "Unduh Excel",
+    "failed": "Gagal memproses. Coba lagi.",
+    "loading": "Memuat…",
+    "notes": "Catatan",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "search": "Cari",
+    "status": "Status"
+  },
+  "direction": {
+    "In": "Masuk",
+    "Out": "Keluar"
+  },
+  "movementTypes": {
+    "In": "Barang masuk",
+    "Out": "Barang keluar",
+    "AdjustmentIn": "Penyesuaian masuk",
+    "AdjustmentOut": "Penyesuaian keluar",
+    "TransferIn": "Transfer masuk",
+    "TransferOut": "Transfer keluar"
+  },
+  "referenceTypes": {
+    "GoodsReceipt": "STT",
+    "DeliveryOrder": "Surat jalan",
+    "SalesReturn": "Retur penjualan",
+    "StockTransfer": "Transfer gudang",
+    "ProductionRun": "Produksi",
+    "StockOpname": "Stock opname",
+    "JournalEntry": "Jurnal",
+    "OpeningBalance": "Saldo awal stok",
+    "Manual": "Manual"
+  },
+  "lines": {
+    "none": "Belum ada baris alokasi.",
+    "line": "Baris {{n}}",
+    "remove": "Hapus baris {{n}}",
+    "add": "Tambah baris",
+    "total": "Total",
+    "source": "Ambil dari",
+    "sourcePlaceholder": "Pilih rak / lot…",
+    "quantity": "Kuantitas ({{unit}})",
+    "bin": "Rak",
+    "binPlaceholder": "Pilih rak…",
+    "noBin": "Tanpa rak",
+    "lot": "Lot",
+    "lotPlaceholder": "Pilih lot atau buat baru…",
+    "newLot": "＋ Lot baru",
+    "lotNumber": "Nomor lot baru",
+    "lotNumberPlaceholder": "mis. LOT-2611-01",
+    "mfgDate": "Tanggal produksi",
+    "expiryDate": "Tanggal kedaluwarsa",
+    "expiryHint": "Kosongkan bila dihitung dari tanggal produksi + umur simpan item.",
+    "expShort": "kdl {{date}}",
+    "problems": {
+      "quantity": "Isi kuantitas lebih dari 0 di setiap baris.",
+      "source": "Pilih rak/lot sumber di setiap baris.",
+      "sourceMax": "Kuantitas melebihi saldo rak/lot sumber.",
+      "bin": "Pilih rak di setiap baris.",
+      "lot": "Pilih lot atau isi nomor lot baru di setiap baris.",
+      "expiry": "Isi tanggal kedaluwarsa (atau tanggal produksi) untuk lot baru.",
+      "total": "Total alokasi melebihi kuantitas yang tersedia."
+    }
+  },
+  "alloc": {
+    "title": {
+      "In": "Penyimpanan {{number}}",
+      "Out": "Pengambilan {{number}}"
+    },
+    "description": {
+      "In": "Tentukan rak penyimpanan dan lot barang yang masuk. Lot baru langsung dibuat saat disimpan.",
+      "Out": "Tentukan rak/lot asal barang yang keluar, atau ambil otomatis FEFO (kedaluwarsa terdekat lebih dulu)."
+    },
+    "item": "Item",
+    "warehouse": "Gudang",
+    "movement": "Gerakan",
+    "reference": "Dokumen",
+    "quantity": "Kuantitas gerakan",
+    "tracking": "Pelacakan",
+    "usesBins": "rak",
+    "lots": "lot",
+    "lotsExpiry": "lot + kedaluwarsa",
+    "cancelled": "Gerakan stok ini sudah dibatalkan; alokasinya tidak dihitung lagi.",
+    "beforeStart": "Gerakan ini sebelum tanggal mulai pencatatan. Stoknya dialokasikan lewat Saldo awal di tab Saldo.",
+    "suggested": "Lot yang dikirim dari gudang asal: {{lots}}.",
+    "useSuggested": "Pakai lot ini",
+    "fefo": "Ambil otomatis (FEFO)",
+    "fefoHint": "FEFO mengisi sisa kuantitas dari lot dengan kedaluwarsa terdekat.",
+    "fefoDone": "Teralokasi {{qty}} {{unit}}.",
+    "noStock": "Belum ada saldo rak/lot untuk item ini di gudang ini.",
+    "save": "Simpan alokasi",
+    "saved": "Alokasi {{number}} disimpan."
+  },
+  "stock": {
+    "warehouse": "Gudang",
+    "allWarehouses": "Semua gudang",
+    "bin": "Rak",
+    "allBins": "Semua rak",
+    "searchPlaceholder": "Item / kode / lot / rak…",
+    "expiringOnly": "Kedaluwarsa ≤ {{days}} hari",
+    "opening": "Saldo awal",
+    "move": "Pindah rak",
+    "trace": "Lacak lot",
+    "tableLabel": "Saldo per rak dan lot",
+    "cols": {
+      "item": "Item",
+      "itemCode": "Kode item",
+      "location": "Lokasi",
+      "warehouse": "Gudang",
+      "bin": "Rak",
+      "zone": "Zona",
+      "lot": "Lot",
+      "mfgDate": "Tgl produksi",
+      "expiryDate": "Tgl kedaluwarsa",
+      "daysLeft": "Sisa hari",
+      "quantity": "Kuantitas",
+      "unit": "Satuan"
+    },
+    "empty": {
+      "title": "Belum ada saldo rak/lot",
+      "description": "Saldo terbentuk dari alokasi penyimpanan barang masuk dan saldo awal."
+    },
+    "unallocated": {
+      "title": "Belum dialokasikan",
+      "hint": "Selisih stok gudang dengan saldo rak/lot untuk item ber-lot atau gudang ber-rak. Alokasikan gerakannya di tab Perlu Alokasi, atau catat saldo awal untuk stok sebelum tanggal mulai.",
+      "stock": "Stok gudang",
+      "allocated": "Teralokasi",
+      "difference": "Selisih",
+      "movements": "Gerakan"
+    }
+  },
+  "pending": {
+    "directionLabel": "Arah gerakan",
+    "direction": {
+      "In": "Penyimpanan (masuk)",
+      "Out": "Pengambilan (keluar)"
+    },
+    "hint": {
+      "In": "Barang masuk ke gudang ber-rak atau item ber-lot yang belum ditentukan rak/lotnya.",
+      "Out": "Barang keluar yang belum ditentukan asal rak/lotnya. FEFO otomatis mengambil dari lot dengan kedaluwarsa terdekat."
+    },
+    "searchPlaceholder": "No. gerakan / dokumen / item…",
+    "tableLabel": "Gerakan stok yang perlu dialokasikan",
+    "cols": {
+      "movement": "Gerakan",
+      "date": "Tanggal",
+      "item": "Item / gudang",
+      "reference": "Dokumen",
+      "quantity": "Kuantitas",
+      "remaining": "Belum dialokasikan"
+    },
+    "autoAll": "FEFO otomatis semua",
+    "autoConfirm": {
+      "title": "Ambil otomatis semua (FEFO)?",
+      "description": "{{count}} gerakan keluar akan dialokasikan dari lot dengan kedaluwarsa terdekat, sejauh saldo rak/lot mencukupi."
+    },
+    "autoDone": "FEFO: {{full}} gerakan teralokasi penuh, {{partial}} sebagian, dari {{total}} gerakan.",
+    "disabled": "Pencatatan lot & rak belum aktif",
+    "empty": {
+      "title": "Semua gerakan sudah dialokasikan",
+      "description": "Gerakan baru untuk item ber-lot atau gudang ber-rak akan muncul di sini."
+    }
+  },
+  "expiry": {
+    "within": "Kedaluwarsa dalam (hari)",
+    "withinHint": "Kosong = batas peringatan ({{days}} hari).",
+    "daysLeft": "{{count}} hari lagi",
+    "today": "hari ini",
+    "expiredAgo": "lewat {{count}} hari",
+    "cards": {
+      "expired": "Sudah kedaluwarsa",
+      "expiring": "Kedaluwarsa ≤ {{days}} hari"
+    },
+    "tableLabel": "Lot yang kedaluwarsa atau mendekati kedaluwarsa",
+    "cols": {
+      "lot": "Lot",
+      "expiryDate": "Kedaluwarsa",
+      "locations": "Lokasi",
+      "quantity": "Saldo"
+    },
+    "empty": "Tidak ada lot bersaldo yang kedaluwarsa dalam {{days}} hari."
+  },
+  "transfers": {
+    "create": "Pindah rak",
+    "dialogDescription": "Pindahkan saldo item/lot dari satu rak ke rak lain di gudang yang sama. Stok gudang tidak berubah.",
+    "hint": "Pembatalan ditolak bila isi rak tujuan sudah terpakai.",
+    "date": "Tanggal",
+    "warehouse": "Gudang",
+    "source": "Ambil dari (item · rak · lot)",
+    "sourcePlaceholder": "Pilih saldo yang dipindah…",
+    "noSource": "Belum ada saldo rak di gudang ini",
+    "from": "Dari",
+    "to": "Rak tujuan",
+    "max": "Maksimal {{qty}} {{unit}}",
+    "save": "Pindahkan",
+    "saved": "Pindah rak {{number}} disimpan.",
+    "cancel": "Batalkan",
+    "cancelled": "{{number}} dibatalkan.",
+    "cancelConfirm": {
+      "title": "Batalkan {{number}}?",
+      "description": "Saldo dikembalikan ke rak asal. Ditolak bila isi rak tujuan sudah diambil atau dipindah lagi."
+    },
+    "tableLabel": "Riwayat pindah rak",
+    "empty": "Belum ada pindah rak.",
+    "cols": {
+      "number": "Nomor",
+      "item": "Item",
+      "route": "Rak",
+      "quantity": "Kuantitas"
+    },
+    "status": {
+      "active": "Aktif",
+      "cancelled": "Batal"
+    }
+  },
+  "opening": {
+    "title": "Saldo awal rak & lot",
+    "description": "Alokasikan stok yang sudah ada sebelum tanggal mulai pencatatan ke rak dan lot.",
+    "item": "Item",
+    "itemPlaceholder": "Pilih item…",
+    "warehouse": "Gudang",
+    "warehousePlaceholder": "Pilih gudang…",
+    "stockAtStart": "Stok per {{date}}",
+    "allocated": "Sudah dicatat",
+    "available": "Bisa dialokasikan",
+    "cancelRow": "Batalkan baris saldo awal",
+    "addLines": "Alokasikan saldo awal",
+    "notTracked": "Item ini tidak dilacak per lot dan gudangnya belum memakai rak, jadi tidak perlu saldo awal.",
+    "nothingLeft": "Seluruh stok per tanggal mulai sudah dialokasikan.",
+    "save": "Simpan saldo awal",
+    "saved": "Saldo awal disimpan.",
+    "cancelled": "Baris saldo awal dibatalkan."
+  },
+  "trace": {
+    "title": "Pelacakan lot {{lot}}",
+    "mfgDate": "Tanggal produksi",
+    "expiryDate": "Kedaluwarsa",
+    "balance": "Saldo",
+    "notes": "Catatan",
+    "locations": "Lokasi saat ini",
+    "noLocations": "Lot ini sudah tidak bersaldo.",
+    "history": "Riwayat",
+    "noHistory": "Belum ada riwayat.",
+    "opening": "Saldo awal",
+    "binTransfer": "Pindah rak",
+    "producedLots": "Menjadi lot hasil:",
+    "consumedLots": "Dari lot bahan:",
+    "cols": {
+      "date": "Tanggal",
+      "source": "Asal / tujuan",
+      "location": "Lokasi",
+      "quantity": "Kuantitas"
+    },
+    "editAllocation": "Ubah alokasi",
+    "quality": "Pemeriksaan mutu",
+    "qcRejected": "ditolak {{qty}}",
+    "qcResults": {
+      "Passed": "Lolos",
+      "Failed": "Gagal",
+      "Conditional": "Diterima bersyarat"
+    }
+  },
+  "master": {
+    "sectionsLabel": "Bagian master",
+    "sections": {
+      "settings": "Pengaturan",
+      "bins": "Rak",
+      "items": "Item ber-lot",
+      "lots": "Daftar lot"
+    },
+    "settings": {
+      "title": "Pengaturan",
+      "enabled": "Aktifkan pencatatan lot & rak",
+      "startDate": "Tanggal mulai pencatatan",
+      "startDateHint": "Gerakan sejak tanggal ini dialokasikan ke rak/lot; stok sebelumnya dicatat lewat saldo awal. Tidak bisa diubah setelah ada alokasi.",
+      "warningDays": "Peringatan kedaluwarsa (hari)",
+      "warningDaysHint": "Lot yang kedaluwarsa dalam rentang ini ditandai kuning.",
+      "summary": "{{items}} item dilacak per lot · {{warehouses}} gudang memakai rak.",
+      "saved": "Pengaturan disimpan.",
+      "howTitle": "Cara kerja",
+      "how": {
+        "bins": "Buat rak di gudang yang ingin dicatat per lokasi (Master → Rak). Gudang tanpa rak tetap berjalan seperti biasa.",
+        "items": "Tandai item yang perlu dilacak per lot, opsional dengan tanggal kedaluwarsa dan umur simpan (Master → Item ber-lot).",
+        "opening": "Catat saldo awal untuk stok yang sudah ada sebelum tanggal mulai (tab Saldo → Saldo awal).",
+        "putaway": "Setiap barang masuk (STT, transfer, produksi, penyesuaian) muncul di Perlu Alokasi → Penyimpanan: tentukan rak dan lotnya.",
+        "picking": "Setiap barang keluar (surat jalan, pemakaian produksi, transfer) muncul di Pengambilan: pilih rak/lot atau gunakan FEFO otomatis.",
+        "move": "Pindahkan barang antar-rak lewat tab Pindah Rak tanpa mengubah stok gudang.",
+        "reports": "Pantau saldo per rak/lot, lot yang mendekati kedaluwarsa, dan lacak lot dari pemasok hingga pelanggan."
+      }
+    },
+    "bins": {
+      "description": "Lokasi penyimpanan di dalam gudang. Gudang yang punya rak aktif wajib mengalokasikan setiap gerakan ke rak.",
+      "create": "Tambah rak",
+      "editTitle": "Ubah rak {{code}}",
+      "dialogDescription": "Kode rak unik per gudang, mis. A-01-02 (lorong-rak-tingkat).",
+      "warehouse": "Gudang",
+      "code": "Kode rak",
+      "codeHint": "Huruf, angka, titik, garis miring, tanda hubung.",
+      "name": "Nama / keterangan",
+      "zone": "Zona",
+      "zoneHint": "mis. Dingin, Karantina, Bahan baku.",
+      "sortOrder": "Urutan",
+      "quantity": "Isi",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "createAnother": "Tambah lagi setelah simpan",
+      "edit": "Ubah",
+      "saved": "Rak {{code}} disimpan.",
+      "tableLabel": "Daftar rak",
+      "empty": "Belum ada rak."
+    },
+    "items": {
+      "description": "Item yang dilacak per lot wajib diberi nomor lot di setiap gerakan. Kedaluwarsa wajib diisi bila diaktifkan; umur simpan mengisi tanggal kedaluwarsa otomatis dari tanggal produksi.",
+      "searchPlaceholder": "Kode / nama item…",
+      "item": "Item",
+      "tracking": "Pelacakan",
+      "allItems": "Semua item",
+      "trackedOnly": "Hanya yang dilacak per lot",
+      "notTracked": "Tidak dilacak",
+      "lots": "Lot",
+      "expiry": "Kedaluwarsa",
+      "shelfLifeShort": "umur simpan {{days}} hari",
+      "lotCount": "Jumlah lot",
+      "stock": "Stok",
+      "edit": "Atur pelacakan",
+      "trackLots": "Lacak per lot / batch",
+      "trackExpiry": "Wajib tanggal kedaluwarsa",
+      "shelfLife": "Umur simpan (hari)",
+      "shelfLifeHint": "Opsional. Kedaluwarsa lot baru = tanggal produksi + umur simpan bila tidak diisi.",
+      "turnOnHint": "Item ini sudah punya stok. Setelah diaktifkan, catat saldo awal per lot untuk stok sebelum tanggal mulai, dan alokasikan gerakan setelahnya.",
+      "turnOffHint": "Gerakan baru tidak lagi perlu lot. Saldo lot yang sudah tercatat tetap tersimpan.",
+      "saved": "Pelacakan item disimpan.",
+      "tableLabel": "Pelacakan lot per item",
+      "itemLabel": "item",
+      "empty": "Tidak ada item."
+    },
+    "lots": {
+      "searchPlaceholder": "Nomor lot / item…",
+      "withStock": "Hanya yang bersaldo",
+      "create": "Tambah lot",
+      "editTitle": "Ubah lot {{lot}}",
+      "dialogDescription": "Lot bisa dibuat lebih dulu, atau langsung saat mengalokasikan barang masuk.",
+      "item": "Item (dilacak per lot)",
+      "noTrackedItems": "Belum ada item yang dilacak per lot",
+      "lotNumber": "Nomor lot",
+      "mfgDate": "Tanggal produksi",
+      "expiryDate": "Tanggal kedaluwarsa",
+      "quantity": "Saldo",
+      "edit": "Ubah",
+      "saved": "Lot {{lot}} disimpan.",
+      "tableLabel": "Daftar lot",
+      "itemLabel": "lot",
+      "empty": {
+        "title": "Belum ada lot",
+        "description": "Lot dibuat saat menyimpan barang masuk untuk item yang dilacak per lot."
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "failed": "Something went wrong. Try again.",
+    "save": "Save",
+    "saving": "Saving…",
+    "search": "Search"
+  },
+  "page": {
+    "title": "Approved Suppliers",
+    "tabsLabel": "Approved supplier sections",
+    "tabs": {
+      "list": "List",
+      "settings": "Settings"
+    },
+    "description": {
+      "list": "Suppliers allowed per item (Approved Supplier List).",
+      "settings": "How this list is checked when a purchase order is submitted."
+    }
+  },
+  "status": {
+    "Approved": "Approved",
+    "Conditional": "Conditional",
+    "Blocked": "Blocked",
+    "Expired": "Expired",
+    "Scheduled": "Not yet valid"
+  },
+  "list": {
+    "hint": "Items with at least one row here can only be bought from their approved suppliers. Other items can use any supplier.",
+    "searchPlaceholder": "Search item, supplier, or supplier item code",
+    "tableLabel": "Approved suppliers",
+    "itemLabel": "rows",
+    "allStatuses": "All statuses",
+    "create": "Add supplier",
+    "supplierCode": "Supplier code: {{code}}",
+    "always": "Always valid",
+    "from": "From {{date}}",
+    "until": "Until {{date}}",
+    "cols": {
+      "item": "Item",
+      "supplier": "Supplier",
+      "validity": "Validity",
+      "lead": "Lead time (days)",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "No approved suppliers yet",
+      "description": "Add suppliers for items whose purchasing needs to be controlled."
+    }
+  },
+  "dialog": {
+    "editTitle": "Edit approved supplier",
+    "description": "Status, validity, and approval notes of the supplier for this item.",
+    "itemPlaceholder": "Select item",
+    "supplierPlaceholder": "Select supplier",
+    "leadTime": "Lead time (days)",
+    "validFrom": "Valid from",
+    "validTo": "Valid until",
+    "supplierItemCode": "Supplier's item code",
+    "notes": "Notes",
+    "notesHint": {
+      "Approved": "E.g. the supplier audit reference.",
+      "Conditional": "The condition — shown as a warning on POs.",
+      "Blocked": "Why it's blocked — required, shown when a PO is rejected."
+    },
+    "saved": "Supplier saved.",
+    "deleted": "Supplier removed from the list.",
+    "delete": "Delete",
+    "deleteConfirm": "Remove supplier from the list?",
+    "deleteHint": "If this is the item's only row, the item can use any supplier again."
+  },
+  "settings": {
+    "title": "Check when a PO is submitted",
+    "mode": "Check mode",
+    "modes": {
+      "Off": {
+        "label": "Off",
+        "hint": "The list is for reference only."
+      },
+      "Warn": {
+        "label": "Warn",
+        "hint": "The PO is still submitted; users see a warning."
+      },
+      "Block": {
+        "label": "Block",
+        "hint": "The PO is rejected when an item comes from a supplier that isn't approved, has expired, or is blocked."
+      }
+    },
+    "summary": "{{items}} items controlled, {{entries}} supplier rows.",
+    "note": "Conditional suppliers can always be used, with a warning. Draft POs aren't checked until they're submitted.",
+    "saved": "Approved supplier settings saved."
+  },
+  "note": {
+    "warning": "Check the supplier for these items:",
+    "blocking": "This PO will be rejected when submitted:"
+  },
+  "toast": {
+    "warnings": "Supplier warnings: {{list}}"
+  }
+}

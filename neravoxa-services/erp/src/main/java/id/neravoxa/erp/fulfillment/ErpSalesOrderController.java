@@ -2,6 +2,7 @@ package id.neravoxa.erp.fulfillment;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import id.neravoxa.erp.core.security.ErpAccess;
+import id.neravoxa.erp.pricing.ErpCreditService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -56,9 +57,11 @@ public class ErpSalesOrderController {
         return orders.update(id, body);
     }
 
+    /** Body opsional {@code { creditOverride: true }}: setujui SO di atas batas kredit (kapabilitas sales.credit_manage). */
     @PostMapping("/{id}/submit")
-    public Object submit(@PathVariable String id) {
-        return orders.submit(id);
+    public Object submit(@PathVariable String id, @RequestBody(required = false) JsonNode body) {
+        boolean override = body != null && body.path("creditOverride").asBoolean(false);
+        return orders.submit(id, override, access.hasCap(ErpCreditService.MANAGE_CAP), access.userId());
     }
 
     @PostMapping("/{id}/cancel")

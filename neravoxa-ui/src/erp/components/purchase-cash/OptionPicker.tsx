@@ -65,8 +65,11 @@ export function OptionPicker({
   loading,
   ...aria
 }: OptionPickerProps) {
-  const { t } = useTranslation('purchasing');
-  const placeholder = placeholderProp ?? t('shared.selectPlaceholder');
+  // Namespace 'common' selalu termuat: pemilih ini dipakai di banyak dialog, dan namespace lazy (mis. 'purchasing') membuat
+  // komponen suspend saat pertama tampil — React lalu menyembunyikan seluruh halaman termasuk dialog yang sedang terbuka,
+  // melepas focus scope dialog itu dari stack Radix, sehingga popover/konfirmasi di dalamnya kehilangan fokus.
+  const { t } = useTranslation('common');
+  const placeholder = placeholderProp ?? t('optionPicker.selectPlaceholder');
   const serverSearch = !!onSearchChange;
   const showSearch =
     serverSearch || (searchable === 'auto' ? options.length > 7 || options.some((o) => o.group) : searchable);
@@ -153,15 +156,15 @@ export function OptionPicker({
             <div className="flex items-center gap-2 border-b border-border px-3 focus-within:shadow-[inset_0_-2px_0_var(--ring)]">
               <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <Command.Input
-                aria-label={t('shared.searchOptions')}
-                placeholder={t('shared.searchPlaceholder')}
+                aria-label={t('optionPicker.searchOptions')}
+                placeholder={t('optionPicker.searchPlaceholder')}
                 {...(serverSearch ? { value: query, onValueChange: changeQuery } : {})}
                 className="h-10 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground md:text-sm"
               />
             </div>
             <Command.List className="max-h-64 overflow-y-auto p-1">
               <Command.Empty className="px-2 py-6 text-center text-sm text-muted-foreground">
-                {loading ? t('shared.loading') : t('shared.notFound')}
+                {loading ? t('optionPicker.loading') : t('optionPicker.notFound')}
               </Command.Empty>
               {emptyLabel && (
                 <Command.Item value={`__empty ${emptyLabel}`} onSelect={() => choose('')} className={itemClass}>

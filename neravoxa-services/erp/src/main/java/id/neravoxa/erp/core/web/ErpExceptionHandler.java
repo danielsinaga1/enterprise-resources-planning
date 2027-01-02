@@ -123,6 +123,9 @@ public class ErpExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Response> integrity(DataIntegrityViolationException e) {
         String state = sqlState(e);
+        if (state != null && RULE_CODES.containsKey(state)) {
+            return body(HttpStatus.BAD_REQUEST, databaseMessage(e, state), RULE_CODES.get(state), null);
+        }
         if ("23505".equals(state)) {
             return body(HttpStatus.BAD_REQUEST, "Data duplikat terdeteksi. Silakan coba lagi.", null, null);
         }
@@ -150,6 +153,10 @@ public class ErpExceptionHandler {
         if ("23503".equals(state)) {
             return body(HttpStatus.BAD_REQUEST, "Referensi data tidak valid. Periksa data yang dipilih.", null, null);
         }
+        if (state != null && RULE_CODES.containsKey(state)) {
+            // Trigger aturan bisnis (Lot & Rak, penahanan QC, reservasi stok, nomor seri): pesannya berbahasa Indonesia dan aman ditampilkan.
+            return body(HttpStatus.BAD_REQUEST, databaseMessage(e, state), RULE_CODES.get(state), null);
+        }
         if (state != null && state.startsWith("P0")) {
             // RAISE EXCEPTION dari trigger (mis. jurnal tidak seimbang).
             log.error("ERP database rule violation", e);
@@ -157,6 +164,34 @@ public class ErpExceptionHandler {
         }
         log.error("ERP unhandled error", e);
         return body(HttpStatus.INTERNAL_SERVER_ERROR, "Terjadi kesalahan pada server. Silakan coba lagi.", null, null);
+    }
+
+    /** SQLSTATE dari trigger Lot & Rak (10_lot_bin.sql); pesannya berbahasa Indonesia dan aman ditampilkan. */
+    static final String LOT_BIN_STATE = "P0LB1";
+    /** SQLSTATE dari trigger penahanan stok QC (12_quality.sql). */
+    static final String QC_HOLD_STATE = "P0QC1";
+    /** SQLSTATE dari trigger reservasi stok (14_stock_reservation.sql). */
+    static final String RESERVATION_STATE = "P0RS1";
+    static final String SERIAL_STATE = "P0SN1";
+    /** SQLSTATE trigger aturan bisnis → kode error respons. */
+    static final Map<String, String> RULE_CODES = Map.of(LOT_BIN_STATE, "LOT_BIN_IN_USE", QC_HOLD_STATE, "QC_HOLD", RESERVATION_STATE, "STOCK_RESERVED",
+            SERIAL_STATE, "SERIAL_IN_USE");
+
+    /** Pesan RAISE EXCEPTION tanpa awalan "ERROR: " dan tanpa konteks PL/pgSQL. */
+    static String databaseMessage(Throwable e, String state) {
+        Throwable t = e;
+        while (t != null) {
+            if (t instanceof SQLException s && state.equals(s.getSQLState()) && s.getMessage() != null) {
+                String m = s.getMessage();
+                if (m.startsWith("ERROR: ")) {
+                    m = m.substring(7);
+                }
+                int nl = m.indexOf('\n');
+                return (nl > 0 ? m.substring(0, nl) : m).trim();
+            }
+            t = t.getCause();
+        }
+        return "Transaksi ditolak oleh aturan database.";
     }
 
     private static String sqlState(Throwable e) {

@@ -1,0 +1,285 @@
+{
+  "common": {
+    "search": "Search",
+    "allStatus": "All statuses",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "failed": "Something went wrong. Try again.",
+    "close": "Close",
+    "status": "Status",
+    "date": "Date",
+    "journal": "Journal",
+    "notes": "Notes",
+    "reason": "Cancellation reason",
+    "createdBy": "Created by",
+    "active": "Active",
+    "inactive": "Inactive",
+    "cancelledBecause": "Cancelled by {{name}}: {{reason}}"
+  },
+  "status": {
+    "Posted": "Posted",
+    "Cancelled": "Cancelled"
+  },
+  "page": {
+    "title": "Rebates & Commissions",
+    "tabsLabel": "Rebate and commission sections",
+    "tabs": {
+      "rebates": "Rebates",
+      "commission": "Commissions",
+      "setup": "Salespeople & rules"
+    },
+    "description": {
+      "rebates": "Customer rebate agreements, running rebates per customer, and their settlement as customer credit.",
+      "commission": "Calculate and post salesperson commissions from sales invoices.",
+      "setup": "Salespeople, commission rate rules, and the commission basis and rebate & commission accounts."
+    }
+  },
+  "rebates": {
+    "hint": "Rebates are calculated from sales invoices within the validity period (net of discounts, less returns). Settling adds customer credit that can be used on later invoices or refunded.",
+    "searchPlaceholder": "Search code, name, or customer",
+    "tableLabel": "Rebate agreements",
+    "itemLabel": "agreements",
+    "create": "New rebate agreement",
+    "editTitle": "Edit rebate agreement",
+    "edit": "Edit agreement",
+    "dialogDescription": "Rebate tiers based on sales value or quantity within the validity period.",
+    "saved": "Rebate agreement saved.",
+    "deleted": "Rebate agreement deleted.",
+    "delete": "Delete agreement",
+    "deleteConfirm": "Delete this rebate agreement?",
+    "deleteHint": "Agreements that already have settlements cannot be deleted; deactivate them instead.",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "tierSummary_one": "{{count}} tier, up to {{max}}",
+    "tierSummary_other": "{{count}} tiers, up to {{max}}",
+    "until": "to {{date}}",
+    "fromValue": "≥ {{v}}",
+    "fromQty": "≥ {{v}}",
+    "cols": {
+      "agreement": "Agreement",
+      "customer": "Customer",
+      "item": "Items/services",
+      "tiers": "Tiers",
+      "validity": "Valid",
+      "settled": "Settled"
+    },
+    "basis": {
+      "Value": "Sales value basis",
+      "Quantity": "Quantity basis"
+    },
+    "method": {
+      "Retro": "Retroactive",
+      "Progressive": "Progressive"
+    },
+    "methodHint": {
+      "Retro": "Retroactive: all sales use the rate of the highest tier reached.",
+      "Progressive": "Progressive: each band of sales uses its own tier rate."
+    },
+    "empty": {
+      "title": "No rebate agreements yet",
+      "description": "Create an agreement for a customer or customer group, with its rebate tiers."
+    },
+    "form": {
+      "scope": "Agreement scope",
+      "basis": "Rebate basis",
+      "method": "Tier calculation",
+      "account": "Rebate account",
+      "accountHint": "Leave empty to use the default account: {{account}}.",
+      "defaultAccount": "Default account",
+      "noDefault": "not set",
+      "lockedNote": "This agreement already has settlements: the customer, item scope, basis, tier calculation, and start date are locked.",
+      "tiers": "Rebate tiers",
+      "tiersHintValue": "Minimum in sales rupiah (net). The first tier usually starts at 0.",
+      "tiersHintQty": "Minimum in quantity of the items covered.",
+      "thresholdValue": "From (Rp) tier {{n}}",
+      "thresholdQty": "From (quantity) tier {{n}}",
+      "rate": "Rebate % tier {{n}}",
+      "removeTier": "Remove tier {{n}}",
+      "addTier": "Add tier"
+    },
+    "detailTitle": "Rebate agreement",
+    "asOf": "Calculate up to",
+    "period": "Period {{from}} – {{to}}",
+    "notStarted": "The agreement has not started on this date.",
+    "noVolume": "No sales within the agreement scope yet.",
+    "statementLabel": "Running rebate per customer",
+    "st": {
+      "volume": "Sales (net)",
+      "rate": "Rate",
+      "earned": "Rebate earned",
+      "settled": "Already settled",
+      "due": "To settle",
+      "total": "Total",
+      "amount": "Rebate",
+      "credit": "Customer credit"
+    },
+    "toNext": "{{gap}} more for the {{rate}} rate",
+    "over": "Over by {{amount}}",
+    "overNote": "Some rebate already given exceeds what was earned (for example after a return or cancelled invoice). The excess is not reclaimed automatically; settle it through a return or a manual adjustment.",
+    "settleNote": "Settling posts a Sales Rebate / Customer Deposit journal and adds credit for each customer. Output VAT is not adjusted.",
+    "history": "Settlement history",
+    "noSettlements": "No settlements yet.",
+    "partyCount_one": "{{count}} customer",
+    "partyCount_other": "{{count}} customers",
+    "settle": "Settle rebate",
+    "settleTitle": "Settle {{amount}} rebate up to {{date}}?",
+    "settleDescription": "The rebate is posted and becomes customer credit for later invoices.",
+    "settled": "Rebate settled: {{number}}.",
+    "settlementTitle": "Rebate settlement",
+    "settlementLines": "Rebate per customer",
+    "applied": "Used {{amount}}",
+    "refunded": "Refunded {{amount}}",
+    "cancel": "Cancel settlement",
+    "cancelTitle": "Cancel {{number}}?",
+    "cancelDescription": "The journal and customer credit are reversed. Refused when the rebate credit has been used or refunded.",
+    "cancelled": "Rebate settlement cancelled."
+  },
+  "commission": {
+    "hint": "Commission is calculated per invoice line from the commission rule valid on the invoice date. Lines already calculated are only corrected for returns or cancelled invoices.",
+    "date": "Calculate up to",
+    "salesperson": "Salesperson",
+    "allSalespeople": "All salespeople",
+    "basis": {
+      "Invoiced": "Basis: invoice issued",
+      "Paid": "Basis: invoice paid"
+    },
+    "accounts": "Journal: {{expense}} / {{payable}}",
+    "noAccounts": "The commission expense and commission payable accounts are not set. Set them under Salespeople & rules → Settings.",
+    "summary": {
+      "amount": "Commission to post",
+      "invoices": "Invoices",
+      "lines_one": "{{count}} line",
+      "lines_other": "{{count}} lines",
+      "skipped": "Lines without a rule",
+      "skippedHint": "Invoice lines with a salesperson that match no commission rule."
+    },
+    "bySalesperson": "Commission per salesperson",
+    "cols": {
+      "invoices": "Invoices",
+      "base": "Commission base",
+      "new": "New commission",
+      "adjustment": "Corrections",
+      "total": "Total",
+      "invoice": "Invoice",
+      "item": "Item/service",
+      "rate": "Rate",
+      "previous": "Already posted",
+      "amount": "Commission"
+    },
+    "linesLabel": "Commission lines",
+    "emptyPreview": "No new commission or corrections up to this date.",
+    "adjustmentNote": "Correction for return/cancelled invoice",
+    "post": "Post commission",
+    "postTitle": "Post {{amount}} commission up to {{date}}?",
+    "postDescription": "Commission is posted to Commission Expense and Commission Payable per salesperson. Pay it with a cash/bank transaction to the commission payable account.",
+    "posted": "Commission posted: {{number}}.",
+    "runs": {
+      "title": "Commission calculation history",
+      "searchPlaceholder": "Search calculation number",
+      "itemLabel": "calculations",
+      "cols": {
+        "number": "Number"
+      },
+      "empty": {
+        "title": "No commission calculations yet",
+        "description": "Post commission from the preview above."
+      }
+    },
+    "cancel": "Cancel calculation",
+    "cancelTitle": "Cancel {{number}}?",
+    "cancelDescription": "The commission journal is reversed and its invoice lines are recalculated in the next calculation.",
+    "cancelled": "Commission calculation cancelled."
+  },
+  "setup": {
+    "sectionsLabel": "Rebate and commission setup sections",
+    "sections": {
+      "salespeople": "Salespeople",
+      "rules": "Commission rules",
+      "settings": "Settings"
+    },
+    "salespeople": {
+      "hint": "Salespeople are used on sales orders, invoices, and commission calculations. Set the commission recipient so commission payable is tracked per person.",
+      "searchPlaceholder": "Search code, name, or recipient",
+      "create": "New salesperson",
+      "editTitle": "Edit salesperson",
+      "dialogDescription": "Salesperson details and the partner who receives commission payments.",
+      "itemLabel": "salespeople",
+      "saved": "Salesperson saved.",
+      "deleted": "Salesperson deleted.",
+      "delete": "Delete salesperson",
+      "deleteConfirm": "Delete this salesperson?",
+      "deleteHint": "Salespeople already used on documents or commission calculations cannot be deleted; deactivate them instead.",
+      "cols": {
+        "name": "Salesperson",
+        "party": "Commission recipient",
+        "contact": "Contact",
+        "customers": "Customers",
+        "rules": "Rules"
+      },
+      "fields": {
+        "code": "Code",
+        "name": "Name",
+        "party": "Commission recipient",
+        "partyHint": "Commission payable lines in the journal use this partner.",
+        "partyPlaceholder": "Choose a partner (optional)",
+        "phone": "Phone",
+        "email": "Email"
+      },
+      "empty": {
+        "title": "No salespeople yet",
+        "description": "Add salespeople or sales agents."
+      }
+    },
+    "rules": {
+      "hint": "Commission rates per salesperson (or all salespeople), customer, and item. Salesperson-specific rules come before rules for all salespeople.",
+      "searchPlaceholder": "Search salesperson, customer, or item",
+      "create": "New commission rule",
+      "editTitle": "Edit commission rule",
+      "dialogDescription": "The rate applies to invoices dated within the rule's validity period.",
+      "itemLabel": "rules",
+      "salespersonHint": "Choose All salespeople for a general rate.",
+      "rate": "Commission %",
+      "priorityNote": "Order of use: salesperson-specific rules first, then the most specific (a specific customer/item > group > all), then the highest rate. Rates already used to calculate commission do not change when the rule changes.",
+      "saved": "Commission rule saved.",
+      "deleted": "Commission rule deleted.",
+      "delete": "Delete rule",
+      "deleteConfirm": "Delete this commission rule?",
+      "deleteHint": "Commission already calculated does not change.",
+      "empty": {
+        "title": "No commission rules yet",
+        "description": "Create a general rate for all salespeople, then specific rates if needed."
+      }
+    },
+    "settings": {
+      "title": "Commission basis & accounts",
+      "basis": "Commission basis",
+      "basisHint": {
+        "Invoiced": "Commission is calculated from invoices issued up to the calculation date.",
+        "Paid": "Commission is calculated only for invoices already paid at calculation time."
+      },
+      "rebateAccount": "Rebate account",
+      "rebateAccountHint": "Reduces sales; can be overridden per agreement.",
+      "expenseAccount": "Commission expense account",
+      "expenseAccountHint": "Debited when commission is posted.",
+      "payableAccount": "Commission payable account",
+      "payableAccountHint": "Credited per salesperson partner; settled with payments.",
+      "notSet": "Not set",
+      "noCap": "Only holders of the rebate & commission posting capability can change these settings.",
+      "saved": "Rebate and commission settings saved."
+    }
+  },
+  "invoice": {
+    "title": "Salesperson",
+    "none": "No salesperson",
+    "source": {
+      "Invoice": "Chosen on this invoice",
+      "SalesOrder": "From the source sales order",
+      "Customer": "Customer's default salesperson"
+    },
+    "commission": "Commission {{amount}} already calculated in {{runs}}; the salesperson cannot be changed.",
+    "change": "Change salesperson",
+    "followDefault": "Follow sales order / customer",
+    "saved": "Invoice salesperson saved."
+  }
+}

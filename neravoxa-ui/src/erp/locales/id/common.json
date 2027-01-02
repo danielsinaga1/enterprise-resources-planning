@@ -202,6 +202,13 @@
     "notFound": "Tidak ditemukan.",
     "clearFilter": "Hapus filter {{label}}"
   },
+  "optionPicker": {
+    "selectPlaceholder": "Pilih…",
+    "searchOptions": "Cari pilihan",
+    "searchPlaceholder": "Cari…",
+    "loading": "Memuat…",
+    "notFound": "Tidak ditemukan."
+  },
   "partyFilter": {
     "customer": {
       "label": "Customer",

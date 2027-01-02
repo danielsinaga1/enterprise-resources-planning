@@ -1,0 +1,108 @@
+{
+  "common": {
+    "cancel": "Batal",
+    "close": "Tutup",
+    "back": "Kembali",
+    "failed": "Gagal memproses. Coba lagi.",
+    "search": "Cari"
+  },
+  "page": {
+    "title": "Usulan Pembayaran",
+    "description": "Bayar tagihan pemasok yang jatuh tempo sekaligus: usulkan, setujui, proses, lalu unggah file transfer ke bank."
+  },
+  "status": {
+    "Draft": "Draf",
+    "Approved": "Disetujui",
+    "Paid": "Dibayar",
+    "Cancelled": "Dibatalkan"
+  },
+  "list": {
+    "tableLabel": "Usulan pembayaran",
+    "itemLabel": "usulan",
+    "allStatuses": "Semua status",
+    "create": "Usulan baru",
+    "payOn": "Bayar {{date}}",
+    "cols": {
+      "number": "Nomor",
+      "account": "Dari akun",
+      "suppliers": "Pemasok",
+      "total": "Total",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "Belum ada usulan pembayaran",
+      "description": "Buat usulan dari tagihan pemasok yang jatuh tempo."
+    },
+    "searchPlaceholder": "Cari nomor usulan atau pemasok"
+  },
+  "create": {
+    "description": "Pilih batas jatuh tempo; pemasok dengan tagihan sampai tanggal itu tampil di bawah. Nilai bayar bisa diubah per pemasok.",
+    "dueUntil": "Jatuh tempo sampai",
+    "paymentDate": "Tanggal bayar",
+    "account": "Bayar dari akun",
+    "tableLabel": "Pemasok yang jatuh tempo",
+    "pick": "Pilih",
+    "pickFor": "Pilih {{name}}",
+    "amountFor": "Nilai bayar {{name}}",
+    "cols": {
+      "supplier": "Pemasok",
+      "due": "Jatuh tempo",
+      "amount": "Dibayar",
+      "bank": "Rekening tujuan"
+    },
+    "invoices": "{{count}} invoice",
+    "totalOpen": "total terbuka {{amount}}",
+    "noBank": "Rekening belum ada",
+    "addBank": "Tambah rekening",
+    "editBank": "Ubah",
+    "empty": "Tidak ada tagihan pemasok yang jatuh tempo sampai tanggal itu.",
+    "fifo": "Pembayaran dialokasikan ke invoice terlama dulu.",
+    "total": "{{count}} pemasok · {{amount}}",
+    "notes": "Catatan",
+    "submit": "Buat usulan",
+    "created": "Usulan {{number}} dibuat."
+  },
+  "detail": {
+    "loading": "Memuat…",
+    "summary": "Bayar {{date}} dari {{account}} · jatuh tempo s.d. {{due}}",
+    "tableLabel": "Baris usulan pembayaran",
+    "payment": "Pembayaran",
+    "open": "sisa tagihan {{amount}}",
+    "missingBank": "Ada pemasok tanpa rekening. Lengkapi rekeningnya, lalu klik Ambil ulang rekening sebelum disetujui.",
+    "refreshBanks": "Ambil ulang rekening",
+    "approve": "Setujui",
+    "reopen": "Buka kembali",
+    "pay": "Proses pembayaran",
+    "cancel": "Batalkan usulan",
+    "cancelConfirm": "Batalkan",
+    "cancelReason": "Alasan pembatalan",
+    "cancelled": "Dibatalkan: {{reason}}",
+    "bankFile": "Unduh file bank (CSV)",
+    "downloadFailed": "File bank gagal diunduh.",
+    "audit": "Dibuat oleh {{created}}",
+    "approvedBy": "disetujui oleh {{name}}",
+    "done": {
+      "approve": "Usulan disetujui.",
+      "reopen": "Usulan dibuka kembali.",
+      "pay": "Pembayaran dibuat untuk semua pemasok.",
+      "cancel": "Usulan dibatalkan.",
+      "resave": "Rekening pemasok diperbarui."
+    }
+  },
+  "bank": {
+    "title": "Rekening {{name}}",
+    "description": "Rekening utama dipakai sebagai tujuan transfer di usulan pembayaran.",
+    "default": "utama",
+    "makeDefault": "Jadikan rekening utama {{number}}",
+    "remove": "Hapus rekening {{number}}",
+    "empty": "Belum ada rekening.",
+    "bankName": "Bank",
+    "bankCode": "Kode bank",
+    "accountNumber": "Nomor rekening",
+    "accountName": "Atas nama",
+    "add": "Tambah rekening",
+    "update": "Simpan perubahan",
+    "saved": "Rekening disimpan.",
+    "deleted": "Rekening dihapus."
+  }
+}

@@ -83,6 +83,8 @@ public class ErpProductionRunEditService {
         }
         String runNumber = oldRun.getRunNumber();
         String previousTollOrderId = oldRun.getTollOrderId();
+        String previousProductionOrderId = oldRun.getProductionOrderId();
+        support.assertProductionOrder(body, previousProductionOrderId);
 
         Set<String> affected = support.reverseRunMovements(runId, body.negativeStock(), body.negativeStockReason(), true);
         // WAC di-replay dari gerakan aktif tersisa (termasuk item input: stok yang dipulihkan mengubah
@@ -161,6 +163,7 @@ public class ErpProductionRunEditService {
 
         support.persistChildren(oldRun, body, warehouseId, snaps, hpp, stamps);
         support.refreshTollStatus(previousTollOrderId, oldRun.getTollOrderId());
+        support.refreshProductionOrders(previousProductionOrderId, oldRun.getProductionOrderId());
         return new PostedRun(runId, runNumber);
     }
 

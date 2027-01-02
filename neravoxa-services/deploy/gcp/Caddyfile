@@ -1,0 +1,25 @@
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Endpoint actuator gateway (rute, metrik Prometheus) tidak dibuka ke internet.
+	@actuator path /actuator /actuator/*
+	handle @actuator {
+		respond 404
+	}
+
+	# API dan berkas unggahan → gateway (rute gateway: /api/**, /uploads/**).
+	@api path /api/* /uploads/*
+	handle @api {
+		reverse_proxy gateway:8080
+	}
+
+	# Selebihnya aplikasi web (SPA) dari container ui. Rute klien (React Router) dijawab index.html oleh nginx.
+	handle {
+		header {
+			X-Content-Type-Options nosniff
+			X-Frame-Options SAMEORIGIN
+			Referrer-Policy strict-origin-when-cross-origin
+		}
+		reverse_proxy ui:80
+	}
+}

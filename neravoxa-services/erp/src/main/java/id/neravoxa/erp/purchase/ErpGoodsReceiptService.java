@@ -1,6 +1,7 @@
 package id.neravoxa.erp.purchase;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import id.neravoxa.erp.bonded.ErpKbGuard;
 import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.core.ErpException;
 import id.neravoxa.erp.core.ErpTx;
@@ -76,6 +77,7 @@ public class ErpGoodsReceiptService {
     private final ErpWarehouseStockService stock;
     private final ErpCogsService cogs;
     private final CustomerStockLedger customerStock;
+    private final ErpKbGuard kbGuard;
     private final ErpTollOrderService tollOrders;
 
     @PersistenceContext(unitName = "erp")
@@ -352,6 +354,7 @@ public class ErpGoodsReceiptService {
             throw ErpException.business(
                     "STT ini adalah backfill otomatis dari PI lama. Untuk membatalkan, batalkan invoice pembelian asal.");
         }
+        kbGuard.assertNotLinked(ErpKbGuard.GOODS_RECEIPT, sttId, "STT " + stt.getSttNumber());
 
         // Blok bila PI tertaut sudah ada pembayaran / masih Submitted.
         if (has(stt.getInvoiceId())) {

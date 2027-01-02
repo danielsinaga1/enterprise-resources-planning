@@ -1,0 +1,184 @@
+{
+  "common": {
+    "search": "Cari",
+    "cancel": "Batal",
+    "saving": "Menyimpan…",
+    "failed": "Terjadi kesalahan. Coba lagi."
+  },
+  "page": {
+    "title": "Jadwal Kirim",
+    "tabsLabel": "Bagian jadwal kirim",
+    "tabs": {
+      "plan": "Rencana kirim",
+      "performance": "Ketepatan kirim"
+    },
+    "description": {
+      "plan": "Jadwal kirim Sales Order yang belum terkirim, urut tanggal rencana, dengan kecukupan stok saat ini.",
+      "performance": "Berapa banyak jadwal yang terkirim penuh tepat waktu, per bulan dan per pelanggan."
+    }
+  },
+  "status": {
+    "Delivered": "Terkirim",
+    "deliveredLate_one": "Terkirim, terlambat {{count}} hari",
+    "deliveredLate_other": "Terkirim, terlambat {{count}} hari",
+    "overdueDays_one": "Terlambat {{count}} hari",
+    "overdueDays_other": "Terlambat {{count}} hari",
+    "DueToday": "Hari ini",
+    "Soon": "7 hari ke depan",
+    "Upcoming": "Akan datang",
+    "Unscheduled": "Tanpa tanggal",
+    "partial": "sebagian terkirim"
+  },
+  "cols": {
+    "plannedDate": "Tanggal rencana",
+    "quantity": "Jadwal",
+    "delivered": "Terkirim",
+    "status": "Status",
+    "order": "Sales Order",
+    "customer": "Pelanggan",
+    "item": "Barang",
+    "remaining": "Sisa kirim",
+    "stock": "Stok"
+  },
+  "section": {
+    "title": "Jadwal kirim",
+    "edit": "Atur jadwal kirim",
+    "tableLabel": "Jadwal kirim per baris barang",
+    "explicit_one": "{{count}} jadwal",
+    "explicit_other": "{{count}} jadwal",
+    "followsOrder": "ikut tanggal kirim SO",
+    "completed": "Lengkap {{date}} · {{number}}",
+    "history_one": "Riwayat perubahan jadwal ({{count}})",
+    "history_other": "Riwayat perubahan jadwal ({{count}})",
+    "reason": "Alasan: {{reason}}",
+    "logDefault": "ikut tanggal kirim SO"
+  },
+  "dialog": {
+    "title": "Jadwal kirim {{number}}",
+    "description": "Tiap baris barang bisa ikut tanggal kirim SO atau dipecah ke beberapa tanggal. Total jadwal harus sama dengan kuantitas pesanan. Kiriman (Surat Jalan) dihitung untuk jadwal paling awal lebih dulu.",
+    "ordered": "Dipesan {{quantity}} {{unit}}",
+    "delivered": "terkirim {{quantity}} {{unit}}",
+    "followsOrder": "Ikut tanggal kirim SO: {{date}}.",
+    "noDate": "Tanpa tanggal",
+    "custom": "Atur tanggal sendiri",
+    "useDefault": "Ikut tanggal kirim SO",
+    "rowDate": "Tanggal kirim {{n}}",
+    "rowQty": "Kuantitas {{n}} ({{unit}})",
+    "rowNotes": "Catatan {{n}}",
+    "removeRow": "Hapus jadwal {{n}} {{item}}",
+    "addRow": "Tambah tanggal",
+    "balanced": "Terjadwal {{quantity}} {{unit}}, sudah sama dengan pesanan.",
+    "short": "Terjadwal {{quantity}} dari {{ordered}} {{unit}}: kurang {{diff}} {{unit}}.",
+    "over": "Terjadwal {{quantity}} dari {{ordered}} {{unit}}: lebih {{diff}} {{unit}}.",
+    "split": {
+      "open": "Bagi rata",
+      "count": "Jumlah kiriman",
+      "start": "Kiriman pertama",
+      "every": "Jarak antarkiriman",
+      "Weekly": "Tiap minggu",
+      "Biweekly": "Tiap 2 minggu",
+      "Monthly": "Tiap bulan",
+      "apply": "Terapkan"
+    },
+    "reason": "Alasan perubahan",
+    "reasonHint": "Sales Order sudah disubmit, jadi perubahan janji kirim dicatat beserta alasannya (mis. permintaan pelanggan, stok terlambat).",
+    "save": "Simpan jadwal",
+    "saved": "Jadwal kirim disimpan.",
+    "errors": {
+      "noRows": "{{item}}: tambahkan minimal satu tanggal, atau pilih Ikut tanggal kirim SO.",
+      "dateRequired": "{{item}}: tanggal kirim wajib diisi.",
+      "qtyPositive": "{{item}}: kuantitas harus lebih dari 0.",
+      "beforeOrder": "{{item}}: tanggal kirim tidak boleh sebelum tanggal Sales Order ({{date}}).",
+      "duplicateDate": "{{item}}: ada tanggal kirim yang sama; gabungkan kuantitasnya.",
+      "total": "{{item}}: total jadwal {{total}} {{unit}} harus sama dengan pesanan {{quantity}} {{unit}}."
+    }
+  },
+  "generate": {
+    "hint": "Isi kuantitas dengan sisa jadwal yang jatuh tempo sampai tanggal Surat Jalan.",
+    "fill": "Isi sesuai jadwal",
+    "due": "Jadwal s.d. {{date}}"
+  },
+  "plan": {
+    "hint": "Jadwal dari Sales Order yang sudah disubmit dan belum terkirim penuh. Stok saat ini dibagikan ke jadwal paling awal lebih dulu; barang masuk yang belum diterima tidak dihitung.",
+    "summaryLabel": "Ringkasan jadwal kirim",
+    "cards": {
+      "overdue": "Terlambat",
+      "dueToday": "Hari ini",
+      "soon": "7 hari ke depan",
+      "upcoming": "Akan datang",
+      "unscheduled": "Tanpa tanggal",
+      "short": "Stok kurang",
+      "shortHint": "jadwal belum tertutup stok"
+    },
+    "orders_one": "{{count}} SO",
+    "orders_other": "{{count}} SO",
+    "searchPlaceholder": "Cari nomor SO, pelanggan, PO pelanggan, atau barang",
+    "allOpen": "Semua status",
+    "filter": {
+      "Overdue": "Terlambat",
+      "DueToday": "Hari ini",
+      "Soon": "7 hari ke depan",
+      "Upcoming": "Akan datang",
+      "Unscheduled": "Tanpa tanggal",
+      "Short": "Stok kurang"
+    },
+    "allCustomers": "Semua pelanggan",
+    "customerSearch": "Cari pelanggan",
+    "customerRef": "PO {{ref}}",
+    "mobileRemaining": "Sisa {{quantity}} {{unit}}",
+    "partialOf": "terkirim {{delivered}} dari {{quantity}}",
+    "noStockItem": "Bukan barang stok",
+    "short": "Kurang {{quantity}} {{unit}}",
+    "enough": "Cukup",
+    "onHand": "Stok {{quantity}} {{unit}}",
+    "tableLabel": "Rencana kirim",
+    "itemLabel": "jadwal",
+    "empty": {
+      "title": "Tidak ada jadwal kirim terbuka",
+      "description": "Semua Sales Order yang disubmit sudah terkirim, atau tidak ada yang cocok dengan filter."
+    }
+  },
+  "perf": {
+    "hint": "Jadwal bertanggal rencana dalam periode. Tepat waktu = terkirim penuh paling lambat tanggal rencana ditambah toleransi. Jadwal yang belum jatuh tempo tidak ikut dihitung.",
+    "from": "Rencana dari",
+    "to": "Sampai",
+    "tolerance": "Toleransi terlambat",
+    "toleranceDays_zero": "Tanpa toleransi",
+    "toleranceDays_one": "{{count}} hari",
+    "toleranceDays_other": "{{count}} hari",
+    "cards": {
+      "onTimePct": "Tepat waktu",
+      "measured_one": "dari {{count}} jadwal yang dinilai",
+      "measured_other": "dari {{count}} jadwal yang dinilai",
+      "onTime": "Terkirim tepat waktu",
+      "late": "Terkirim terlambat",
+      "openLate": "Belum terkirim, lewat tanggal",
+      "avgDaysLate": "Rata-rata keterlambatan"
+    },
+    "days_one": "{{days}} hari",
+    "days_other": "{{days}} hari",
+    "cols": {
+      "month": "Bulan rencana",
+      "onTime": "Tepat",
+      "late": "Terlambat",
+      "openLate": "Belum & lewat",
+      "notDue": "Belum jatuh tempo",
+      "onTimePct": "Tepat waktu",
+      "completed": "Terkirim lengkap",
+      "daysLate": "Hari terlambat"
+    },
+    "byMonth": "Ketepatan kirim per bulan",
+    "byCustomer": "Ketepatan kirim per pelanggan",
+    "avgLate": "rata-rata terlambat {{days}} hari",
+    "lateTitle_one": "Jadwal terlambat ({{count}})",
+    "lateTitle_other": "Jadwal terlambat ({{count}})",
+    "noLate": "Tidak ada jadwal terlambat di periode ini.",
+    "notDelivered": "Belum lengkap · terkirim {{delivered}} {{unit}}",
+    "empty": "Tidak ada jadwal kirim bertanggal rencana di periode ini."
+  },
+  "list": {
+    "next": "Kirim berikutnya {{date}}",
+    "overdue_one": "{{count}} jadwal terlambat",
+    "overdue_other": "{{count}} jadwal terlambat"
+  }
+}

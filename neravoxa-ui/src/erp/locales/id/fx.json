@@ -1,0 +1,172 @@
+{
+  "page": {
+    "title": "Valas & Kurs",
+    "tabsLabel": "Bagian valas",
+    "tabs": {
+      "rates": "Kurs",
+      "documents": "Dokumen valas",
+      "revaluation": "Revaluasi"
+    },
+    "description": {
+      "rates": "Kurs harian per mata uang. Kurs yang dipakai adalah kurs terakhir sampai tanggal transaksi.",
+      "documents": "Invoice jual/beli bernilai valas. Pelunasan mencatat selisih kurs terealisasi otomatis.",
+      "revaluation": "Revaluasi akhir bulan saldo valas yang masih terbuka, dibalik otomatis tanggal 1 bulan berikutnya."
+    }
+  },
+  "common": {
+    "cancel": "Batal",
+    "close": "Tutup",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "actions": "Aksi",
+    "failed": "Gagal memproses. Coba lagi.",
+    "search": "Cari"
+  },
+  "docTypes": {
+    "SalesInvoice": "Invoice penjualan",
+    "PurchaseInvoice": "Invoice pembelian"
+  },
+  "sources": {
+    "Manual": "Manual",
+    "BI": "Kurs BI (JISDOR)",
+    "KMK": "Kurs pajak (KMK)"
+  },
+  "currencies": {
+    "title": "Mata uang",
+    "add": "Tambah mata uang",
+    "cols": {
+      "code": "Kode",
+      "name": "Nama",
+      "latest": "Kurs terakhir",
+      "status": "Status"
+    },
+    "noRate": "Belum ada kurs",
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "editFor": "Ubah mata uang {{code}}",
+    "editTitle": "Ubah {{code}}",
+    "saved": "Mata uang disimpan.",
+    "description": "Kode ISO 4217 tiga huruf. Mata uang nonaktif tidak bisa dipakai untuk kurs atau dokumen baru.",
+    "codeHint": "Mis. USD, EUR, SGD.",
+    "symbol": "Simbol",
+    "decimals": "Jumlah desimal"
+  },
+  "rates": {
+    "title": "Kurs harian",
+    "hint": "Isi kurs setiap ada transaksi valas dan di akhir bulan untuk revaluasi. Kurs mata uang dan tanggal yang sama akan ditimpa.",
+    "add": "Tambah kurs",
+    "addDescription": "Nilai 1 unit mata uang asing dalam Rupiah.",
+    "rateLabel": "Kurs (Rp per 1 {{code}})",
+    "allCurrencies": "Semua mata uang",
+    "searchPlaceholder": "Cari mata uang, sumber, atau catatan",
+    "tableLabel": "Daftar kurs",
+    "itemLabel": "kurs",
+    "cols": {
+      "date": "Tanggal",
+      "currency": "Mata uang",
+      "rate": "Kurs (Rp)",
+      "source": "Sumber",
+      "notes": "Catatan"
+    },
+    "empty": {
+      "title": "Belum ada kurs",
+      "description": "Tambahkan kurs harian sebelum menandai invoice valas."
+    },
+    "actionsFor": "Aksi untuk kurs {{currency}} {{date}}",
+    "saved": "Kurs disimpan.",
+    "deleted": "Kurs dihapus.",
+    "deleteTitle": "Hapus kurs?",
+    "deleteDescription": "Kurs {{currency}} tanggal {{date}} ({{rate}}) akan dihapus. Kurs yang sudah dipakai dokumen valas tidak bisa dihapus."
+  },
+  "docs": {
+    "hint": "Tandai invoice yang ditagih/dibayar dalam valas. Nilai buku tetap Rupiah sesuai kurs dokumen; sisa valas dihitung dari sisa Rupiah.",
+    "searchPlaceholder": "Cari nomor invoice atau pihak",
+    "type": "Jenis dokumen",
+    "allTypes": "Semua jenis",
+    "register": "Tandai invoice valas",
+    "registerDescription": "Hanya invoice yang belum dibayar. Kurs diambil dari tabel kurs per tanggal invoice, atau isi total valas sesuai dokumen.",
+    "registerConfirm": "Tandai",
+    "registered": "{{number}} ditandai sebagai invoice valas.",
+    "currency": "Mata uang",
+    "invoice": "Invoice",
+    "invoicePlaceholder": "Pilih invoice terbuka",
+    "basis": "Dasar perhitungan",
+    "byRate": "Kurs dokumen",
+    "byForeign": "Total valas di dokumen",
+    "rate": "Kurs dokumen (Rp)",
+    "foreignTotal": "Total di dokumen ({{code}})",
+    "rateFromTable": "Kurs tabel: {{rate}} per {{date}}",
+    "noRate": "Belum ada kurs sampai tanggal ini; isi manual.",
+    "summary": "{{idr}} = {{fc}} @ {{rate}}",
+    "tableLabel": "Daftar dokumen valas",
+    "itemLabel": "dokumen",
+    "cols": {
+      "document": "Dokumen",
+      "party": "Pihak",
+      "total": "Total valas",
+      "outstanding": "Sisa",
+      "realized": "Selisih kurs terealisasi"
+    },
+    "empty": {
+      "title": "Belum ada dokumen valas",
+      "description": "Tandai invoice jual/beli yang bernilai valas agar pelunasan dan revaluasinya dihitung."
+    }
+  },
+  "detail": {
+    "loading": "Memuat…",
+    "summary": "Total {{total}} @ {{rate}} = {{idr}}. Sisa {{open}}.",
+    "history": "Riwayat pelunasan",
+    "cols": {
+      "date": "Tanggal",
+      "amount": "Jumlah valas",
+      "rate": "Kurs bayar",
+      "idr": "Rupiah dibayar",
+      "gain": "Laba/(rugi) kurs"
+    },
+    "noSettlements": "Belum ada pelunasan.",
+    "settleTitle": "Catat pelunasan valas",
+    "amountLabel": "Jumlah ({{code}})",
+    "amountHint": "Kosongkan untuk melunasi seluruh sisa.",
+    "payRate": "Kurs bayar (Rp)",
+    "toAccount": "Masuk ke akun",
+    "fromAccount": "Bayar dari akun",
+    "preview": "Rupiah dibayar {{idr}}, nilai buku {{book}}.",
+    "gain": "Laba kurs {{amount}}.",
+    "loss": "Rugi kurs {{amount}}.",
+    "settle": "Catat pelunasan",
+    "settled": "Pelunasan valas dicatat.",
+    "unregister": "Hapus tanda valas",
+    "unregisterTitle": "Hapus tanda valas?",
+    "unregistered": "Tanda valas dihapus.",
+    "unregisterDescription": "Invoice tetap ada dalam Rupiah; hanya informasi valasnya yang dihapus."
+  },
+  "reval": {
+    "title": "Revaluasi akhir bulan",
+    "hint": "Sisa valas dinilai ulang dengan kurs penutup (kurs terakhir sampai akhir bulan). Selisihnya dicatat ke laba/rugi kurs belum terealisasi dan dibalik tanggal 1 bulan berikutnya.",
+    "period": "Periode",
+    "post": "Posting revaluasi",
+    "posted": "Revaluasi diposting ({{journal}}, jurnal balik {{reversal}}).",
+    "alreadyPosted": "Revaluasi periode {{period}} sudah diposting.",
+    "missingRates": "Belum ada kurs {{currencies}} sampai {{date}}. Isi kurs dulu di tab Kurs.",
+    "closingRates": "Kurs penutup per {{date}}:",
+    "tableLabel": "Pratinjau revaluasi",
+    "cols": {
+      "book": "Nilai buku",
+      "revalued": "Nilai kurs penutup",
+      "diff": "Laba/(rugi)",
+      "gain": "Laba",
+      "loss": "Rugi",
+      "journals": "Jurnal",
+      "by": "Oleh"
+    },
+    "empty": "Tidak ada saldo valas terbuka pada periode ini.",
+    "totals": "Laba {{gain}} · rugi {{loss}} · bersih",
+    "history": "Riwayat revaluasi",
+    "docCount_one": "{{count}} dokumen",
+    "docCount_other": "{{count}} dokumen",
+    "reversal": "balik",
+    "noHistory": "Belum ada revaluasi.",
+    "confirmTitle": "Posting revaluasi {{period}}?",
+    "confirmDescription": "{{count}} dokumen, selisih bersih {{net}}. Jurnal balik dibuat otomatis tanggal 1 bulan berikutnya. Revaluasi satu periode hanya bisa sekali."
+  }
+}

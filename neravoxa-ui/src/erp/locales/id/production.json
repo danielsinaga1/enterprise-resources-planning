@@ -435,7 +435,10 @@
     },
     "warehouse": "Gudang",
     "warehousePlaceholder": "Pilih gudang produksi…",
-    "saveAndPost": "Simpan & Posting"
+    "saveAndPost": "Simpan & Posting",
+    "productionOrder": "Perintah produksi (SPK)",
+    "productionOrderNone": "Tanpa SPK",
+    "productionOrderHint": "Hasil utama harus produk SPK; hasil & pemakaian bahan run ini dihitung ke SPK tersebut."
   },
   "productionRunsTab": {
     "actions": {

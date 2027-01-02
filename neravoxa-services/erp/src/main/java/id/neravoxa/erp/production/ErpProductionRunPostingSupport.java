@@ -80,6 +80,7 @@ public class ErpProductionRunPostingSupport {
     private final ErpSystemAccountService systemAccounts;
     private final CustomerStockLedger customerStock;
     private final ErpTollOrderService tollOrders;
+    private final id.neravoxa.erp.manufacturing.ErpProductionOrderLink productionOrders;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -300,6 +301,7 @@ public class ErpProductionRunPostingSupport {
         run.setReferenceId(blankToNull(body.referenceId()));
         run.setReferenceNumber(blankToNull(body.referenceNumber()));
         run.setTollOrderId(blankToNull(body.tollOrderId()));
+        run.setProductionOrderId(blankToNull(body.productionOrderId()));
         run.setYieldPct(yieldPct(body));
         // Kolom OEE; machineId/startAt/endAt tunggal hanya disimpan (kompatibilitas), tidak dipakai OEE.
         run.setMachineId(body.machineId());
@@ -597,6 +599,24 @@ public class ErpProductionRunPostingSupport {
      */
     public ErpTollOrderService.OrderRef tollOrder(ProductionRunRequest body) {
         return isToll(body) ? tollOrders.requireUsable(body.tollOrderId(), null, ErpTollOrderService.Use.PROCESS) : null;
+    }
+
+    /** Item hasil utama (bukan produk samping) sebuah body run. */
+    static List<String> mainOutputItemIds(ProductionRunRequest body) {
+        return body.outputs().stream().filter(o -> !o.byProduct()).map(OutputLine::itemId).toList();
+    }
+
+    /**
+     * Perintah produksi (SPK) run ini: ada, berstatus Released/InProgress (kecuali run lama yang tetap pada SPK yang
+     * sama), hasil utamanya produk SPK, dan bukan run maklon.
+     */
+    public void assertProductionOrder(ProductionRunRequest body, String previousOrderId) {
+        productionOrders.assertUsableForRun(body.productionOrderId(), previousOrderId, body.tollOrderId(), mainOutputItemIds(body));
+    }
+
+    /** Status SPK Released/InProgress diselaraskan setelah run dibuat/diedit/dibatalkan. */
+    public void refreshProductionOrders(String... orderIds) {
+        productionOrders.refreshStatus(orderIds);
     }
 
     /** Status order Open/InProgress diselaraskan setelah run dibuat/diedit/dibatalkan. */

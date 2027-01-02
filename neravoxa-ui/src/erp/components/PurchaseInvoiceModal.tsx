@@ -19,6 +19,8 @@ import { defaultItem, computeLine, type InvoiceItem } from './purchase/invoice-i
 import { ThreeWayMatchPanel } from './purchase/ThreeWayMatchPanel';
 import { useMatchPreview } from './purchase/useMatchPreview';
 import { hasMatchVariance } from './purchase/three-way-match';
+import { defaultRate, lineDefault, usePphDefaults } from './purchase/usePphDefaults';
+import { useProjectOptions } from '@/components/project/common';
 
 const MAX_ATTACHMENTS = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -46,8 +48,14 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
   const [dueDate, setDueDate] = useState(() => prefill?.dueDate ?? new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]);
   const [partyId, setPartyId] = useState(prefill?.partyId ?? '');
   const [notes, setNotes] = useState(prefill?.notes ?? '');
+  const { t: tp } = useTranslation('project');
+  const { data: projectOptions } = useProjectOptions();
+  const [projectId, setProjectId] = useState('');
+  const [projectActivityId, setProjectActivityId] = useState('');
   const [biayaLain, setBiayaLain] = useState(prefill?.biayaLain ?? 0);
   const [items, setItems] = useState<InvoiceItem[]>(prefill?.items && prefill.items.length > 0 ? prefill.items : [defaultItem()]);
+  // Baris yang PPh %-nya diisi pengguna (atau berasal dari invoice/pengajuan yang dibuka ulang) tidak ditimpa PPh otomatis.
+  const [pphTouched, setPphTouched] = useState<Set<string>>(() => new Set((prefill?.items ?? []).map((i) => i.id)));
 
   // Reset state when prefill changes (e.g. user edits a different invoice)
   React.useEffect(() => {
@@ -58,6 +66,7 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
       setNotes(prefill.notes ?? '');
       setBiayaLain(prefill.biayaLain ?? 0);
       if (prefill.items && prefill.items.length > 0) setItems(prefill.items);
+      setPphTouched(new Set((prefill.items ?? []).map((i) => i.id)));
     }
   }, [isOpen, prefill]);
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
@@ -200,8 +209,11 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
       setDueDate(new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]);
       setPartyId('');
       setNotes('');
+      setProjectId('');
+      setProjectActivityId('');
       setBiayaLain(0);
       setItems([defaultItem()]);
+      setPphTouched(new Set());
       setStagedFiles([]);
       setError('');
       onClose();
@@ -213,6 +225,7 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
   const addServiceItem = () => setItems([...items, defaultItem('service')]);
   const removeItem = (i: number) => setItems(items.filter((_, idx) => idx !== i));
   const updateItem = (i: number, field: keyof InvoiceItem, value: any) => {
+    if (field === 'pphPct') setPphTouched((prev) => new Set(prev).add(items[i].id));
     const next = [...items];
     next[i] = { ...next[i], [field]: value };
     // Auto-derive timbanganDiterima when refaksi/timbanganTruk change
@@ -257,6 +270,37 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
   const removeStagedFile = (idx: number) => setStagedFiles(stagedFiles.filter((_, i) => i !== idx));
 
   const lineCalcs = useMemo(() => items.map(computeLine), [items]);
+
+  // PPh otomatis: aturan pemasok × barang → jenis PPh barang (baris barang), default pemasok (baris jasa).
+  const pph = usePphDefaults(partyId, items.map((i) => i.inventoryItemId));
+  const pphLinesKey = items.map((i) => `${i.id}:${i.inventoryItemId}:${i.itemType}`).join('|');
+  React.useEffect(() => {
+    const d = pph.data;
+    if (!d || d.partyId !== partyId) return;
+    setItems((cur) => {
+      let changed = false;
+      const next = cur.map((it) => {
+        if (pphTouched.has(it.id)) return it;
+        const rate = defaultRate(lineDefault(d, it));
+        if (it.pphPct === rate) return it;
+        changed = true;
+        return { ...it, pphPct: rate };
+      });
+      return changed ? next : cur;
+    });
+  }, [pph.data, partyId, pphTouched, pphLinesKey]);
+  const pphHints = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const it of items) {
+      const def = pphTouched.has(it.id) ? null : lineDefault(pph.data, it);
+      if (!def) continue;
+      const source = t(`lineEditor.pphSource.${def.source}`);
+      out[it.id] = def.source === 'party-item-exempt'
+        ? t('lineEditor.pphAutoExempt', { source })
+        : t('lineEditor.pphAutoRate', { code: def.code ?? '', rate: formatNumber(Number(def.rate), { maxDecimals: 2 }), source });
+    }
+    return out;
+  }, [items, pph.data, pphTouched, t]);
   const subtotalItems = lineCalcs.reduce((s, c) => s + c.hargaAkhir, 0);
   const totalPpn = lineCalcs.reduce((s, c) => s + c.ppn, 0);
   const totalPph = lineCalcs.reduce((s, c) => s + c.pph, 0);
@@ -316,7 +360,8 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
   const matchQuery = useMatchPreview(isOpen ? matchItems : null);
   const [confirmVariance, setConfirmVariance] = useState(false);
   const submitPayload = () =>
-    mutation.mutate({ date: invoiceDate, dueDate, partyId, notes, biayaLain, items: payloadItems });
+    mutation.mutate({ date: invoiceDate, dueDate, partyId, notes, biayaLain, items: payloadItems,
+      projectId: projectId || null, projectActivityId: projectId ? projectActivityId || null : null });
   const handleSave = () => {
     // Non-blocking three-way match: ask once when a line exceeds tolerance.
     if (hasMatchVariance(matchQuery.data)) setConfirmVariance(true);
@@ -449,6 +494,7 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
           lineCalcs={lineCalcs}
           inventoryItems={inventoryItems}
           onUpdate={(i, field, value) => updateItem(i, field, value)}
+          pphHints={pphHints}
           onSelectInventory={selectInventoryItem}
           onRemove={removeItem}
           onAddMaterial={addItem}
@@ -506,9 +552,25 @@ const PurchaseInvoiceModal: React.FC<PurchaseInvoiceModalProps> = ({ isOpen, onC
         </section>
 
         <div className="grid grid-cols-1 items-start gap-4 sm:gap-8 md:grid-cols-2">
-          <Field label={t('invoiceForm.notes')}>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('invoiceForm.notesPlaceholder')} rows={4} className="resize-none" />
-          </Field>
+          <div className="min-w-0 space-y-3">
+            <Field label={t('invoiceForm.notes')}>
+              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('invoiceForm.notesPlaceholder')} rows={4} className="resize-none" />
+            </Field>
+            {(projectOptions ?? []).length > 0 && (
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label={tp('pickers.invoiceProject')} hint={tp('pickers.invoiceProjectHint')}>
+                  <OptionPicker value={projectId} onChange={(v) => { setProjectId(v); setProjectActivityId(''); }} emptyLabel={tp('pickers.noProject')}
+                    options={(projectOptions ?? []).map((o) => ({ value: o.id, label: `${o.projectNumber} · ${o.name}` }))} placeholder={tp('pickers.noProject')} />
+                </Field>
+                {projectId && (
+                  <Field label={tp('pickers.invoiceActivity')}>
+                    <OptionPicker value={projectActivityId} onChange={setProjectActivityId} emptyLabel={tp('pickers.noActivity')} placeholder={tp('pickers.noActivity')}
+                      options={((projectOptions ?? []).find((o) => o.id === projectId)?.activities ?? []).map((a) => ({ value: a.id, label: `${a.code}. ${a.name}` }))} />
+                  </Field>
+                )}
+              </div>
+            )}
+          </div>
           <dl className="space-y-2 rounded-xl border border-border bg-muted p-4 text-sm" aria-label={t('invoiceForm.summary')}>
             {Object.keys(totalQtyByUnit).length > 0 && (
               <div className="flex justify-between gap-2 text-xs font-medium text-muted-foreground">

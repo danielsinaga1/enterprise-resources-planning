@@ -46,6 +46,10 @@ public class ProductionRun {
     @Column(name = "toll_order_id")
     private String tollOrderId;
 
+    /** Perintah Produksi (SPK) yang dikerjakan run ini (11_manufacturing.sql). */
+    @Column(name = "production_order_id")
+    private String productionOrderId;
+
     @Column(name = "yield_pct", precision = 5, scale = 2)
     private BigDecimal yieldPct;
 

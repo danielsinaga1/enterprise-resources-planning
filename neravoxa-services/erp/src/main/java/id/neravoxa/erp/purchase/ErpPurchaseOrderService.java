@@ -3,6 +3,7 @@ package id.neravoxa.erp.purchase;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.core.ErpException;
+import id.neravoxa.erp.core.ErpJson;
 import id.neravoxa.erp.core.ErpTx;
 import id.neravoxa.erp.core.Money;
 import id.neravoxa.erp.core.accounting.ErpDocumentNumberService;
@@ -17,6 +18,7 @@ import id.neravoxa.erp.entity.PurchaseOrderItem;
 import id.neravoxa.erp.entity.Warehouse;
 import id.neravoxa.erp.purchase.PurchaseRequests.CreatePurchaseOrderRequest;
 import id.neravoxa.erp.purchase.PurchaseRequests.PurchaseOrderItemInput;
+import id.neravoxa.erp.supplier.ErpSupplierApprovalService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
@@ -48,12 +50,26 @@ public class ErpPurchaseOrderService {
 
     private final ErpFiscalYearService fiscalYears;
     private final ErpDocumentNumberService numbers;
+    private final ErpSupplierApprovalService supplierApproval;
+    private final id.neravoxa.erp.contract.ErpContractPoGuard contractGuard;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
 
-    /** Hasil "Ajukan": PO + antrian approval (null bila langsung Submitted). */
-    public record SubmitResult(PurchaseOrder po, ApprovalRequest approvalRequest) {
+    /** Hasil "Ajukan": PO + antrian approval (null bila langsung Submitted) + peringatan pemasok (ASL). */
+    public record SubmitResult(PurchaseOrder po, ApprovalRequest approvalRequest, List<String> supplierWarnings) {
+        public SubmitResult(PurchaseOrder po, ApprovalRequest approvalRequest) {
+            this(po, approvalRequest, List.of());
+        }
+    }
+
+    /** Respons ajukan: PO + approvalRequestId + {@code supplierWarnings} bila ada. */
+    static ObjectNode submitted(SubmitResult r) {
+        ObjectNode n = withApprovalId(r.po(), r.approvalRequest());
+        if (!r.supplierWarnings().isEmpty()) {
+            n.set("supplierWarnings", ErpJson.tree(r.supplierWarnings()));
+        }
+        return n;
     }
 
     /** {@code { ...po, approvalRequestId }} — respons POST / dan POST /:id/submit. */
@@ -92,8 +108,11 @@ public class ErpPurchaseOrderService {
         po.setFiscalYearId(fiscalYear.getId());
         po.setCreatedBy(userId);
         em.persist(po);
-        createItems(po.getId(), body.items(), totals.lines());
+        contractGuard.assertLinesExist(body.items().stream().map(PurchaseOrderItemInput::contractLineId).toList());
+        List<String> itemIds = createItems(po.getId(), body.items(), totals.lines());
         PurchaseDb.flush(em);
+        // Baris dari kontrak payung: tautkan & validasi (harga, sisa komitmen, plafon, masa berlaku, pemasok).
+        contractGuard.applyLinks(po.getId(), itemIds, body.items().stream().map(PurchaseOrderItemInput::contractLineId).toList());
 
         log.info("Purchase order created (draft) poId={} poNumber={} partyId={} grandTotal={} lines={}",
                 po.getId(), poNumber, body.partyId(), totals.grandTotal(), body.items().size());
@@ -101,8 +120,7 @@ public class ErpPurchaseOrderService {
         if ("draft".equals(body.saveAs())) {
             return withApprovalId(po, null);
         }
-        SubmitResult r = submitDraftInTx(po.getId(), userId);
-        return withApprovalId(r.po(), r.approvalRequest());
+        return submitted(submitDraftInTx(po.getId(), userId));
     }
 
     /** POST /:id/submit. */
@@ -110,7 +128,7 @@ public class ErpPurchaseOrderService {
     public ObjectNode submitDraft(String poId, String userId) {
         SubmitResult r = submitDraftInTx(poId, userId);
         log.info("PO draft submitted via API poId={} userId={} pending={}", poId, userId, r.approvalRequest() != null);
-        return withApprovalId(r.po(), r.approvalRequest());
+        return submitted(r);
     }
 
     /**
@@ -128,6 +146,8 @@ public class ErpPurchaseOrderService {
         if (check != null) {
             throw ErpException.business(check);
         }
+        // Daftar Pemasok yang Disetujui: mode Block menolak di sini; mode Warn menjadi peringatan di respons.
+        List<String> supplierWarnings = supplierApproval.checkPurchaseOrder(po.getId());
         BigDecimal grandTotal = Money.nz(po.getGrandTotal()).signum() != 0 ? po.getGrandTotal() : Money.nz(po.getTotalEstimated());
         PurchaseOrderRules.SubmitOutcome outcome = PurchaseOrderRules.resolveSubmitOutcome(
                 PurchaseOrderRules.matchesApprovalRule(activeRules(), grandTotal.doubleValue()));
@@ -138,7 +158,7 @@ public class ErpPurchaseOrderService {
             po.setApprovalStatus(null);
             PurchaseDb.flush(em);
             log.info("Purchase order submitted (no approval rule) poId={} poNumber={}", poId, po.getPoNumber());
-            return new SubmitResult(po, null);
+            return new SubmitResult(po, null, supplierWarnings);
         }
 
         ApprovalRequest request = new ApprovalRequest();
@@ -154,7 +174,7 @@ public class ErpPurchaseOrderService {
         po.setApprovalNote(null);
         PurchaseDb.flush(em);
         log.info("Purchase order queued for approval poId={} poNumber={} requestId={}", poId, po.getPoNumber(), request.getId());
-        return new SubmitResult(po, request);
+        return new SubmitResult(po, request, supplierWarnings);
     }
 
     /** Keputusan approval (dari halaman Approval): approve → Submitted, selain itu kembali ke Draf. */
@@ -290,8 +310,10 @@ public class ErpPurchaseOrderService {
         applyHeader(po, body, totals);
         po.setDate(parsedDate);
         po.setFiscalYearId(fiscalYear.getId());
-        createItems(poId, body.items(), totals.lines());
+        contractGuard.assertLinesExist(body.items().stream().map(PurchaseOrderItemInput::contractLineId).toList());
+        List<String> itemIds = createItems(poId, body.items(), totals.lines());
         PurchaseDb.flush(em);
+        contractGuard.applyLinks(poId, itemIds, body.items().stream().map(PurchaseOrderItemInput::contractLineId).toList());
         log.info("Purchase order updated poId={} poNumber={} grandTotal={} lines={}", poId, po.getPoNumber(),
                 totals.grandTotal(), body.items().size());
         return PurchaseShape.scalars().of(po);
@@ -398,7 +420,8 @@ public class ErpPurchaseOrderService {
         po.setTotalEstimated(totals.grandTotal());
     }
 
-    private void createItems(String poId, List<PurchaseOrderItemInput> items, List<PurchaseCalc.PoLine> lines) {
+    private List<String> createItems(String poId, List<PurchaseOrderItemInput> items, List<PurchaseCalc.PoLine> lines) {
+        List<String> ids = new java.util.ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
             PurchaseOrderItemInput in = items.get(i);
             PurchaseCalc.PoLine line = lines.get(i);
@@ -415,6 +438,8 @@ public class ErpPurchaseOrderService {
             it.setEstimatedAmount(line.amount());
             it.setDescription(in.description());
             em.persist(it);
+            ids.add(it.getId());
         }
+        return ids;
     }
 }

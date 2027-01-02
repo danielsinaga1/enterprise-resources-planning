@@ -1,0 +1,19 @@
+# Berkas yang TIDAK ikut diunggah ke Cloud Build (neravoxa-services/deploy/gcp/02-build.sh).
+# Docker masih memakai .dockerignore. Hasil build lokal dan node_modules tidak dikirim: Cloud Build
+# memasang dependensi sendiri (npm ci) untuk Linux.
+.gcloudignore
+.git
+node_modules/
+dist/
+dist-ssr/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+*.log
+.env
+.env.*
+*.local
+.vscode/
+.idea/

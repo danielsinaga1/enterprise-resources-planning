@@ -6,7 +6,7 @@ import api from '../lib/api';
 import { cn } from '@/lib/utils';
 
 interface AttachmentUploadProps {
-  referenceType: 'payment' | 'journal' | 'purchase_invoice' | 'sales_invoice' | 'sales_order' | 'delivery_order' | 'goods_receipt';
+  referenceType: 'payment' | 'journal' | 'purchase_invoice' | 'sales_invoice' | 'sales_order' | 'delivery_order' | 'goods_receipt' | 'tax_invoice_in' | 'tax_withholding';
   referenceId: string;
 }
 
@@ -111,7 +111,8 @@ const AttachmentUpload: React.FC<AttachmentUploadProps> = ({ referenceType, refe
           <span className="flex items-center justify-center gap-2 py-1">
             <Upload size={16} className="text-muted-foreground" aria-hidden />
             <span className="text-xs text-muted-foreground">
-              {t('attachmentUpload.dropzone')}
+              {/* "Bukti transfer" hanya untuk pembayaran; dokumen lain memakai teks lampiran umum. */}
+              {t(referenceType === 'payment' ? 'attachmentUpload.dropzone' : 'attachmentUpload.dropzoneGeneric')}
             </span>
           </span>
         )}

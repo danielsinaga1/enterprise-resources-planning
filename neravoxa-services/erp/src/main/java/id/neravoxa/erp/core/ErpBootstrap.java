@@ -28,7 +28,7 @@ import java.util.UUID;
  *   <li>Bila {@code app.erp.auto-init=true} (default) dan tabel {@code accounts} belum ada, jalankan
  *       {@code db/erp/01_schema.sql} lalu {@code 02_seed.sql} (salinan sql/erp_service/). Untuk
  *       produksi, skrip yang sama dijalankan manual oleh ops dan auto-init boleh dimatikan.</li>
- *   <li>Skrip tambahan yang idempoten ({@code 03_assistant.sql}, {@code 04_eam_meter.sql}, {@code 05_notification_email.sql}, {@code 06_toll_service.sql}) dijalankan setiap boot bila auto-init
+ *   <li>Skrip tambahan yang idempoten ({@code 03_assistant.sql}, {@code 04_eam_meter.sql}, {@code 05_notification_email.sql}, {@code 06_toll_service.sql}, {@code 07_taxation.sql}, {@code 08_bonded_zone.sql}, {@code 09_purchase_requisition.sql}, {@code 10_lot_bin.sql}) dijalankan setiap boot bila auto-init
  *       aktif, sehingga database lama ikut mendapat tabel baru.</li>
  *   <li>Role ERP bawaan + matriks izin default dibuat bila belum ada (tidak menimpa perubahan admin).</li>
  *   <li>Peringatan di log bila pemetaan akun sistem wajib belum lengkap.</li>
@@ -71,6 +71,31 @@ public class ErpBootstrap {
                 runScript("db/erp/04_eam_meter.sql");
                 runScript("db/erp/05_notification_email.sql");
                 runScript("db/erp/06_toll_service.sql");
+                runScript("db/erp/07_taxation.sql");
+                runScript("db/erp/08_bonded_zone.sql");
+                runScript("db/erp/09_purchase_requisition.sql");
+                runScript("db/erp/10_lot_bin.sql");
+                runScript("db/erp/11_manufacturing.sql");
+                runScript("db/erp/12_quality.sql");
+                runScript("db/erp/13_sales_pricing.sql");
+                runScript("db/erp/14_stock_reservation.sql");
+                runScript("db/erp/15_supplier_approval.sql");
+                runScript("db/erp/16_cost_center_budget.sql");
+                runScript("db/erp/17_payment_run.sql");
+                runScript("db/erp/18_cycle_count.sql");
+                runScript("db/erp/19_multi_currency.sql");
+                runScript("db/erp/20_serial_number.sql");
+                runScript("db/erp/21_routing_capacity.sql");
+                runScript("db/erp/22_kanban.sql");
+                runScript("db/erp/23_quality_improvement.sql");
+                runScript("db/erp/24_consolidation.sql");
+                runScript("db/erp/25_pph_rules_kb_scrap.sql");
+                runScript("db/erp/26_sales_incentives.sql");
+                runScript("db/erp/27_delivery_schedule.sql");
+                runScript("db/erp/28_work_permit_condition.sql");
+                runScript("db/erp/29_purchase_contracts.sql");
+                runScript("db/erp/30_project_accounting.sql");
+                runScript("db/erp/31_document_control.sql");
             }
             if (!tableExists("roles")) {
                 log.warn("ERP: tabel db_erp belum ada. Jalankan sql/erp_service/01_schema.sql & 02_seed.sql.");

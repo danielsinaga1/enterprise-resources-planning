@@ -1,0 +1,182 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "failed": "Something went wrong. Try again.",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "page": {
+    "title": "Cost Centers & Budgets",
+    "tabsLabel": "Cost center and budget sections",
+    "tabs": {
+      "report": "P&L by cost center",
+      "lines": "Journal allocation",
+      "budgets": "Budgets",
+      "setup": "Settings"
+    },
+    "description": {
+      "report": "Revenue and expenses per cost center for a date range.",
+      "lines": "Revenue/expense journal lines and their cost centers; tag the unallocated ones.",
+      "budgets": "Budgets per account and cost center per month, compared with actuals.",
+      "setup": "Cost center list and default cost center per account."
+    }
+  },
+  "range": {
+    "start": "From date",
+    "end": "To date"
+  },
+  "pl": {
+    "tableLabel": "P&L by cost center",
+    "account": "Account",
+    "total": "Total",
+    "untagged": "Unallocated",
+    "net": "Net profit (loss)",
+    "section": {
+      "REVENUE": "Revenue",
+      "EXPENSE": "Expenses"
+    },
+    "subtotal": {
+      "REVENUE": "Total revenue",
+      "EXPENSE": "Total expenses"
+    },
+    "untaggedNote": "{{amount}} of revenue/expenses isn't allocated to a cost center yet.",
+    "openUntagged": "Allocate",
+    "empty": "No revenue or expenses in this range.",
+    "hint": "Figures come from posted journals, same as the P&L report; the \"Unallocated\" column holds lines without a cost center."
+  },
+  "lines": {
+    "show": "Show",
+    "status": {
+      "untagged": "Unallocated",
+      "tagged": "Allocated",
+      "all": "All"
+    },
+    "hint": "Tick lines, then choose a cost center. Lines for accounts with a cost center rule are tagged automatically when posted.",
+    "target": "Target cost center",
+    "clear": "Remove cost center",
+    "apply": "Apply to {{count}} lines",
+    "assigned": "{{count}} lines updated.",
+    "selectAll": "Select all lines",
+    "select": "Select line {{number}}",
+    "tableLabel": "Revenue and expense journal lines",
+    "none": "Unallocated",
+    "cols": {
+      "journal": "Journal",
+      "account": "Account",
+      "amount": "Amount",
+      "costCenter": "Cost center"
+    },
+    "source": {
+      "Manual": "from journal",
+      "Rule": "account rule",
+      "Bulk": "bulk allocated",
+      "null": ""
+    },
+    "summary": "{{count}} lines · {{amount}}",
+    "empty": {
+      "untagged": "Every line in this range is allocated.",
+      "tagged": "No lines allocated yet.",
+      "all": "No lines."
+    }
+  },
+  "budgets": {
+    "hint": "Pick a budget to see its actuals. Approved budgets are locked until reopened.",
+    "create": "New budget",
+    "createDescription": "One budget per name within a fiscal year; can be copied from another budget.",
+    "fiscalYear": "Fiscal year",
+    "name": "Name",
+    "namePlaceholder": "E.g. 2027 plan",
+    "copyFrom": "Copy from",
+    "copyFromHint": "Monthly amounts are copied to the same months in the new fiscal year.",
+    "empty_start": "Start empty",
+    "created": "Budget created.",
+    "saved": "Budget saved.",
+    "loading": "Loading…",
+    "empty": "No budgets yet.",
+    "fy": "Fiscal year {{name}}",
+    "expense": "Expenses",
+    "revenue": "Revenue",
+    "status": {
+      "Draft": "Draft",
+      "Approved": "Approved"
+    },
+    "editorDescription": "Enter monthly amounts, or enter a yearly amount and click Spread. Lines without a cost center are compared with all actuals of the account.",
+    "editorTable": "Monthly budget lines",
+    "editorHint": "Empty or 0 amounts aren't saved.",
+    "cols": {
+      "account": "Account · cost center",
+      "annual": "Yearly",
+      "total": "Total",
+      "actions": "Actions"
+    },
+    "rowAccount": "Account for row {{n}}",
+    "rowCostCenter": "Cost center for row {{n}}",
+    "annualFor": "Yearly amount for row {{n}}",
+    "accountPlaceholder": "Select account",
+    "allCostCenters": "All cost centers",
+    "spread": "Spread",
+    "removeRow": "Remove row {{n}}",
+    "addRow": "Add row",
+    "edit": "Edit budget",
+    "approve": "Approve",
+    "reopen": "Reopen",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this budget?",
+    "done": {
+      "approve": "Budget approved.",
+      "reopen": "Budget reopened.",
+      "delete": "Budget deleted."
+    }
+  },
+  "vs": {
+    "title": "Budget vs actual",
+    "upTo": "Up to month",
+    "summary": "Expenses: budget {{budget}}, actual {{actual}}",
+    "tableLabel": "Budget vs actual details per account",
+    "budget": "Budget",
+    "actual": "Actual",
+    "variance": "Variance",
+    "used": "Used",
+    "over": {
+      "EXPENSE": "Over budget",
+      "REVENUE": "Below target"
+    },
+    "empty": "This budget has no lines yet.",
+    "approvedNote": "Approved by {{name}}.",
+    "hint": "Variance = budget − actual. Red: expenses over budget, or revenue below target."
+  },
+  "setup": {
+    "centers": {
+      "title": "Cost centers",
+      "create": "New cost center",
+      "edit": "Edit cost center",
+      "hint": "This list is shared with Assets & Maintenance and Payment Requests.",
+      "dialogDescription": "Unique code, name, and branch of the cost center.",
+      "code": "Code",
+      "name": "Name",
+      "branch": "Branch",
+      "branchPlaceholder": "Select branch",
+      "active": "Active",
+      "inactive": "Inactive",
+      "saved": "Cost center saved.",
+      "rules": "{{count}} account rules",
+      "empty": "No cost centers yet."
+    },
+    "rules": {
+      "title": "Default cost center per account",
+      "hint": "New journal lines for this account go to its cost center automatically. Existing lines are allocated in the Journal allocation tab.",
+      "account": "Revenue/expense account",
+      "accountPlaceholder": "Select account",
+      "costCenter": "Cost center",
+      "costCenterPlaceholder": "Select cost center",
+      "add": "Save rule",
+      "saved": "Cost center rule saved.",
+      "remove": "Remove rule for {{account}}",
+      "empty": "No rules yet."
+    }
+  },
+  "journal": {
+    "costCenter": "Cost center for row {{n}}",
+    "costCenterPlaceholder": "Cost center (optional)"
+  }
+}

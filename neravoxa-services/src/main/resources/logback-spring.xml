@@ -77,21 +77,24 @@
     <!--
       Async wrapper so Loki I/O never sits on the request thread. neverBlock=true
       means a full queue drops logs instead of stalling the app.
+      The root picks LOKI_SINK_${LOKI_ENABLED} (true/false) — no Janino needed for the toggle.
     -->
-    <appender name="LOKI_ASYNC" class="ch.qos.logback.classic.AsyncAppender">
+    <appender name="LOKI_SINK_true" class="ch.qos.logback.classic.AsyncAppender">
         <appender-ref ref="LOKI"/>
         <queueSize>2048</queueSize>
         <neverBlock>true</neverBlock>
         <discardingThreshold>0</discardingThreshold>
     </appender>
+    <!-- LOKI_ENABLED=false: no log shipping (e.g. a server without Loki), so no connection-refused noise. -->
+    <appender name="LOKI_SINK_false" class="ch.qos.logback.core.helpers.NOPAppender"/>
 
     <logger name="id.neravoxa" level="debug"/>
 
-    <!-- Loki enabled everywhere except the test profile. -->
+    <!-- Loki enabled everywhere except the test profile, unless LOKI_ENABLED=false. -->
     <springProfile name="!test">
         <root level="info">
             <appender-ref ref="CONSOLE"/>
-            <appender-ref ref="LOKI_ASYNC"/>
+            <appender-ref ref="LOKI_SINK_${LOKI_ENABLED:-true}"/>
         </root>
     </springProfile>
 

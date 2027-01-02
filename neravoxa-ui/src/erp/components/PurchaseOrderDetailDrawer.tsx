@@ -17,6 +17,7 @@ import { can, cap } from '../lib/permissions';
 import { usePurchaseOrderPdf } from '../lib/pdf/usePurchaseOrderPdf';
 import { purchaseOrderActions, receiptProgress } from '../lib/purchaseOrderActions';
 import type { PurchaseOrderSource } from './PurchaseOrderModal';
+import { Link } from '@/lib/router';
 import type { GoodsReceiptSourcePO } from './GoodsReceiptModal';
 import type { PurchaseOrderPDFData } from '../lib/pdf/PurchaseOrderPDF';
 import { poDueDate } from '../lib/purchaseOrderCalc';
@@ -409,6 +410,13 @@ const PurchaseOrderDetailDrawer: React.FC<Props> = ({ poId, onClose, onCreateRec
                           <td className="min-w-48 px-3 py-2.5">
                             <p className="text-sm font-medium text-foreground">{it.itemName}</p>
                             {it.description && <p className="text-xs text-muted-foreground">{it.description}</p>}
+                            {it.contractNumber && (
+                              <p className="text-xs text-muted-foreground">
+                                <Link to={`/purchase-contracts?contract=${it.contractId}`} className="text-primary underline-offset-2 hover:underline">
+                                  {t('poDetail.contractLine', { number: it.contractNumber })}
+                                </Link>
+                              </p>
+                            )}
                             {status === 'Submitted' && <LineProgress ordered={ordered} received={received} unit={it.unit} />}
                           </td>
                           <td className="num whitespace-nowrap px-3 py-2.5 text-right text-xs font-medium text-foreground">

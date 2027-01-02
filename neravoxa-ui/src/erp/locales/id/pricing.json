@@ -1,0 +1,311 @@
+{
+  "common": {
+    "cancel": "Batal",
+    "failed": "Gagal memproses. Coba lagi.",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "search": "Cari",
+    "status": "Status"
+  },
+  "page": {
+    "title": "Harga, Diskon & Kredit",
+    "tabsLabel": "Bagian harga, diskon & kredit",
+    "tabs": {
+      "credit": "Batas kredit",
+      "lists": "Daftar harga",
+      "discounts": "Diskon",
+      "settings": "Pengaturan"
+    },
+    "description": {
+      "credit": "Pemakaian kredit tiap pelanggan: piutang ditambah Sales Order yang belum ditagih.",
+      "lists": "Harga jual per barang dan jasa, untuk pelanggan tertentu atau sebagai harga bawaan.",
+      "discounts": "Aturan diskon per pelanggan atau grup pelanggan × barang atau grup barang, digabung dengan diskon daftar harga.",
+      "settings": "Cara batas kredit diberlakukan saat Sales Order diajukan."
+    }
+  },
+  "credit": {
+    "hint": "Klik pelanggan untuk mengatur batas kredit, penahanan kredit, dan daftar harganya. Pelanggan tanpa batas tidak diperiksa.",
+    "searchPlaceholder": "Cari nama pelanggan",
+    "tableLabel": "Batas kredit pelanggan",
+    "itemLabel": "pelanggan",
+    "priceList": "Daftar harga {{code}}",
+    "group": "Grup {{code}}",
+    "salesperson": "Sales {{name}}",
+    "usage": "terpakai {{pct}}%",
+    "saved": "Syarat penjualan pelanggan disimpan.",
+    "cols": {
+      "customer": "Pelanggan",
+      "limit": "Batas kredit",
+      "ar": "Piutang",
+      "openOrders": "SO belum ditagih",
+      "exposure": "Pemakaian",
+      "available": "Sisa",
+      "status": "Status"
+    },
+    "status": {
+      "hold": "Ditahan",
+      "unlimited": "Tanpa batas",
+      "over": "Melebihi batas",
+      "ok": "Dalam batas"
+    },
+    "filter": {
+      "label": "Tampilkan",
+      "all": "Semua",
+      "limited": "Yang punya batas",
+      "over": "Melebihi batas",
+      "hold": "Kredit ditahan"
+    },
+    "empty": {
+      "title": "Tidak ada pelanggan",
+      "description": "Ubah pencarian atau filter."
+    },
+    "dialog": {
+      "description": "Batas kredit, penahanan kredit, dan daftar harga pelanggan ini.",
+      "limit": "Batas kredit (Rp)",
+      "limitHint": "Kosongkan untuk tanpa batas.",
+      "hold": "Tahan kredit pelanggan ini",
+      "holdReason": "Alasan penahanan",
+      "holdReasonPlaceholder": "Mis. giro ditolak, piutang lewat 90 hari",
+      "noCap": "Batas dan penahanan kredit hanya bisa diubah pengelola kredit.",
+      "priceList": "Daftar harga",
+      "priceListHint": "Dipakai untuk harga usulan di Sales Order dan Penawaran.",
+      "defaultList": "Ikuti daftar harga bawaan",
+      "group": "Grup pelanggan",
+      "groupHint": "Dipakai aturan diskon, rebate, dan komisi.",
+      "noGroup": "Tanpa grup",
+      "salesperson": "Sales bawaan",
+      "salespersonHint": "Diisi otomatis di Sales Order; dipakai menghitung komisi invoice.",
+      "noSalesperson": "Tanpa sales"
+    }
+  },
+  "lists": {
+    "hint": "Harga usulan diambil dari daftar harga pelanggan; bila tidak ada, dari daftar bawaan. Pengguna tetap bisa mengubah harga di form.",
+    "searchPlaceholder": "Cari kode atau nama daftar",
+    "tableLabel": "Daftar harga",
+    "itemLabel": "daftar harga",
+    "create": "Daftar harga baru",
+    "editTitle": "Ubah daftar harga",
+    "dialogDescription": "Harga per barang atau jasa. Tingkat kuantitas: harga berlaku mulai kuantitas minimum itu.",
+    "saved": "Daftar harga disimpan.",
+    "deleted": "Daftar harga dihapus.",
+    "delete": "Hapus daftar",
+    "deleteConfirm": "Hapus daftar harga ini?",
+    "deleteHint": "Daftar yang masih dipakai pelanggan tidak bisa dihapus; nonaktifkan saja.",
+    "default": "Daftar harga bawaan",
+    "allOthers": "Semua lainnya",
+    "always": "Selalu berlaku",
+    "from": "Mulai {{date}}",
+    "until": "Sampai {{date}}",
+    "cols": {
+      "name": "Daftar harga",
+      "validity": "Masa berlaku",
+      "items": "Baris",
+      "customers": "Pelanggan"
+    },
+    "status": {
+      "Active": "Berlaku",
+      "Scheduled": "Belum berlaku",
+      "Expired": "Kedaluwarsa",
+      "Inactive": "Nonaktif"
+    },
+    "empty": {
+      "title": "Belum ada daftar harga",
+      "description": "Buat daftar harga bawaan, lalu daftar khusus untuk pelanggan tertentu."
+    },
+    "fields": {
+      "code": "Kode",
+      "name": "Nama",
+      "validFrom": "Berlaku mulai",
+      "validTo": "Berlaku sampai",
+      "active": "Aktif",
+      "default": "Daftar bawaan",
+      "defaultHint": "Daftar bawaan dipakai pelanggan yang tidak punya daftar harga sendiri. Hanya satu daftar yang bisa menjadi bawaan.",
+      "notes": "Catatan"
+    },
+    "rows": {
+      "title": "Harga",
+      "hint": "Kuantitas minimum 0 berlaku untuk semua kuantitas. Untuk harga bertingkat, buat beberapa baris barang yang sama dengan kuantitas minimum berbeda.",
+      "type": "Jenis",
+      "product": "Barang",
+      "service": "Jasa",
+      "item": "Barang/jasa baris {{n}}",
+      "itemPlaceholder": "Pilih barang",
+      "servicePlaceholder": "Pilih jasa",
+      "minQty": "Kuantitas min.",
+      "price": "Harga (Rp)",
+      "discount": "Diskon %",
+      "add": "Tambah baris",
+      "remove": "Hapus baris {{n}}"
+    }
+  },
+  "salesperson": {
+    "label": "Sales",
+    "none": "Tanpa sales",
+    "fromCustomer": "Sales bawaan pelanggan"
+  },
+  "scope": {
+    "customer": "Berlaku untuk",
+    "customerTypes": {
+      "all": "Semua pelanggan",
+      "party": "Pelanggan tertentu",
+      "group": "Grup pelanggan"
+    },
+    "party": "Pelanggan",
+    "partyPlaceholder": "Pilih pelanggan",
+    "customerGroup": "Grup pelanggan",
+    "groupPlaceholder": "Pilih grup",
+    "allCustomersHint": "Semua pelanggan, termasuk yang tidak punya grup.",
+    "item": "Barang/jasa",
+    "itemTypes": {
+      "all": "Semua barang & jasa",
+      "item": "Barang tertentu",
+      "service": "Jasa tertentu",
+      "group": "Grup barang"
+    },
+    "inventoryItem": "Barang",
+    "serviceItem": "Jasa",
+    "itemGroup": "Grup barang",
+    "allItemsHint": "Semua barang dan jasa yang dijual.",
+    "allCustomers": "Semua pelanggan",
+    "allItems": "Semua barang & jasa",
+    "groupLabel": "Grup {{code}} · {{name}}"
+  },
+  "discounts": {
+    "sectionsLabel": "Bagian diskon",
+    "sections": {
+      "rules": "Aturan diskon",
+      "customerGroups": "Grup pelanggan",
+      "itemGroups": "Grup barang"
+    },
+    "allStatus": "Semua status",
+    "mode": {
+      "title": "Cara menggabungkan diskon",
+      "hint": "Diskon dari aturan digabung dengan diskon di daftar harga, lalu diisi ke kolom diskon baris Sales Order dan Penawaran.",
+      "saved": "Cara menggabungkan diskon disimpan.",
+      "Cascade": {
+        "label": "Bertingkat",
+        "hint": "Diskon kedua dihitung dari harga setelah diskon pertama: 5% + 3% = 7,85%."
+      },
+      "Additive": {
+        "label": "Dijumlah",
+        "hint": "Kedua diskon dijumlahkan: 5% + 3% = 8%."
+      }
+    },
+    "rules": {
+      "hint": "Diskon otomatis untuk pelanggan atau grup pelanggan, per barang atau grup barang, mulai kuantitas tertentu. Bila beberapa aturan cocok, dipakai yang paling spesifik.",
+      "searchPlaceholder": "Cari kode, nama, pelanggan, atau barang",
+      "tableLabel": "Aturan diskon",
+      "itemLabel": "aturan",
+      "create": "Aturan diskon baru",
+      "editTitle": "Ubah aturan diskon",
+      "dialogDescription": "Diskon yang diusulkan otomatis di Sales Order dan Penawaran. Pengguna tetap bisa mengubahnya di form.",
+      "saved": "Aturan diskon disimpan.",
+      "deleted": "Aturan diskon dihapus.",
+      "delete": "Hapus aturan",
+      "deleteConfirm": "Hapus aturan diskon ini?",
+      "deleteHint": "Diskon di dokumen yang sudah dibuat tidak berubah.",
+      "priorityNote": "Urutan pemakaian: aturan paling spesifik (pelanggan atau barang tertentu lebih spesifik daripada grup, grup lebih spesifik daripada semua; bila sama, cakupan pelanggan didahulukan), lalu kuantitas minimum terbesar, lalu diskon terbesar. Hanya satu aturan yang dipakai per baris.",
+      "cols": {
+        "rule": "Aturan",
+        "customer": "Pelanggan",
+        "item": "Barang/jasa",
+        "minQty": "Kuantitas min.",
+        "discount": "Diskon"
+      },
+      "fields": {
+        "discount": "Diskon %",
+        "minQty": "Kuantitas minimum",
+        "minQtyHint": "Berlaku bila kuantitas baris sama atau lebih besar."
+      },
+      "empty": {
+        "title": "Belum ada aturan diskon",
+        "description": "Buat grup pelanggan dan grup barang, lalu aturan diskonnya."
+      }
+    },
+    "groups": {
+      "customerHint": "Grup pelanggan dipakai aturan diskon, perjanjian rebate, dan aturan komisi. Satu pelanggan hanya bisa masuk satu grup.",
+      "itemHint": "Grup barang (grup diskon) dipakai aturan diskon, perjanjian rebate, dan aturan komisi. Satu barang atau jasa hanya bisa masuk satu grup.",
+      "searchPlaceholder": "Cari kode atau nama grup",
+      "itemLabel": "grup",
+      "createCustomer": "Grup pelanggan baru",
+      "editCustomer": "Ubah grup pelanggan",
+      "customerDescription": "Anggota yang sedang di grup lain akan dipindahkan ke grup ini.",
+      "createItem": "Grup barang baru",
+      "editItem": "Ubah grup barang",
+      "itemDescription": "Barang atau jasa yang sedang di grup lain akan dipindahkan ke grup ini.",
+      "members_one": "Anggota ({{count}})",
+      "members_other": "Anggota ({{count}})",
+      "memberList": "Daftar anggota",
+      "noMembers": "Belum ada anggota.",
+      "addCustomer": "Tambah pelanggan",
+      "addItem": "Tambah barang/jasa",
+      "removeMember": "Keluarkan {{name}}",
+      "moveFrom": "pindah dari grup {{code}}",
+      "active": "Aktif",
+      "saved": "Grup disimpan.",
+      "deleted": "Grup dihapus.",
+      "delete": "Hapus grup",
+      "deleteConfirm": "Hapus grup ini?",
+      "deleteHint": "Grup yang masih dipakai aturan diskon, aturan komisi, atau perjanjian rebate tidak bisa dihapus; nonaktifkan saja.",
+      "cols": {
+        "group": "Grup",
+        "customers": "Pelanggan",
+        "items": "Barang/jasa",
+        "rules": "Aturan diskon",
+        "rebates": "Perjanjian rebate"
+      },
+      "emptyCustomer": {
+        "title": "Belum ada grup pelanggan",
+        "description": "Kelompokkan pelanggan, mis. Distributor, Retail, atau Proyek."
+      },
+      "emptyItem": {
+        "title": "Belum ada grup barang",
+        "description": "Kelompokkan barang dan jasa yang diskon, rebate, atau komisinya sama."
+      }
+    }
+  },
+  "settings": {
+    "title": "Pemeriksaan batas kredit",
+    "mode": "Cara pemeriksaan",
+    "modes": {
+      "Off": {
+        "label": "Nonaktif",
+        "hint": "Batas kredit hanya ditampilkan, tidak diperiksa."
+      },
+      "Warn": {
+        "label": "Peringatan",
+        "hint": "Sales Order tetap bisa diajukan; pengguna melihat peringatan."
+      },
+      "Block": {
+        "label": "Tolak",
+        "hint": "Sales Order di atas batas ditolak, kecuali pengelola kredit menyetujui pelampauannya."
+      }
+    },
+    "openOrders": "Hitung Sales Order yang belum ditagih",
+    "openOrdersHint": "Pemakaian = piutang + nilai SO aktif yang belum masuk invoice. Matikan untuk memakai piutang saja.",
+    "summary": "{{limited}} pelanggan punya batas kredit, {{hold}} pelanggan kreditnya ditahan.",
+    "holdNote": "Penahanan kredit selalu berlaku: Sales Order dan Surat Jalan untuk pelanggan yang ditahan ditolak apa pun pengaturannya.",
+    "noCap": "Hanya pengelola kredit (kapabilitas \"Kelola batas & penahanan kredit pelanggan\") yang bisa mengubah pengaturan ini.",
+    "saved": "Pengaturan batas kredit disimpan."
+  },
+  "note": {
+    "onHold": "Kredit pelanggan ini ditahan: {{reason}}. Sales Order dan Surat Jalan tidak bisa diajukan sampai penahanan dilepas.",
+    "summary": "Batas kredit {{limit}} · terpakai {{exposure}} · sisa {{available}}",
+    "within": "Setelah pesanan ini: {{projected}}, masih dalam batas.",
+    "over": "Setelah pesanan ini: {{projected}}, melebihi batas {{excess}}.",
+    "overBlock": "Setelah pesanan ini: {{projected}}, melebihi batas {{excess}}. Pengajuan akan ditolak kecuali disetujui pengelola kredit.",
+    "notEnforced": "Pemeriksaan batas kredit sedang nonaktif."
+  },
+  "suggest": {
+    "fromList": "Harga dari daftar {{code}}",
+    "fromRule": "Diskon {{rule}} {{pct}}%",
+    "fromListAndRule": "Daftar {{code}} · diskon {{rule}} {{pct}}% (total {{total}}%)"
+  },
+  "submit": {
+    "overrideTitle": "Setujui pelampauan batas kredit?",
+    "overrideConfirm": "Setujui & ajukan",
+    "overrideBack": "Kembali",
+    "overrideNote": "Persetujuan Anda dicatat di Sales Order ini.",
+    "overrideBy": "Pelampauan batas kredit disetujui {{name}} pada {{date}}."
+  }
+}

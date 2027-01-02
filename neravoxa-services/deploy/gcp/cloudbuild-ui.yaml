@@ -1,0 +1,21 @@
+# Build image UI Neravoxa (SPA hasil Vite, disajikan nginx) lalu dorong ke Artifact Registry.
+# Dijalankan dari folder neravoxa-ui oleh deploy/gcp/02-build.sh:
+#   gcloud builds submit ../neravoxa-ui --config deploy/gcp/cloudbuild-ui.yaml --substitutions _REGISTRY=...,_TAG=...
+# VITE_API_URL dibiarkan kosong (bawaan Dockerfile): UI memanggil /api/... di alamat yang sama, lalu Caddy
+# meneruskannya ke gateway. Jadi image ini tidak terikat ke domain tertentu.
+substitutions:
+  _REGISTRY: ''   # mis. asia-southeast2-docker.pkg.dev/<project>/neravoxa
+  _TAG: ''        # mis. hash commit git (sama dengan image backend & gateway)
+
+steps:
+  - id: ui
+    name: gcr.io/cloud-builders/docker
+    args: ['build', '-t', '${_REGISTRY}/neravoxa-ui:${_TAG}', '-f', 'Dockerfile', '.']
+
+images:
+  - '${_REGISTRY}/neravoxa-ui:${_TAG}'
+
+options:
+  machineType: E2_HIGHCPU_8
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1800s

@@ -63,6 +63,8 @@ public class ErpProductionRunSubmitService {
             }
         }
 
+        support.assertProductionOrder(body, null);
+
         String runNumber = numbers.generate("PR", txDate, fy.getId());
         ProductionRun run = new ProductionRun();
         run.setRunNumber(runNumber);
@@ -100,6 +102,7 @@ public class ErpProductionRunSubmitService {
 
         support.persistChildren(run, body, warehouseId, snaps, hpp, stamps);
         support.refreshTollStatus(run.getTollOrderId());
+        support.refreshProductionOrders(run.getProductionOrderId());
         return new PostedRun(run.getId(), runNumber);
     }
 }

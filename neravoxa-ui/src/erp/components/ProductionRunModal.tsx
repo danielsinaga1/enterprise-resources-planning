@@ -53,6 +53,15 @@ interface Props {
 }
 
 const DRAFTS_ENDPOINT = '/inventory/production-runs/drafts';
+
+/** SPK yang bisa dikerjakan (GET /production-orders/options). */
+interface ProductionOrderOption {
+  id: string;
+  orderNumber: string;
+  itemId: string;
+  itemName: string;
+  warehouseId: string;
+}
 const today = () => new Date().toISOString().split('T')[0];
 
 export function ProductionRunModal({ isOpen, onClose, items, editRun, prefillPayload, resubmitRequestId, draft }: Props) {
@@ -62,6 +71,8 @@ export function ProductionRunModal({ isOpen, onClose, items, editRun, prefillPay
   const [warehouseId, setWarehouseId] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
   const [tollOrderId, setTollOrderId] = useState('');
+  // Perintah Produksi (SPK) yang dikerjakan run ini; dibawa dari draft/run supaya tautannya tidak hilang saat disimpan.
+  const [productionOrderId, setProductionOrderId] = useState('');
   const [notes, setNotes] = useState('');
   const [inputs, setInputs] = useState<LineItem[]>([{ itemId: '', quantity: '', sourceMovementId: '', batchUnitCost: '' }]);
   const [outputs, setOutputs] = useState<OutputLineItem[]>([{ itemId: '', quantity: '', unitPrice: '', isByProduct: false }]);
@@ -101,6 +112,7 @@ export function ProductionRunModal({ isOpen, onClose, items, editRun, prefillPay
         setWarehouseId(p.warehouseId ?? '');
         setReferenceNumber(p.referenceNumber ?? '');
         setTollOrderId(typeof p.tollOrderId === 'string' ? p.tollOrderId : '');
+        setProductionOrderId(typeof p.productionOrderId === 'string' ? p.productionOrderId : '');
         setNotes(p.notes ?? '');
         setInputs(Array.isArray(p.inputs) && p.inputs.length > 0
           ? p.inputs.map((i: any) => ({
@@ -155,6 +167,7 @@ export function ProductionRunModal({ isOpen, onClose, items, editRun, prefillPay
         setWarehouseId(firstItem?.warehouseId ?? firstItem?.warehouse?.id ?? '');
         setReferenceNumber(editRun.referenceNumber ?? '');
         setTollOrderId(editRun.tollOrderId ?? '');
+        setProductionOrderId(editRun.productionOrderId ?? '');
         setNotes(editRun.notes ?? '');
         setInputs(inputItems.length > 0
           ? inputItems.map((i: any) => ({
@@ -179,6 +192,7 @@ export function ProductionRunModal({ isOpen, onClose, items, editRun, prefillPay
         setWarehouseId('');
         setReferenceNumber('');
         setTollOrderId('');
+        setProductionOrderId('');
         setNotes('');
         setInputs([{ itemId: '', quantity: '', sourceMovementId: '', batchUnitCost: '' }]);
         setOutputs([{ itemId: '', quantity: '', unitPrice: '', isByProduct: false }]);
@@ -271,6 +285,30 @@ export function ProductionRunModal({ isOpen, onClose, items, editRun, prefillPay
   // Produksi maklon: bahan dari & hasil ke stok titipan pelanggan order terpilih.
   const { t: tToll } = useTranslation('toll');
   const { data: tollOrderOptions } = useTollOrderOptions(null, 'PROCESS', isOpen);
+  const { data: productionOrderOptions } = useQuery({
+    queryKey: ['production-orders', 'options'],
+    queryFn: async () => (await api.get<ProductionOrderOption[]>('/production-orders/options')).data,
+    enabled: isOpen,
+    staleTime: 30_000,
+  });
+  const productionOrderList = useMemo(() => {
+    const list = productionOrderOptions ?? [];
+    // SPK yang sudah ditautkan tetapi tidak lagi bisa dipilih (mis. sudah selesai) tetap tampil.
+    if (productionOrderId && !list.some((o) => o.id === productionOrderId)) {
+      return [{ id: productionOrderId, orderNumber: referenceNumber || productionOrderId.slice(0, 8), itemId: '', itemName: '', warehouseId: '' }, ...list];
+    }
+    return list;
+  }, [productionOrderOptions, productionOrderId, referenceNumber]);
+  const pickProductionOrder = (id: string) => {
+    setProductionOrderId(id);
+    const o = productionOrderList.find((x) => x.id === id);
+    if (!o) return;
+    if (!referenceNumber) setReferenceNumber(o.orderNumber);
+    if (!warehouseId && o.warehouseId) setWarehouseId(o.warehouseId);
+    if (o.itemId) {
+      setOutputs((prev) => (prev.length > 0 && !prev[0]!.itemId ? [{ ...prev[0]!, itemId: o.itemId }, ...prev.slice(1)] : prev));
+    }
+  };
   const tollOrderList = useMemo(() => {
     const list = tollOrderOptions ?? [];
     // Run lama dari order yang sudah Selesai tetap tampil namanya.
@@ -521,6 +559,7 @@ export function ProductionRunModal({ isOpen, onClose, items, editRun, prefillPay
         notes: notes || null,
         referenceNumber: referenceNumber || null,
         tollOrderId: tollOrderId || null,
+        productionOrderId: productionOrderId || null,
         inputs: validInputs.map(i => ({
           itemId: i.itemId,
           quantity: parseFloat(i.quantity),
@@ -716,6 +755,20 @@ export function ProductionRunModal({ isOpen, onClose, items, editRun, prefillPay
                       <SelectItem value={NONE_VALUE}>{tToll('picker.noOrder')}</SelectItem>
                       {tollOrderList.map((o) => (
                         <SelectItem key={o.id} value={o.id}>{o.orderNumber} · {o.partyName}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </Field>
+              <Field label={t('productionRunModal.productionOrder')} hint={productionOrderId ? t('productionRunModal.productionOrderHint') : undefined}>
+                {(control) => (
+                  <Select value={productionOrderId || NONE_VALUE} disabled={!!tollOrderId}
+                    onValueChange={(v) => (v === NONE_VALUE ? setProductionOrderId('') : pickProductionOrder(v))}>
+                    <SelectTrigger {...control}><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE_VALUE}>{t('productionRunModal.productionOrderNone')}</SelectItem>
+                      {productionOrderList.map((o) => (
+                        <SelectItem key={o.id} value={o.id}>{o.orderNumber}{o.itemName ? ` · ${o.itemName}` : ''}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

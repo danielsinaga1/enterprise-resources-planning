@@ -21,8 +21,11 @@ import {
   Database,
   FileBarChart,
   FileSignature,
+  Handshake,
+  FileStack,
   FileText,
   FolderCog,
+  FolderKanban,
   Gauge,
   HeartPulse,
   Inbox,
@@ -54,6 +57,25 @@ import {
   Wallet2,
   HandCoins,
   NotebookPen,
+  Percent,
+  ShieldHalf,
+  ClipboardPen,
+  Layers,
+  Cog,
+  BadgeCheck,
+  BadgePercent,
+  PackageOpen,
+  UserCheck,
+  PieChart,
+  Banknote,
+  Coins,
+  Combine,
+  ScanBarcode,
+  ShieldAlert,
+  KanbanSquare,
+  ListRestart,
+  Gift,
+  CalendarClock,
 } from 'lucide-react';
 import i18n from '@/i18n';
 import { LOCALE } from '@/lib/format';
@@ -177,19 +199,26 @@ export const ROUTES: readonly RouteEntry[] = [
   r({ path: '/inquiries', labelKey: 'nav.inquiries', section: 'sales', icon: Inbox, module: 'quotation', keywords: ['inquiry', 'pertanyaan pelanggan', 'permintaan', 'tanya harga', 'prospek'] }),
   r({ path: '/quotations', labelKey: 'nav.quotations', section: 'sales', icon: FileSignature, module: 'quotation', keywords: ['quotation', 'sq', 'penawaran harga'] }),
   r({ path: '/sales-orders', labelKey: 'nav.salesOrders', shortLabel: 'SO', section: 'sales', icon: ClipboardList, module: 'sales_order', keywords: ['so', 'sales order', 'pesanan penjualan', 'pesanan'] }),
+  r({ path: '/sales-pricing', labelKey: 'nav.salesPricing', section: 'sales', icon: BadgePercent, module: 'sales_order', keywords: ['harga', 'daftar harga', 'price list', 'pricelist', 'harga jual', 'harga khusus', 'harga pelanggan', 'diskon', 'tier', 'batas kredit', 'credit limit', 'plafon', 'limit kredit', 'kredit pelanggan', 'tahan kredit', 'credit hold', 'piutang', 'grup diskon', 'discount group', 'aturan diskon', 'discount agreement', 'grup pelanggan', 'customer group', 'grup barang', 'diskon bertingkat'] }),
+  r({ path: '/sales-incentives', labelKey: 'nav.salesIncentives', section: 'sales', icon: Gift, module: 'sales_order', keywords: ['rebate', 'potongan volume', 'volume rebate', 'rabat', 'bonus pelanggan', 'komisi', 'commission', 'sales', 'salesman', 'salesperson', 'agen', 'agent', 'insentif', 'incentive', 'utang komisi', 'kredit pelanggan', 'perjanjian rebate', 'rebate agreement'] }),
+  r({ path: '/delivery-schedule', labelKey: 'nav.deliverySchedule', section: 'sales', icon: CalendarClock, module: 'sales_order', keywords: ['jadwal kirim', 'jadwal pengiriman', 'delivery schedule', 'rencana kirim', 'rencana pengiriman', 'tanggal kirim', 'pecah kiriman', 'kirim bertahap', 'split delivery', 'terlambat kirim', 'keterlambatan', 'on time delivery', 'otd', 'ketepatan kirim', 'jatuh tempo kirim', 'siap kirim', 'backlog', 'order to deliver'] }),
   r({ path: '/delivery-orders', labelKey: 'nav.deliveryOrders', shortLabel: 'DO', section: 'sales', icon: Truck, module: 'delivery_order', keywords: ['do', 'delivery order', 'pengiriman'] }),
   r({ path: '/sales', labelKey: 'nav.salesInvoices', section: 'sales', icon: Receipt, module: 'sales_invoice', keywords: ['faktur penjualan', 'invoice penjualan', 'sales invoice', 'tagihan pelanggan', 'tagihan customer', 'piutang'] }),
   r({ path: '/sales-returns', labelKey: 'nav.salesReturns', section: 'sales', icon: Undo2, module: 'sales_return', keywords: ['retur', 'sales return', 'pengembalian'] }),
   r({ path: '/customer-deposits', labelKey: 'nav.customerDeposits', section: 'sales', icon: Wallet, module: 'customer_deposit', keywords: ['dp', 'deposit pelanggan', 'uang muka pelanggan', 'down payment', 'customer deposit'] }),
 
   // Pembelian
+  r({ path: '/purchase-requisitions', labelKey: 'nav.purchaseRequisitions', section: 'purchasing', icon: ClipboardPen, module: 'purchase_requisition', keywords: ['spp', 'permintaan pembelian', 'purchase requisition', 'pr', 'rfq', 'penawaran harga', 'request for quotation', 'otorisasi', 'approval', 'persetujuan pembelian', 'pengganti', 'delegasi'] }),
   r({ path: '/purchase-orders', labelKey: 'nav.purchaseOrders', shortLabel: 'PO', section: 'purchasing', icon: ClipboardList, module: 'purchase_order', keywords: ['po', 'purchase order', 'pesanan pembelian'] }),
+  r({ path: '/purchase-contracts', labelKey: 'nav.purchaseContracts', section: 'purchasing', icon: Handshake, module: 'purchase_order', keywords: ['kontrak', 'kontrak pembelian', 'kontrak payung', 'blanket order', 'blanket po', 'call-off', 'call off', 'kontrak pasokan', 'harga kontrak', 'komitmen', 'plafon', 'subkontrak', 'subkon', 'spk', 'boq', 'bill of quantities', 'sertifikat progres', 'bap', 'opname progres', 'termin', 'retensi', 'retention', 'adendum', 'amendment', 'purchase contract', 'subcontract'] }),
+  r({ path: '/approved-suppliers', labelKey: 'nav.approvedSuppliers', section: 'purchasing', icon: UserCheck, module: 'purchase_order', keywords: ['asl', 'approved supplier', 'approved vendor', 'avl', 'pemasok disetujui', 'vendor terdaftar', 'supplier terdaftar', 'daftar pemasok', 'blokir pemasok', 'blacklist', 'kualifikasi pemasok', 'vendor list'] }),
   r({ path: '/goods-receipts', labelKey: 'nav.goodsReceipts', shortLabel: 'STT', section: 'purchasing', icon: PackageCheck, module: 'goods_receipt', keywords: ['bpb', 'stt', 'goods receipt', 'terima barang'] }),
   r({ path: '/purchase', labelKey: 'nav.purchaseInvoices', section: 'purchasing', icon: ReceiptText, module: 'purchase_invoice', keywords: ['faktur pembelian', 'invoice pembelian', 'purchase invoice', 'tagihan vendor', 'tagihan supplier', 'hutang'] }),
   r({ path: '/vendor-deposits', labelKey: 'nav.supplierDeposits', section: 'purchasing', icon: Wallet2, module: 'vendor_deposit', keywords: ['dp vendor', 'deposit vendor', 'uang muka vendor', 'uang muka pemasok', 'vendor deposit', 'supplier deposit'] }),
 
   // Kas & Bank
   r({ path: '/payments', labelKey: 'nav.payments', section: 'cash', icon: CreditCard, module: 'payment', keywords: ['pembayaran', 'payment', 'kas', 'bank', 'penerimaan', 'pengeluaran'] }),
+  r({ path: '/payment-runs', labelKey: 'nav.paymentRuns', section: 'cash', icon: Banknote, module: 'payment', keywords: ['usulan pembayaran', 'payment run', 'payment proposal', 'bayar massal', 'pembayaran massal', 'transfer massal', 'bulk transfer', 'file bank', 'jatuh tempo', 'hutang', 'bayar supplier', 'bayar pemasok', 'rekening pemasok'] }),
   r({ path: '/cash-book-drafts', labelKey: 'nav.cashBookDrafts', section: 'cash', icon: NotebookPen, module: 'journal', keywords: ['buku kas', 'nota', 'kas harian', 'petty cash', 'kas kecil', 'struk', 'catatan kas', 'draft kas', 'kasbon', 'dkb', 'foto nota', 'aira'] }),
   r({ path: '/cash-book-drafts/:id', labelKey: 'nav.cashBookDraftReview', section: 'cash', icon: NotebookPen, module: 'journal', parent: '/cash-book-drafts', nav: false, keywords: ['tinjau draft kas', 'posting buku kas'] }),
   r({ path: '/reconciliation', labelKey: 'nav.reconciliation', section: 'cash', icon: Scale, module: 'reconciliation', keywords: ['rekonsiliasi', 'reconciliation', 'rekening koran'] }),
@@ -198,15 +227,30 @@ export const ROUTES: readonly RouteEntry[] = [
 
   // Persediaan & Produksi
   r({ path: '/inventory', labelKey: 'nav.inventory', section: 'inventory', icon: Warehouse, module: 'inventory', keywords: ['stok', 'inventory', 'persediaan', 'produksi', 'barang', 'gudang'] }),
+  r({ path: '/production-orders', labelKey: 'nav.productionOrders', shortLabel: 'SPK', section: 'inventory', icon: Cog, module: 'production', keywords: ['spk', 'surat perintah kerja', 'perintah produksi', 'production order', 'work order', 'bom', 'bill of materials', 'resep', 'formula', 'kebutuhan bahan', 'mrp', 'rencana produksi', 'jadwal produksi'] }),
+  r({ path: '/work-centers', labelKey: 'nav.workCenters', section: 'inventory', icon: Factory, module: 'production', keywords: ['pusat kerja', 'work center', 'mesin', 'lini produksi', 'routing', 'operasi', 'kapasitas', 'capacity', 'beban mesin', 'crp', 'jadwal produksi', 'antrian kerja', 'dispatch', 'laporan pengerjaan', 'jam mesin', 'biaya konversi', 'hari libur'] }),
+  r({ path: '/quality', labelKey: 'nav.quality', shortLabel: 'QC', section: 'inventory', icon: BadgeCheck, module: 'quality', keywords: ['qc', 'quality control', 'mutu', 'kualitas', 'pemeriksaan', 'inspeksi', 'inspection', 'uji', 'lab', 'spesifikasi', 'kadar air', 'reject', 'tolak', 'ncr', 'ketidaksesuaian', 'coa'] }),
+  r({ path: '/quality-improvement', labelKey: 'nav.qualityImprovement', section: 'inventory', icon: ShieldAlert, module: 'quality', keywords: ['ncr', 'ketidaksesuaian', 'nonconformance', 'mrb', 'material review board', 'disposisi', 'capa', 'tindakan perbaikan', 'akar masalah', 'root cause', 'fmea', 'rpn', 'risiko', 'fai', 'first article', 'artikel pertama', 'keluhan pelanggan', 'komplain'] }),
+  r({ path: '/stock-reservations', labelKey: 'nav.stockReservations', section: 'inventory', icon: PackageOpen, module: 'inventory', keywords: ['reservasi', 'reservation', 'pesan stok', 'sisihkan stok', 'alokasi stok', 'allocation', 'atp', 'available to promise', 'stok tersedia', 'pick list', 'picking', 'daftar ambil', 'ambil barang', 'gudang'] }),
+  r({ path: '/lot-bin', labelKey: 'nav.lotBin', section: 'inventory', icon: Layers, module: 'inventory', keywords: ['lot', 'batch', 'nomor lot', 'kedaluwarsa', 'expired', 'expiry', 'fefo', 'fifo', 'rak', 'bin', 'lokasi rak', 'putaway', 'penyimpanan', 'picking', 'pengambilan', 'pindah rak', 'traceability', 'pelacakan lot', 'recall'] }),
+  r({ path: '/serial-numbers', labelKey: 'nav.serialNumbers', section: 'inventory', icon: ScanBarcode, module: 'inventory', keywords: ['nomor seri', 'serial number', 'serial', 'sn', 'imei', 'nomor mesin', 'nomor rangka', 'garansi', 'warranty', 'lacak unit', 'pelacakan unit', 'traceability', 'barcode'] }),
+  r({ path: '/kanban', labelKey: 'nav.kanban', section: 'inventory', icon: KanbanSquare, module: 'inventory', keywords: ['kanban', 'kartu kanban', 'pull', 'tarik', 'pengisian ulang', 'replenishment', 'kontainer', 'two bin', 'dua bin', 'jit', 'just in time', 'lean', 'sinyal stok', 'pindai kartu'] }),
+  r({ path: '/bonded-zone', labelKey: 'nav.bondedZone', section: 'inventory', icon: ShieldHalf, module: 'bonded_zone', keywords: ['kawasan berikat', 'it inventory', 'bea cukai', 'kepabeanan', 'dokumen pabean', 'bc 2.3', 'bc 2.5', 'bc 2.7', 'bc 3.0', 'bc 4.0', 'bc 4.1', 'tpb', 'bonded zone', 'customs'] }),
   r({ path: '/toll-service', labelKey: 'nav.tollService', section: 'inventory', icon: Factory, module: 'toll_service', keywords: ['maklon', 'jasa maklon', 'titipan', 'stok titipan', 'repros', 'jasa giling', 'toll', 'toll processing', 'consignment'] }),
   r({ path: '/warehouse-stock', labelKey: 'nav.warehouseStock', section: 'inventory', icon: LayoutDashboard, module: 'inventory', keywords: ['dashboard gudang', 'stok gudang', 'warehouse stock'] }),
   r({ path: '/stock-opname', labelKey: 'nav.stockOpname', section: 'inventory', icon: ClipboardCheck, module: 'stock_opname', keywords: ['opname', 'hitung fisik', 'stock opname'] }),
+  r({ path: '/cycle-counts', labelKey: 'nav.cycleCounts', section: 'inventory', icon: ListRestart, module: 'stock_opname', keywords: ['hitung siklus', 'cycle count', 'abc', 'kelas abc', 'abc analysis', 'hitung ulang', 'akurasi stok', 'inventory accuracy', 'hitung buta', 'blind count', 'opname bergilir'] }),
   r({ path: '/stock-transfers', labelKey: 'nav.stockTransfers', section: 'inventory', icon: ArrowLeftRight, module: 'stock_transfer', keywords: ['mutasi', 'pindah gudang', 'stock transfer'] }),
   r({ path: '/warehouses', labelKey: 'nav.warehouses', section: 'inventory', icon: Building2, module: 'warehouse', keywords: ['gudang', 'warehouse', 'lokasi'] }),
 
   // Akuntansi
   r({ path: '/coa', labelKey: 'nav.coa', section: 'accounting', icon: Network, module: 'coa', keywords: ['coa', 'chart of accounts', 'akun', 'perkiraan'] }),
   r({ path: '/gl', labelKey: 'nav.generalJournal', section: 'accounting', icon: BookOpen, module: 'journal', keywords: ['buku besar', 'general ledger', 'gl', 'jurnal', 'journal'] }),
+  r({ path: '/tax', labelKey: 'nav.taxation', section: 'accounting', icon: Percent, module: 'tax', keywords: ['pajak', 'faktur pajak', 'e-faktur', 'coretax', 'ppn', 'pph', 'bukti potong', 'nsfp', 'spt masa', 'vat', 'withholding', 'tax invoice'] }),
+  r({ path: '/currencies', labelKey: 'nav.currencies', section: 'accounting', icon: Coins, module: 'journal', keywords: ['valas', 'mata uang', 'kurs', 'currency', 'exchange rate', 'forex', 'fx', 'usd', 'dolar', 'dollar', 'selisih kurs', 'laba rugi kurs', 'revaluasi', 'revaluation', 'invoice valas', 'ekspor', 'impor'] }),
+  r({ path: '/consolidation', labelKey: 'nav.consolidation', section: 'accounting', icon: Combine, module: 'journal', keywords: ['konsolidasi', 'consolidation', 'grup', 'group', 'holding', 'anak perusahaan', 'entitas anak', 'subsidiary', 'eliminasi', 'elimination', 'antar perusahaan', 'intercompany', 'kepentingan nonpengendali', 'non-controlling interest', 'nci', 'goodwill', 'penjabaran', 'translation', 'neraca saldo', 'trial balance', 'laporan konsolidasi'] }),
+  r({ path: '/projects', labelKey: 'nav.projects', section: 'accounting', icon: FolderKanban, module: 'project', keywords: ['proyek', 'project', 'akuntansi proyek', 'project accounting', 'wbs', 'aktivitas proyek', 'anggaran proyek', 'rab', 'biaya proyek', 'project cost', 'termin', 'penagihan termin', 'milestone', 'progres proyek', 'percentage of completion', 'poc', 'earned value', 'evm', 'cpi', 'margin proyek', 'konstruksi', 'kontrak konstruksi'] }),
+  r({ path: '/cost-budget', labelKey: 'nav.costBudget', section: 'accounting', icon: PieChart, module: 'journal', keywords: ['pusat biaya', 'cost center', 'departemen', 'bagian', 'divisi', 'anggaran', 'budget', 'rkap', 'realisasi anggaran', 'budget vs actual', 'laba rugi per bagian', 'alokasi biaya'] }),
   r({ path: '/fixed-assets', labelKey: 'nav.fixedAssets', section: 'accounting', icon: Building, module: 'fixed_assets', keywords: ['fixed asset', 'penyusutan', 'depresiasi'] }),
   r({ path: '/approvals', labelKey: 'nav.approvals', section: 'accounting', icon: ShieldCheck, module: 'approvals', keywords: ['approval', 'otorisasi', 'setuju'] }),
 
@@ -217,7 +261,7 @@ export const ROUTES: readonly RouteEntry[] = [
   r({ path: '/ga/vehicle/report', labelKey: 'nav.gaFleetReport', section: 'assets', icon: BarChart3, module: 'ga_vehicle', parent: '/ga/vehicle', keywords: ['report armada', 'fleet report', 'kendaraan'] }),
   r({ path: '/ga/building', labelKey: 'nav.gaBuildings', section: 'assets', icon: Building2, module: 'ga_building', keywords: ['gedung', 'sewa', 'building', 'properti'] }),
   r({ path: '/ga/equipment', labelKey: 'nav.gaEquipment', section: 'assets', icon: ScanLine, module: 'ga_equipment', keywords: ['equipment', 'kalibrasi', 'alat ukur'] }),
-  r({ path: '/ga/maintenance', labelKey: 'nav.gaMaintenance', shortLabel: 'WO', section: 'assets', icon: Wrench, module: 'ga_maintenance', keywords: ['maintenance', 'wo', 'work order', 'perintah kerja', 'perbaikan'] }),
+  r({ path: '/ga/maintenance', labelKey: 'nav.gaMaintenance', shortLabel: 'WO', section: 'assets', icon: Wrench, module: 'ga_maintenance', keywords: ['maintenance', 'wo', 'work order', 'perintah kerja', 'perbaikan', 'izin kerja', 'ptw', 'permit to work', 'work permit', 'loto', 'lockout', 'tagout', 'isolasi energi', 'gembok', 'uji gas', 'gas test', 'pekerjaan panas', 'hot work', 'ruang terbatas', 'confined space', 'kondisi mesin', 'condition monitoring', 'cbm', 'getaran', 'vibrasi', 'vibration', 'suhu mesin', 'pemantauan kondisi', 'alarm mesin'] }),
   r({ path: '/ga/maintenance/report', labelKey: 'nav.gaMaintenanceReport', section: 'assets', icon: BarChart3, module: 'ga_maintenance', parent: '/ga/maintenance', keywords: ['laporan biaya', 'biaya maintenance', 'maintenance cost', 'laporan pemeliharaan'] }),
   r({ path: '/ga/material-requests', labelKey: 'nav.gaMaterialRequests', shortLabel: 'MR', section: 'assets', icon: PackageSearch, module: 'ga_material_request', keywords: ['mr', 'material request', 'permintaan'] }),
   r({ path: '/ga/inventory', labelKey: 'nav.gaInventory', section: 'assets', icon: ClipboardList, module: 'ga_inventory', keywords: ['inventaris', 'inventory ga', 'atk'] }),
@@ -252,6 +296,7 @@ export const ROUTES: readonly RouteEntry[] = [
 
   // Data Induk
   r({ path: '/parties', labelKey: 'nav.parties', section: 'master', icon: Users, module: 'parties', keywords: ['mitra', 'customer', 'supplier', 'pelanggan', 'vendor', 'pemasok', 'kontak', 'party'] }),
+  r({ path: '/documents', labelKey: 'nav.documents', section: 'master', icon: FileStack, module: 'document_control', keywords: ['dokumen', 'dokumen terkendali', 'document control', 'revisi', 'revisi dokumen', 'revision', 'sop', 'instruksi kerja', 'work instruction', 'gambar teknik', 'drawing', 'spesifikasi', 'formulir', 'kebijakan', 'review dokumen', 'persetujuan dokumen', 'rilis dokumen', 'dokumen usang', 'tinjauan berkala', 'iso', 'qms'] }),
 
   // Sistem
   r({ path: '/settings', labelKey: 'nav.settings', section: 'system', icon: Settings, module: 'settings', keywords: ['settings', 'konfigurasi', 'perusahaan'] }),

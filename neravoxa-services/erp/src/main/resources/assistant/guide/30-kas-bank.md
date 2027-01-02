@@ -32,3 +32,12 @@
 ## Uang Jaminan Proyek
 - Menu: Kas & Bank → Uang Jaminan Proyek. Setoran jaminan tender/pelaksanaan ke pemberi proyek beserta
   pengembaliannya (settlement). Tanggal rencana kembali dipakai untuk pengingat H-7.
+
+## Usulan Pembayaran (pembayaran massal ke pemasok)
+- Menu: Kas & Bank → Usulan Pembayaran. Untuk membayar banyak tagihan pemasok yang jatuh tempo sekaligus.
+- Buat usulan: pilih "Jatuh tempo sampai", tanggal bayar, dan akun kas/bank sumber; pemasok dengan tagihan jatuh tempo tampil,
+  centang yang dibayar dan ubah nilainya bila perlu. Rekening tujuan diambil dari rekening utama pemasok (bisa ditambah dari dialog).
+- Setujui: oleh pemegang kapabilitas putuskan pengajuan, bukan pembuatnya (kecuali super-admin); semua pemasok wajib berekening.
+- Proses pembayaran: satu pembayaran per pemasok lewat alur pembayaran biasa, dialokasikan ke invoice terlama dulu (FIFO).
+- Unduh file bank (CSV) untuk diunggah ke internet banking; kolom umum (bank, kode bank, nomor & nama rekening, jumlah, berita) —
+  sesuaikan urutan kolom dengan templat bank bila perlu.

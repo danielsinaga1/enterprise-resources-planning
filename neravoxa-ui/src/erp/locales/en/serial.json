@@ -1,0 +1,194 @@
+{
+  "page": {
+    "title": "Serial Numbers",
+    "tabsLabel": "Serial number sections",
+    "tabs": {
+      "pending": "Needs serials",
+      "serials": "Serial list",
+      "items": "Items & opening"
+    },
+    "description": {
+      "pending": "Stock movements of serial-tracked items with missing serials: register serials for receipts, pick serials for issues.",
+      "serials": "Where every unit is: which warehouse, which customer it was delivered to, and its warranty.",
+      "items": "Items tracked by serial number, from which date, their warranty period, and opening serials per warehouse."
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "actions": "Actions",
+    "search": "Search",
+    "loading": "Loading…",
+    "failed": "Something went wrong. Please try again.",
+    "warehouse": "Warehouse",
+    "allWarehouses": "All warehouses"
+  },
+  "movementTypes": {
+    "In": "Goods in",
+    "Out": "Goods out",
+    "AdjustmentIn": "Adjustment in",
+    "AdjustmentOut": "Adjustment out",
+    "TransferIn": "Transfer in",
+    "TransferOut": "Transfer out"
+  },
+  "referenceTypes": {
+    "GoodsReceipt": "Goods receipt",
+    "DeliveryOrder": "Delivery note",
+    "SalesReturn": "Sales return",
+    "StockTransfer": "Warehouse transfer",
+    "ProductionRun": "Production",
+    "StockOpname": "Stock count",
+    "JournalEntry": "Journal",
+    "OpeningBalance": "Opening stock",
+    "Manual": "Manual"
+  },
+  "status": {
+    "InStock": "In stock",
+    "Delivered": "Delivered",
+    "InTransit": "In transfer",
+    "Out": "Issued",
+    "Registered": "Not received"
+  },
+  "pending": {
+    "hint": "Every unit of a serial-tracked item received or issued since its tracking start date needs its serial number recorded.",
+    "directionLabel": "Movement direction",
+    "direction": {
+      "In": "Receipts",
+      "Out": "Issues"
+    },
+    "searchPlaceholder": "Search movement, document, or item",
+    "tableLabel": "Movements needing serials",
+    "itemLabel": "movements",
+    "cols": {
+      "movement": "Movement",
+      "date": "Date",
+      "item": "Item & warehouse",
+      "reference": "Document",
+      "remaining": "Missing"
+    },
+    "remainingOf": "{{remaining}} of {{needed}}",
+    "empty": {
+      "title": "All serials are complete",
+      "description": "No serial-tracked movements are waiting for serial numbers."
+    }
+  },
+  "assign": {
+    "summary": "Needs {{needed}} serials · attached {{assigned}} · missing {{remaining}}.",
+    "fractional": "(quantity {{qty}} rounded)",
+    "attached": "Attached serials",
+    "removeOne": "Detach {{serial}}",
+    "cancelled": "This movement is cancelled; its serials no longer count.",
+    "notTracked": "This item is not tracked by serial number.",
+    "beforeStart": "This movement is before tracking started ({{date}}); stock before that date is registered as opening serials in the Items tab.",
+    "inTitle": "Register serials",
+    "outTitle": "Pick serials",
+    "suggestTransfer": "Serials sent from the transfer's source warehouse:",
+    "suggestReturn": "Serials previously delivered to this customer:",
+    "fillSequence": "Fill sequence from {{from}} ({{count}} serials)",
+    "serialsLabel": "Serial numbers (one per line)",
+    "serialsPlaceholder": "Type, paste from Excel, or scan one by one",
+    "serialsHint": "{{count}} of {{remaining}} serials",
+    "duplicates": "Entered twice: {{serials}}",
+    "tooMany": "At most {{remaining}} serials.",
+    "scanLabel": "Scan / type a serial",
+    "scanHint": "Press Enter to pick it.",
+    "filterLabel": "Filter list",
+    "notInStock": "Serial {{serial}} is not in stock at {{warehouse}}.",
+    "inStockCount": "{{count}} serials in stock at {{warehouse}}, oldest received first.",
+    "auto": "Pick automatically ({{count}})",
+    "availableLabel": "Serials in stock",
+    "pickOne": "Pick {{serial}}",
+    "receivedOn": "received {{date}}",
+    "noneInStock": "No matching serials in stock.",
+    "saveIn_one": "Save {{count}} serial",
+    "saveIn_other": "Save {{count}} serials",
+    "saveOut_one": "Attach {{count}} serial",
+    "saveOut_other": "Attach {{count}} serials",
+    "saved": "Serials saved.",
+    "autoDone": "Serials picked automatically.",
+    "removed": "Serial detached."
+  },
+  "list": {
+    "searchPlaceholder": "Search serial, item, or customer",
+    "allStatuses": "All statuses",
+    "tableLabel": "Serial number list",
+    "itemLabel": "serials",
+    "cols": {
+      "serial": "Serial number",
+      "item": "Item",
+      "status": "Status",
+      "position": "Location / destination",
+      "warranty": "Warranty"
+    },
+    "warrantyActive": "until {{date}}",
+    "warrantyExpired": "expired {{date}}",
+    "empty": {
+      "title": "No serial numbers yet",
+      "description": "Serials appear here once registered on a receipt or as opening stock."
+    }
+  },
+  "detail": {
+    "description": "Current location and full history of this unit.",
+    "position": "Location",
+    "received": "First received",
+    "delivered": "Delivered to customer",
+    "warranty": "Warranty",
+    "warrantyMonths_one": "{{count}} month",
+    "warrantyMonths_other": "{{count}} months",
+    "warrantyNotStarted": "starts when delivered to a customer",
+    "history": "History",
+    "cols": {
+      "date": "Date",
+      "event": "Event",
+      "document": "Movement & document",
+      "party": "Party",
+      "warehouse": "Warehouse"
+    },
+    "opening": "Opening stock",
+    "noEvents": "No receipts or issues yet."
+  },
+  "items": {
+    "hint": "Turn on tracking for high-value or warrantied items (machines, pumps, electronics). Movements from the start date need serial numbers; stock that existed before that date is registered as Opening.",
+    "add": "Track item",
+    "tableLabel": "Serial-tracked items",
+    "cols": {
+      "item": "Item",
+      "since": "Tracked since",
+      "warranty": "Warranty",
+      "stock": "Stock",
+      "inStock": "Serials in stock",
+      "pending": "Waiting"
+    },
+    "prefix": "prefix {{prefix}}",
+    "off": "Off",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "gap": "difference {{gap}}",
+    "pendingCount": "{{in}} in · {{out}} out",
+    "opening": "Opening",
+    "editFor": "Edit settings for {{item}}",
+    "empty": "No items are tracked by serial number yet.",
+    "editTitle": "Settings for {{item}}",
+    "dialogDescription": "Stock movements from the start date need as many serials as their quantity.",
+    "itemPlaceholder": "Choose an item",
+    "trackLabel": "Track by serial number",
+    "sinceHint": "Stock before this date is registered as opening serials.",
+    "warrantyLabel": "Warranty period (months)",
+    "warrantyHint": "Counted from the delivery date; leave empty for no warranty.",
+    "prefixLabel": "Serial prefix",
+    "prefixHint": "Used to fill sequences, e.g. PMP- → PMP-0001, PMP-0002.",
+    "saved": "Item settings saved."
+  },
+  "opening": {
+    "title": "Opening serials · {{item}}",
+    "description": "Register serials for stock that existed before {{date}}.",
+    "summary": "Stock as of {{date}}: {{stock}} {{unit}} · registered {{opened}} · can register {{available}}.",
+    "registered": "Registered",
+    "moved": "issued",
+    "saved_one": "{{count}} opening serial saved.",
+    "saved_other": "{{count}} opening serials saved.",
+    "save_one": "Save {{count}} serial",
+    "save_other": "Save {{count}} serials"
+  }
+}

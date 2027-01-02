@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { OptionPicker, type PickerOption as SelectOption } from './purchase-cash/OptionPicker';
+import SupplierApprovalNote from './supplier/SupplierApprovalNote';
 import { FormDialog } from './purchase-cash/FormDialog';
 import { Callout, ErrorAlert } from './purchase-cash/ErrorAlert';
 import { Field, DateInput } from '@/components/shared';
@@ -16,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatRupiah, LOCALE } from '@/lib/format';
 import { computePoTotals, PAYMENT_TERM_PRESETS, poDueDate } from '@/lib/purchaseOrderCalc';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
+import { unitOptions } from '@/components/sales-a/invoice-units';
 
 const UNITS = ['Kg', 'Ton', 'Sak', 'Liter', 'Pcs', 'Box', 'Unit', 'Set', 'Meter'];
 
@@ -29,6 +31,9 @@ interface POItem {
   discount: number;
   taxPct: number;
   description: string;
+  /** Baris kontrak pasokan (PO call-off); harga, sisa komitmen, barang & satuan divalidasi server. */
+  contractLineId: string | null;
+  contractNumber: string | null;
 }
 
 const defaultItem = (): POItem => ({
@@ -41,6 +46,8 @@ const defaultItem = (): POItem => ({
   discount: 0,
   taxPct: 0,
   description: '',
+  contractLineId: null,
+  contractNumber: null,
 });
 
 type Num = number | string;
@@ -72,6 +79,8 @@ export interface PurchaseOrderSource {
     discount?: Num;
     taxPct?: Num;
     description: string | null;
+    contractLineId?: string | null;
+    contractNumber?: string | null;
   }>;
 }
 
@@ -98,6 +107,8 @@ const toFormItems = (source?: PurchaseOrderSource | null): POItem[] =>
         discount: Number(it.discount ?? 0) || 0,
         taxPct: Number(it.taxPct ?? 0) || 0,
         description: it.description ?? '',
+        contractLineId: it.contractLineId ?? null,
+        contractNumber: it.contractNumber ?? null,
       }))
     : [defaultItem()];
 
@@ -227,6 +238,8 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
     },
     onSuccess: (po: SavedPo | null, { intent }) => {
       const number = po?.poNumber ?? source?.poNumber ?? '';
+      const supplierWarnings = (po as { supplierWarnings?: string[] } | null)?.supplierWarnings;
+      if (supplierWarnings?.length) toast.warning(supplierWarnings.join(' '), { duration: 10_000 });
       if (intent === 'draft' || !isDraftFlow) {
         afterSave(isEdit ? t('poForm.toastSaved', { number }) : t('poForm.toastDraftSaved', { number }));
       } else if (po?.approvalRequestId) {
@@ -290,6 +303,7 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
           discount: Number(it.discount) || 0,
           taxPct: Number(it.taxPct) || 0,
           description: it.description.trim() || null,
+          contractLineId: it.contractLineId || null,
         })),
       },
     });
@@ -399,6 +413,7 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
           <Input type="text" value={supplierQuoteRef} onChange={(e) => setSupplierQuoteRef(e.target.value)} maxLength={100} placeholder={t('poForm.supplierQuoteRefPlaceholder')} />
         </Field>
       </div>
+      {!isUmum && <SupplierApprovalNote partyId={partyId || null} itemIds={items.map((it) => it.inventoryItemId)} date={date} />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field
@@ -485,7 +500,18 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
                           value={it.inventoryItemId}
                           onChange={(v) => onItemPick(idx, v)}
                           placeholder={t('poForm.itemPlaceholder')}
+                          disabled={!!it.contractLineId}
                         />
+                        {it.contractLineId && (
+                          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                            <span>{t('poForm.contract.linked', { number: it.contractNumber ?? '—' })}</span>
+                            <button type="button" className="rounded-sm text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11"
+                              aria-label={t('poForm.contract.unlinkRow', { n, number: it.contractNumber ?? '' })}
+                              onClick={() => updateItem(idx, { contractLineId: null, contractNumber: null })}>
+                              {t('poForm.contract.unlink')}
+                            </button>
+                          </p>
+                        )}
                       </td>
                       <td className="space-y-1 px-2 py-2 align-top">
                         <Input type="text" aria-label={t('poForm.row.itemName', { n })} aria-invalid={lineErr ? true : undefined} value={it.itemName} onChange={(e) => updateItem(idx, { itemName: e.target.value })} className="text-xs" placeholder={t('poForm.itemNamePlaceholder')} />
@@ -497,10 +523,11 @@ const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source 
                       <td className="px-2 py-2 align-top">
                         <OptionPicker
                           aria-label={t('poForm.row.unit', { n })}
-                          options={UNITS.map((u) => ({ value: u, label: u }))}
+                          options={unitOptions(UNITS, it.unit)}
                           searchable={false}
                           value={it.unit}
                           onChange={(v) => updateItem(idx, { unit: v })}
+                          disabled={!!it.contractLineId}
                         />
                       </td>
                       <td className="px-2 py-2 align-top">

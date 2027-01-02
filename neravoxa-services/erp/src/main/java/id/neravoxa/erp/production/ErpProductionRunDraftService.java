@@ -58,6 +58,7 @@ public class ErpProductionRunDraftService {
     private final ErpProductionRunPostingSupport support;
     private final id.neravoxa.erp.toll.CustomerStockLedger customerStock;
     private final id.neravoxa.erp.toll.ErpTollOrderService tollOrders;
+    private final id.neravoxa.erp.manufacturing.ErpProductionOrderLink productionOrders;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -228,6 +229,12 @@ public class ErpProductionRunDraftService {
         Map<String, Object> summary = summarize(body, names);
         List<String> warnings = ErpProductionRunPostingSupport.isToll(body) ? tollWarnings(body, info)
                 : body.negativeStock() ? List.of() : stockWarnings(body.inputs(), info);
+        if (body.productionOrderId() != null && !body.productionOrderId().isEmpty()) {
+            List<String> all = new ArrayList<>(warnings);
+            all.addAll(productionOrders.warnings(body.productionOrderId(), body.tollOrderId(),
+                    ErpProductionRunPostingSupport.mainOutputItemIds(body)));
+            warnings = all;
+        }
         return new Described(summary, warnings);
     }
 

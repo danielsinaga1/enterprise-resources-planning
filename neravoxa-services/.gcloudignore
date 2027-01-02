@@ -1,0 +1,21 @@
+# Berkas yang TIDAK ikut diunggah ke Cloud Build (gcloud builds submit). Docker masih memakai .dockerignore.
+.gcloudignore
+.git
+.gitignore
+.gradle
+build/
+*/build/
+bin/
+logs/
+*.log
+hs_err_pid*
+replay_pid*
+uploads/
+erp-files/
+dumps/
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+deploy/gcp/config.env

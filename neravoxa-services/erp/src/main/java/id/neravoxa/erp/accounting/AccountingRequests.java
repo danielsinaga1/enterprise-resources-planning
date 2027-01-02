@@ -72,7 +72,12 @@ public final class AccountingRequests {
             JsonNode debit,
             JsonNode credit,
             String partyId,
-            String description) {
+            String description,
+            /** Pusat biaya opsional (baris akun pendapatan/beban). */
+            String costCenterId,
+            /** Proyek & aktivitas opsional (baris akun pendapatan/beban; 30_project_accounting.sql). */
+            String projectId,
+            String projectActivityId) {
     }
 
     /** {@code CreateFiscalYearSchema}. */

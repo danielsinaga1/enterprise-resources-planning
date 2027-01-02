@@ -28,6 +28,10 @@ const DeliveryOrders = lazyPage(() => import('./pages/DeliveryOrders'));
 const GoodsReceipts = lazyPage(() => import('./pages/GoodsReceipts'));
 const TollService = lazyPage(() => import('./pages/TollService'));
 const PurchaseOrders = lazyPage(() => import('./pages/PurchaseOrders'));
+const PurchaseContracts = lazyPage(() => import('./pages/PurchaseContracts'));
+const Projects = lazyPage(() => import('./pages/Projects'));
+const ProjectDetailPage = lazyPage(() => import('./pages/ProjectDetail'));
+const Documents = lazyPage(() => import('./pages/Documents'));
 const Payments = lazyPage(() => import('./pages/Payments').then((m) => ({ default: m.Payments })));
 const PartiesPage = lazyPage(() => import('./pages/PartiesPage').then((m) => ({ default: m.PartiesPage })));
 const InventoryPage = lazyPage(() => import('./pages/InventoryPage').then((m) => ({ default: m.InventoryPage })));
@@ -60,6 +64,26 @@ const GaEquipmentPage = lazyPage(() => import('./pages/ga/GaEquipmentPage').then
 const GaMasterPage = lazyPage(() => import('./pages/ga/GaMasterPage').then((m) => ({ default: m.GaMasterPage })));
 const CustomerDeposits = lazyPage(() => import('./pages/CustomerDeposits').then((m) => ({ default: m.CustomerDeposits })));
 const FixedAssetsPage = lazyPage(() => import('./pages/FixedAssetsPage'));
+const TaxPage = lazyPage(() => import('./pages/Tax'));
+const BondedZonePage = lazyPage(() => import('./pages/BondedZone'));
+const LotBinPage = lazyPage(() => import('./pages/LotBin'));
+const ProductionOrdersPage = lazyPage(() => import('./pages/ProductionOrders'));
+const QualityPage = lazyPage(() => import('./pages/Quality'));
+const SalesPricingPage = lazyPage(() => import('./pages/SalesPricing'));
+const SalesIncentivesPage = lazyPage(() => import('./pages/SalesIncentives'));
+const DeliverySchedulePage = lazyPage(() => import('./pages/DeliverySchedule'));
+const StockReservationsPage = lazyPage(() => import('./pages/StockReservations'));
+const ApprovedSuppliersPage = lazyPage(() => import('./pages/ApprovedSuppliers'));
+const CostBudgetPage = lazyPage(() => import('./pages/CostBudget'));
+const CurrenciesPage = lazyPage(() => import('./pages/Currencies'));
+const ConsolidationPage = lazyPage(() => import('./pages/Consolidation'));
+const SerialNumbersPage = lazyPage(() => import('./pages/SerialNumbers'));
+const WorkCentersPage = lazyPage(() => import('./pages/WorkCenters'));
+const KanbanPage = lazyPage(() => import('./pages/Kanban'));
+const QualityImprovementPage = lazyPage(() => import('./pages/QualityImprovement'));
+const PaymentRunsPage = lazyPage(() => import('./pages/PaymentRuns'));
+const CycleCountsPage = lazyPage(() => import('./pages/CycleCounts'));
+const PurchaseRequisitionsPage = lazyPage(() => import('./pages/PurchaseRequisitions'));
 const ApprovalsPage = lazyPage(() => import('./pages/ApprovalsPage'));
 const DailyReport = lazyPage(() => import('./pages/reports/DailyReport'));
 const OeeReport = lazyPage(() => import('./pages/reports/OeeReport'));
@@ -103,6 +127,15 @@ export default function ErpApp() {
           <Route path="inquiries" element={<Perm module="quotation"><Inquiries /></Perm>} />
           <Route path="quotations" element={<Perm module="quotation"><Quotations /></Perm>} />
           <Route path="sales-orders" element={<Perm module="sales_order"><SalesOrders /></Perm>} />
+          <Route path="sales-pricing" element={<Perm module="sales_order"><SalesPricingPage /></Perm>} />
+          <Route path="sales-incentives" element={<Perm module="sales_order"><SalesIncentivesPage /></Perm>} />
+          <Route path="delivery-schedule" element={<Perm module="sales_order"><DeliverySchedulePage /></Perm>} />
+          <Route path="approved-suppliers" element={<Perm module="purchase_order"><ApprovedSuppliersPage /></Perm>} />
+          <Route path="cost-budget" element={<Perm module="journal"><CostBudgetPage /></Perm>} />
+          <Route path="currencies" element={<Perm module="journal"><CurrenciesPage /></Perm>} />
+          <Route path="consolidation" element={<Perm module="journal"><ConsolidationPage /></Perm>} />
+          <Route path="payment-runs" element={<Perm module="payment"><PaymentRunsPage /></Perm>} />
+          <Route path="cycle-counts" element={<Perm module="stock_opname"><CycleCountsPage /></Perm>} />
           <Route path="sales-returns" element={<Perm module="sales_return"><SalesReturnsPage /></Perm>} />
           <Route path="purchase" element={<Perm module="purchase_invoice"><PurchaseInvoices /></Perm>} />
           <Route path="payments" element={<Perm module="payment"><Payments /></Perm>} />
@@ -130,10 +163,24 @@ export default function ErpApp() {
           <Route path="warehouses" element={<Perm module="warehouse"><Warehouses /></Perm>} />
           <Route path="warehouse-stock" element={<Perm module="inventory"><WarehouseStockDashboard /></Perm>} />
           <Route path="toll-service" element={<Perm module="toll_service"><TollService /></Perm>} />
+          <Route path="bonded-zone" element={<Perm module="bonded_zone"><BondedZonePage /></Perm>} />
+          <Route path="lot-bin" element={<Perm module="inventory"><LotBinPage /></Perm>} />
+          <Route path="serial-numbers" element={<Perm module="inventory"><SerialNumbersPage /></Perm>} />
+          <Route path="kanban" element={<Perm module="inventory"><KanbanPage /></Perm>} />
+          <Route path="production-orders" element={<Perm module="production"><ProductionOrdersPage /></Perm>} />
+          <Route path="work-centers" element={<Perm module="production"><WorkCentersPage /></Perm>} />
+          <Route path="quality" element={<Perm module="quality"><QualityPage /></Perm>} />
+          <Route path="quality-improvement" element={<Perm module="quality"><QualityImprovementPage /></Perm>} />
+          <Route path="stock-reservations" element={<Perm module="inventory"><StockReservationsPage /></Perm>} />
           <Route path="stock-transfers" element={<Perm module="stock_transfer"><StockTransfers /></Perm>} />
           <Route path="delivery-orders" element={<Perm module="delivery_order"><DeliveryOrders /></Perm>} />
           <Route path="goods-receipts" element={<Perm module="goods_receipt"><GoodsReceipts /></Perm>} />
+          <Route path="purchase-requisitions" element={<Perm module="purchase_requisition"><PurchaseRequisitionsPage /></Perm>} />
           <Route path="purchase-orders" element={<Perm module="purchase_order"><PurchaseOrders /></Perm>} />
+          <Route path="purchase-contracts" element={<Perm module="purchase_order"><PurchaseContracts /></Perm>} />
+          <Route path="projects" element={<Perm module="project"><Projects /></Perm>} />
+          <Route path="projects/:id" element={<Perm module="project"><ProjectDetailPage /></Perm>} />
+          <Route path="documents" element={<Perm module="document_control"><Documents /></Perm>} />
           <Route path="reports" element={<Perm module="reports"><Reports /></Perm>} />
           <Route path="reports/daily" element={<Perm module="reports"><DailyReport /></Perm>} />
           <Route path="reports/trial-balance" element={<Perm module="reports"><TrialBalance /></Perm>} />
@@ -157,6 +204,7 @@ export default function ErpApp() {
           <Route path="users" element={<Perm module="users"><UserManagement /></Perm>} />
           <Route path="audit" element={<Perm module="audit"><AuditTrail /></Perm>} />
           <Route path="health-check" element={<Perm module="audit"><HealthCheckPage /></Perm>} />
+          <Route path="tax" element={<Perm module="tax"><TaxPage /></Perm>} />
           <Route path="fixed-assets" element={<Perm module="fixed_assets"><FixedAssetsPage /></Perm>} />
           <Route path="approvals" element={<Perm module="approvals"><ApprovalsPage /></Perm>} />
           <Route path="notifications" element={<Notifications />} />

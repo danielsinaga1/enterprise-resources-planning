@@ -191,6 +191,10 @@
   --chart-4: #A86F0A;
   --chart-5: #14B8A6;
   --chart-6: #77839A;
+  /* Tren kondisi mesin: garis seri + titik waspada/alarm (divalidasi dataviz terhadap --surface: band L, chroma, CVD, kontras) */
+  --chart-series: #2563EB;
+  --chart-warning: #B97E0F;
+  --chart-alarm: #C8372D;
 
   --overlay: rgb(15 23 38 / 0.5);
 
@@ -266,6 +270,9 @@
   --chart-4: #E5A93A;
   --chart-5: #14B8A6;
   --chart-6: #8C9AAF;
+  --chart-series: #4F8DF7;
+  --chart-warning: #BF8A12;
+  --chart-alarm: #D63D3D;
 
   --overlay: rgb(3 6 12 / 0.65);
 

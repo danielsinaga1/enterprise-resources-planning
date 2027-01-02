@@ -446,8 +446,11 @@ input[type="file"].p-inputtext {
 /* --- GRID SYSTEM (Critical!) ---
    Tailwind .grid = display:grid (CSS Grid)
    PrimeFlex .grid = display:flex + flex-wrap (Flex Grid)
-   Dashboard uses PrimeFlex grid system */
-.grid {
+   Dashboard uses PrimeFlex grid system.
+   Modul ERP (.erp-root, Tailwind v4) memakai .grid sebagai CSS grid sungguhan; karena aturan ini
+   !important, reset di erp.tw.css tidak bisa mengalahkannya — jadi ERP dikecualikan di sini
+   (tanpa pengecualian, setiap grid ERP melebar 0,5rem keluar dari wadahnya di kiri dan kanan). */
+.grid:not(.erp-root .grid) {
   display: flex !important;
   flex-wrap: wrap !important;
   margin-right: -0.5rem !important;

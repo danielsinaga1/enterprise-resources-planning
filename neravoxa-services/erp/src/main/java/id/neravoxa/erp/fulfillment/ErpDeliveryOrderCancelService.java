@@ -1,5 +1,6 @@
 package id.neravoxa.erp.fulfillment;
 
+import id.neravoxa.erp.bonded.ErpKbGuard;
 import id.neravoxa.erp.core.ErpException;
 import id.neravoxa.erp.core.ErpTx;
 import id.neravoxa.erp.core.inventory.ErpWarehouseStockService;
@@ -30,6 +31,7 @@ public class ErpDeliveryOrderCancelService {
     private final ErpWarehouseStockService stock;
     private final ErpTemporaryDeliveryNoteService temporaryNotes;
     private final ErpSalesOrderDeliveryService soDelivery;
+    private final ErpKbGuard kbGuard;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -46,6 +48,7 @@ public class ErpDeliveryOrderCancelService {
         if (d.getInvoiceId() != null) {
             throw ErpException.business("Batalkan invoice terkait dulu sebelum batalkan surat jalan.");
         }
+        kbGuard.assertNotLinked(ErpKbGuard.DELIVERY_ORDER, doId, "Surat jalan " + d.getDoNumber());
 
         List<DeliveryOrderItem> lines = em.createQuery(
                         "select i from DeliveryOrderItem i left join fetch i.stockMovement where i.deliveryOrderId = :id "

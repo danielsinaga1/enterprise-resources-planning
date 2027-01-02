@@ -166,6 +166,129 @@ public class NextStepAdvisor {
                     "%d invoice pembelian jatuh tempo dalam 7 hari atau sudah lewat (sisa %s); jadwalkan pembayaran.",
                     "/purchase", List.of("/", "/purchase", "/payments"), weekAhead));
         }
+        {
+            // SPP yang menunggu keputusan user ini (pemegang jabatan atau pengganti) — tidak bergantung hak modul SPP.
+            String uid = access.userId();
+            String today = id.neravoxa.erp.core.ErpDates.businessToday().toString();
+            add(out, () -> simple("requisitionsToApprove",
+                    "SELECT COUNT(*) FROM purchase_requisitions r JOIN pr_approval_steps s ON s.requisition_id = r.id "
+                            + "AND s.round = r.approval_round AND s.status = 'Pending' WHERE r.status = 'PendingApproval' AND r.requester_id <> ? "
+                            + "AND (EXISTS (SELECT 1 FROM approval_position_members pm JOIN users pu ON pu.id = pm.user_id AND pu.is_active = TRUE "
+                            + "WHERE pm.position_id = s.position_id AND pm.user_id = ?) OR EXISTS (SELECT 1 FROM approval_position_members pm "
+                            + "JOIN users pu ON pu.id = pm.user_id AND pu.is_active = TRUE JOIN approval_delegations dg ON dg.from_user_id = pm.user_id "
+                            + "WHERE pm.position_id = s.position_id AND dg.to_user_id = ? AND dg.is_active = TRUE "
+                            + "AND CAST(? AS date) BETWEEN dg.start_date AND dg.end_date))",
+                    "%d SPP menunggu persetujuan Anda.", "/purchase-requisitions?tab=approvals",
+                    List.of("/", "/purchase-requisitions"), uid, uid, uid, today));
+        }
+        if (access.can("purchase_requisition", "edit") && access.can("purchase_order", "edit")) {
+            add(out, () -> simple("requisitionsToOrder",
+                    "SELECT COUNT(*) FROM purchase_requisitions r WHERE r.status = 'Approved' AND EXISTS (SELECT 1 FROM "
+                            + "purchase_requisition_items i WHERE i.requisition_id = r.id AND i.quantity > (SELECT COALESCE(SUM(k.quantity), 0) "
+                            + "FROM pr_po_links k JOIN purchase_orders po ON po.id = k.purchase_order_id WHERE k.requisition_item_id = i.id "
+                            + "AND po.status <> 'Cancelled') + 0.0005)",
+                    "%d SPP sudah disetujui tetapi belum dipesan penuh; buat PO atau RFQ.", "/purchase-requisitions?status=Approved",
+                    List.of("/", "/purchase-requisitions", "/purchase-orders")));
+        }
+        if (access.can("bonded_zone", "view")) {
+            // Kawasan Berikat aktif: STT / surat jalan berisi barang KB di gudang berikat yang belum punya dokumen pabean.
+            String kbSource = "SELECT %1$s.id FROM %2$s %1$s JOIN stock_movements m ON m.reference_type = '%3$s' AND m.reference_id = %1$s.id "
+                    + "AND m.is_cancelled = FALSE JOIN kb_item_profiles k ON k.item_id = m.item_id CROSS JOIN kb_settings s "
+                    + "WHERE s.id = 'default' AND s.is_enabled = TRUE AND %1$s.status <> 'Cancelled' "
+                    + "AND %1$s.date >= COALESCE(s.start_date, CURRENT_DATE - 120) "
+                    + "AND (s.all_warehouses_bonded OR m.warehouse_id IN (SELECT warehouse_id FROM kb_warehouses)) "
+                    + "AND NOT EXISTS (SELECT 1 FROM kb_document_links l JOIN kb_documents d ON d.id = l.kb_document_id "
+                    + "WHERE l.source_type = '%3$s' AND l.source_id = %1$s.id AND d.status = 'Active') GROUP BY %1$s.id";
+            add(out, () -> simple("bondedWithoutCustomsDoc",
+                    "SELECT COUNT(*) FROM (" + String.format(kbSource, "g", "goods_receipts", "GoodsReceipt") + " UNION ALL "
+                            + String.format(kbSource, "o", "delivery_orders", "DeliveryOrder") + ") x",
+                    "%d penerimaan/surat jalan barang Kawasan Berikat belum dicatat di dokumen pabean.",
+                    "/bonded-zone?tab=check", List.of("/", "/bonded-zone", "/goods-receipts", "/delivery-orders")));
+        }
+        if (access.can("inventory", "view")) {
+            // Lot & Rak aktif: gerakan sejak tanggal mulai (item ber-lot / gudang ber-rak) yang belum teralokasi penuh.
+            add(out, () -> {
+                // Batas = awal tanggal mulai di zona bisnis (dihitung di Java: zona bisnis berupa offset, dan
+                // PostgreSQL membaca offset "+07:00" di AT TIME ZONE sebagai gaya POSIX/terbalik).
+                List<java.sql.Date> starts = jdbc.queryForList("SELECT start_date FROM lot_bin_settings WHERE id = 'default' "
+                        + "AND is_enabled = TRUE AND start_date IS NOT NULL", java.sql.Date.class);
+                if (starts.isEmpty()) {
+                    return null;
+                }
+                LocalDateTime from = utc(ErpDates.businessStartOfDay(starts.get(0).toLocalDate().toString()));
+                return simple("lotBinToAllocate",
+                        "SELECT COUNT(*) FROM stock_movements m WHERE m.is_cancelled = FALSE AND m.warehouse_id IS NOT NULL AND m.date >= ? "
+                                + "AND (EXISTS (SELECT 1 FROM item_lot_settings ts WHERE ts.item_id = m.item_id AND ts.track_lots = TRUE) "
+                                + "OR EXISTS (SELECT 1 FROM warehouse_bins tb WHERE tb.warehouse_id = m.warehouse_id AND tb.is_active = TRUE)) "
+                                + "AND m.quantity - (SELECT COALESCE(SUM(x.quantity), 0) FROM stock_allocations x WHERE x.stock_movement_id = m.id "
+                                + "AND x.is_cancelled = FALSE) > 0.0005",
+                        "%d gerakan stok belum dialokasikan ke rak/lot; tentukan penyimpanan atau ambil FEFO.", "/lot-bin?tab=pending",
+                        List.of("/", "/lot-bin", "/goods-receipts", "/delivery-orders", "/inventory"), from);
+            });
+            // Lot bersaldo yang sudah lewat / masuk batas peringatan kedaluwarsa.
+            add(out, () -> simple("lotsExpiring",
+                    "SELECT COUNT(*) FROM inventory_lots l CROSS JOIN lot_bin_settings s WHERE s.id = 'default' AND s.is_enabled = TRUE "
+                            + "AND l.expiry_date IS NOT NULL AND l.expiry_date <= CAST(? AS date) + s.expiry_warning_days "
+                            + "AND (SELECT COALESCE(SUM(CASE WHEN a.direction = 'In' THEN a.quantity ELSE -a.quantity END), 0) FROM stock_allocations a "
+                            + "LEFT JOIN stock_movements am ON am.id = a.stock_movement_id WHERE a.lot_id = l.id AND a.is_cancelled = FALSE "
+                            + "AND (a.stock_movement_id IS NULL OR am.is_cancelled = FALSE)) > 0.0005",
+                    "%d lot bersaldo sudah atau segera kedaluwarsa; prioritaskan pemakaian atau pengirimannya.", "/lot-bin?tab=expiry",
+                    List.of("/", "/lot-bin", "/inventory", "/delivery-orders"), ErpDates.businessToday().toString()));
+        }
+        if (access.can("production", "view")) {
+            // SPK dirilis/berjalan yang melewati rencana selesai.
+            add(out, () -> simple("productionOrdersLate",
+                    "SELECT COUNT(*) FROM production_orders WHERE status IN ('Released', 'InProgress') AND planned_end < CAST(? AS date)",
+                    "%d perintah produksi (SPK) melewati rencana selesai; perbarui jadwal atau selesaikan SPK-nya.",
+                    "/production-orders?late=true", List.of("/", "/production-orders", "/inventory"), ErpDates.businessToday().toString()));
+            // SPK dirilis (belum mulai) yang kebutuhan bahannya melebihi stok gudang produksi.
+            add(out, () -> simple("productionOrdersShortage",
+                    "SELECT COUNT(*) FROM production_orders o WHERE o.status = 'Released' AND EXISTS (SELECT 1 FROM production_order_lines l "
+                            + "WHERE l.production_order_id = o.id AND l.line_type = 'Input' AND l.required_qty > COALESCE((SELECT st.current_stock "
+                            + "FROM inventory_stocks st WHERE st.item_id = l.item_id AND st.warehouse_id = o.warehouse_id), 0) + 0.0005)",
+                    "%d SPK yang sudah dirilis kekurangan bahan di gudang produksi; buat SPP dari kekurangannya.",
+                    "/production-orders?status=Released", List.of("/", "/production-orders", "/purchase-requisitions")));
+        }
+        if (access.can("quality", "view")) {
+            // QC aktif: penerimaan STT & hasil produksi (sejak tanggal mulai) untuk item ber-rencana yang belum diperiksa.
+            add(out, () -> {
+                List<java.sql.Date> starts = jdbc.queryForList("SELECT start_date FROM qc_settings WHERE id = 'default' AND is_enabled = TRUE "
+                        + "AND start_date IS NOT NULL", java.sql.Date.class);
+                if (starts.isEmpty()) {
+                    return null;
+                }
+                LocalDateTime from = utc(ErpDates.businessStartOfDay(starts.get(0).toLocalDate().toString()));
+                return simple("qcPending",
+                        "SELECT COUNT(*) FROM stock_movements m JOIN qc_plans p ON p.item_id = m.item_id AND p.is_active = TRUE "
+                                + "AND p.stage = CASE m.reference_type WHEN 'GoodsReceipt' THEN 'Receipt' ELSE 'Production' END "
+                                + "WHERE m.movement_type = 'In' AND m.reference_type IN ('GoodsReceipt', 'ProductionRun') AND m.is_cancelled = FALSE "
+                                + "AND m.date >= ? AND NOT EXISTS (SELECT 1 FROM qc_inspections q WHERE q.stock_movement_id = m.id AND q.is_cancelled = FALSE)",
+                        "%d penerimaan/hasil produksi menunggu pemeriksaan mutu (QC).", "/quality",
+                        List.of("/", "/quality", "/goods-receipts", "/inventory"), from);
+            });
+            // Hasil QC gagal / diterima bersyarat yang belum diberi tindak lanjut.
+            add(out, () -> simple("qcOpenNonconformance",
+                    "SELECT COUNT(*) FROM qc_inspections WHERE is_cancelled = FALSE AND result IN ('Failed', 'Conditional') AND disposition IS NULL",
+                    "%d hasil QC gagal/bersyarat belum diberi tindak lanjut (retur, pengerjaan ulang, musnah, atau dipakai).",
+                    "/quality?tab=inspections&open=true", List.of("/", "/quality")));
+        }
+        if (access.can("tax", "view")) {
+            // Hanya untuk PKP: invoice penjualan ber-PPN (sejak awal bulan lalu) yang belum dibuatkan faktur pajak.
+            add(out, () -> simple("salesInvoicesWithoutFaktur",
+                    "SELECT COUNT(*) FROM sales_invoices v WHERE EXISTS (SELECT 1 FROM tax_company_profile c WHERE c.is_pkp = TRUE) "
+                            + "AND v.status IN ('Submitted', 'Paid', 'PartiallyPaid', 'Overdue') AND v.is_dummy = FALSE "
+                            + "AND v.date >= date_trunc('month', (now() AT TIME ZONE 'UTC') - interval '1 month') "
+                            + "AND EXISTS (SELECT 1 FROM sales_invoice_items i WHERE i.sales_invoice_id = v.id AND i.tax_pct > 0 AND i.amount > 0) "
+                            + "AND NOT EXISTS (SELECT 1 FROM tax_invoices_out t WHERE t.sales_invoice_id = v.id AND t.status <> 'Cancelled')",
+                    "%d invoice penjualan ber-PPN belum dibuatkan faktur pajak; buat dan ekspor ke Coretax.",
+                    "/tax", List.of("/", "/tax", "/sales")));
+            // Faktur yang sudah diekspor tetapi nomor fakturnya belum dicatat lebih dari 7 hari.
+            add(out, () -> simple("fakturAwaitingNumber",
+                    "SELECT COUNT(*) FROM tax_invoices_out WHERE status = 'Exported' "
+                            + "AND exported_at < (now() AT TIME ZONE 'UTC') - interval '7 days'",
+                    "%d faktur pajak sudah diekspor lebih dari 7 hari tetapi nomor fakturnya belum dicatat.",
+                    "/tax?status=Exported", List.of("/tax")));
+        }
         if (access.can("journal", "view")) {
             add(out, () -> {
                 String where = "FROM cash_book_drafts WHERE status = 'Draft'";

@@ -77,6 +77,7 @@ public class ErpPurchaseInvoiceReviseService {
      */
     @ErpTx
     public Map<String, Object> queueForApproval(String invoiceId, JsonNode rawBody, ErpActor actor) {
+        ErpPurchaseInvoiceCancelService.assertNotFromContract(em, invoiceId, "direvisi harganya; ubah lewat kontraknya");
         Prepared prepared;
         try {
             prepared = prepareInvoiceRevise(invoiceId, rawBody);
@@ -217,6 +218,7 @@ public class ErpPurchaseInvoiceReviseService {
     /** Port {@code revisePurchaseInvoiceInTx}; dipakai route dan eksekusi approval (aktor = pengaju). */
     @ErpTx
     public PurchaseInvoice revise(String invoiceId, List<ReviseLine> lines, String reason, String userId) {
+        ErpPurchaseInvoiceCancelService.assertNotFromContract(em, invoiceId, "direvisi harganya; ubah lewat kontraknya");
         if (reason == null || reason.trim().length() < 10) {
             throw ErpException.business("Alasan revisi harga wajib diisi (minimal 10 karakter).");
         }

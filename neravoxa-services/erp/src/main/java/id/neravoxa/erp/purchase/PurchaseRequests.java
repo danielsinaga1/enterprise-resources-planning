@@ -88,7 +88,10 @@ public final class PurchaseRequests {
             // Boleh negatif (potongan tagihan).
             BigDecimal biayaLain,
             // Cache turunan (Σ potonganItem); diterima demi kompatibilitas, dihitung ulang di service.
-            @DecimalMin(value = "0", message = MIN0) BigDecimal potongan) {
+            @DecimalMin(value = "0", message = MIN0) BigDecimal potongan,
+            // Proyek & aktivitas opsional: baris beban (dan baris jasa berakun eksplisit) ditandai ke proyek.
+            @Pattern(regexp = UUID_RE, message = BAD_UUID) String projectId,
+            @Pattern(regexp = UUID_RE, message = BAD_UUID) String projectActivityId) {
     }
 
     public record ReviseLine(
@@ -165,7 +168,9 @@ public final class PurchaseRequests {
             BigDecimal discount,
             @DecimalMin(value = "0", message = "PPN tidak boleh negatif.") @DecimalMax(value = "100", message = "PPN maksimal 100%.")
             BigDecimal taxPct,
-            String description) {
+            String description,
+            // Baris kontrak payung (29_purchase_contracts.sql): harga, sisa komitmen, plafon & masa berlaku divalidasi.
+            @Pattern(regexp = UUID_RE, message = BAD_UUID) String contractLineId) {
     }
 
     public record CreatePurchaseOrderRequest(

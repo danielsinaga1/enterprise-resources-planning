@@ -1,0 +1,174 @@
+{
+  "page": {
+    "title": "Kanban",
+    "tabsLabel": "Kanban sections",
+    "tabs": {
+      "board": "Kanban board",
+      "replenishments": "Replenishments"
+    },
+    "description": {
+      "board": "One card per container: empty it when its contents are used up, then create a replenishment from the empty cards.",
+      "replenishments": "Replenishment documents (production orders, requisitions, transfers) from empty cards; receive them when containers are refilled."
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "actions": "Actions",
+    "search": "Search",
+    "loading": "Loading…",
+    "failed": "Something went wrong. Please try again.",
+    "warehouse": "Warehouse",
+    "allWarehouses": "All warehouses"
+  },
+  "supply": {
+    "Production": "Production (order)",
+    "Purchase": "Purchase (requisition)",
+    "Transfer": "Transfer from another warehouse"
+  },
+  "supplyFrom": {
+    "Production": "Production · default BOM",
+    "ProductionBom": "Production · {{bom}}",
+    "Purchase": "Purchase",
+    "PurchaseFrom": "Purchase · {{supplier}}",
+    "Transfer": "Transfer from {{source}}"
+  },
+  "cardStatus": {
+    "Full": "Full",
+    "Empty": "Empty",
+    "InProcess": "Being replenished"
+  },
+  "alert": {
+    "Ok": "OK",
+    "Replenish": "Needs replenishment",
+    "Critical": "All cards out"
+  },
+  "repStatus": {
+    "Open": "Open",
+    "Received": "Received",
+    "Cancelled": "Cancelled"
+  },
+  "docTypes": {
+    "ProductionOrder": "Production order",
+    "PurchaseRequisition": "Requisition",
+    "StockTransfer": "Stock transfer"
+  },
+  "docStatus": {
+    "Draft": "Draft",
+    "Released": "Released",
+    "InProgress": "In progress",
+    "Completed": "Completed",
+    "Cancelled": "Cancelled",
+    "Submitted": "Submitted",
+    "Approved": "Approved",
+    "Rejected": "Rejected",
+    "Closed": "Closed",
+    "Ordered": "Ordered"
+  },
+  "events": {
+    "Emptied": "emptied",
+    "Ordered": "ordered",
+    "Filled": "filled",
+    "Reset": "back to empty"
+  },
+  "scan": {
+    "title": "Scan kanban card",
+    "mode": "Scan mode",
+    "empty": "Empty",
+    "fill": "Refill",
+    "placeholder": "Card code, e.g. KB-202611-0001-03",
+    "submit": "Process"
+  },
+  "board": {
+    "hint": "Each card stands for one container with a fixed quantity. When a container is used up, empty its card (click or scan). Empty cards are the signal to create a replenishment.",
+    "searchPlaceholder": "Search circuit code or item",
+    "needsOnly": "Needs replenishment only",
+    "add": "Add circuit",
+    "listLabel": "Kanban circuits",
+    "summary": "{{circuits}} circuits · {{empty}} empty cards · {{inProcess}} being replenished.",
+    "critical_one": "{{count}} circuit has all cards out.",
+    "critical_other": "{{count}} circuits have all cards out.",
+    "cardsOf": "Cards of {{code}}",
+    "line": "{{container}} {{unit}}/card · {{full}}/{{total}} full · stock {{stock}}",
+    "empty": "No kanban circuits yet."
+  },
+  "actions": {
+    "empty": "Empty",
+    "fill": "Refill",
+    "emptied": "Card {{code}} emptied.",
+    "filled": "Card {{code}} refilled.",
+    "replenish_one": "Replenish ({{count}} card)",
+    "replenish_other": "Replenish ({{count}} cards)",
+    "replenished": "Replenishment created.",
+    "replenishedDoc": "Replenishment {{number}} created: {{doc}}.",
+    "receive": "Receive",
+    "received": "Replenishment {{number}} received; cards refilled.",
+    "cancel": "Cancel",
+    "cancelled": "Replenishment {{number}} cancelled; cards are empty again. Cancel its document separately if needed.",
+    "edit": "Edit",
+    "print": "Print cards"
+  },
+  "detail": {
+    "container": "Quantity per card",
+    "cards": "Full cards",
+    "cardsValue": "{{full}} of {{total}}",
+    "stock": "Warehouse stock",
+    "cycle": "Average cycle",
+    "days": "{{days}} days",
+    "cardsTitle": "Cards",
+    "replenishments": "Recent replenishments",
+    "history": "Card history",
+    "cardNo": "card {{no}}",
+    "cycleHours": "cycle {{hours}} h"
+  },
+  "reps": {
+    "hint": "Open replenishments wait for their document to finish (order produced, requisition purchased). Click Receive once the container is refilled; transfers are received immediately.",
+    "allStatuses": "All statuses",
+    "searchPlaceholder": "Search replenishment, document, circuit, or item",
+    "tableLabel": "Kanban replenishment list",
+    "cols": {
+      "number": "Replenishment",
+      "circuit": "Circuit",
+      "document": "Document",
+      "qty": "Quantity",
+      "status": "Status"
+    },
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "empty": "No replenishments."
+  },
+  "form": {
+    "newTitle": "Add kanban circuit",
+    "editTitle": "Edit circuit {{code}}",
+    "description": "One circuit per item per consuming warehouse. A replenishment = empty cards × quantity per card.",
+    "item": "Item",
+    "itemPlaceholder": "Choose an item",
+    "warehouse": "Consuming warehouse",
+    "warehouseHint": "Where the containers are used.",
+    "pickWarehouse": "Choose a warehouse",
+    "supply": "Replenishment source",
+    "source": "Source warehouse",
+    "supplier": "Suggested supplier",
+    "supplierPlaceholder": "Choose a supplier (optional)",
+    "supplierHint": "Filled into the requisition as the suggested supplier.",
+    "bom": "BOM",
+    "bomHint": "Leave empty to use the item's default BOM.",
+    "defaultBom": "Default BOM",
+    "containerQty": "Quantity per card",
+    "cardCount": "Number of cards",
+    "leadTime": "Lead time (days)",
+    "suggestion": "Average usage {{daily}}/day (last {{days}} days).",
+    "suggestedCards": "Suggested: {{count}} cards.",
+    "useSuggestion": "Use suggestion",
+    "notes": "Notes",
+    "active": "Active",
+    "saved": "Circuit {{code}} saved."
+  },
+  "print": {
+    "qty": "Quantity",
+    "location": "Location",
+    "source": "Source",
+    "card": "Card"
+  }
+}

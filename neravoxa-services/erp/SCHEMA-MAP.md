@@ -2640,3 +2640,82 @@ Tabel `toll_orders`, `customer_stocks`, `customer_stock_movements`, `customer_go
 `customer_goods_return_items`, `service_item_party_rates` diakses lewat SQL native di paket `erp.toll`
 (nama kolom snake_case; respons memakai alias camelCase).
 
+## Pajak Indonesia (tanpa entity JPA, `07_taxation.sql`)
+
+Tabel `tax_company_profile` (satu baris `id = 'default'`), `party_tax_profiles`, `tax_withholding_codes`,
+`tax_unit_codes`, `tax_item_profiles`, `tax_invoices_out`, `tax_invoice_out_items`, `tax_invoices_in`,
+`tax_withholdings`, `tax_export_batches`, `vat_settlements` diakses lewat SQL native di paket `erp.taxation`
+(tanggal dokumen pajak bertipe `DATE`, masa pajak teks `YYYY-MM`). Indeks unik parsial: satu faktur keluaran aktif per
+invoice penjualan, nomor faktur masukan aktif unik, satu penyelesaian `Posted` per masa. NPWP mitra tetap di
+`parties.tax_id`. Akun 2.2.7 PPN Kurang/(Lebih) Bayar; peran akun sistem `WHT_PAYABLE` (2.2.2) dan `VAT_SETTLEMENT` (2.2.7).
+
+## Kawasan Berikat (tanpa entity JPA, `08_bonded_zone.sql`)
+
+Tabel `kb_settings` (satu baris `id = 'default'`), `kb_warehouses`, `kb_document_types`, `kb_item_profiles`,
+`kb_documents`, `kb_document_links` diakses lewat SQL native di paket `erp.bonded`. Baris barang dokumen pabean tidak
+disalin: dihitung dari `stock_movements` dokumen tertaut (gerakan manual per id; STT/surat jalan lewat
+`reference_type` + `reference_id`). Indeks unik parsial: satu dokumen aktif per (jenis, nomor, tanggal pendaftaran).
+Indeks baru `stock_movements (reference_type, reference_id)`.
+
+## Permintaan Pembelian & RFQ (tanpa entity JPA, `09_purchase_requisition.sql`)
+
+Tabel `approval_positions`, `approval_position_members`, `approval_delegations`, `pr_approval_levels`,
+`purchase_requisitions`, `purchase_requisition_items`, `pr_approval_steps`, `rfqs`, `rfq_items`, `rfq_suppliers`,
+`rfq_quotes`, `pr_po_links` diakses lewat SQL native di paket `erp.requisition`. Langkah persetujuan menyalin level
+matriks saat SPP diajukan (`round` per pengajuan). Kuantitas dipesan per baris SPP = Σ `pr_po_links.quantity` dengan
+PO yang tidak batal; PO draf yang dihapus ikut menghapus tautannya (FK cascade). PO dibuat lewat
+`ErpPurchaseOrderService.create` sehingga aturan PO tetap berlaku.
+
+## Lot & Rak (tanpa entity JPA, `10_lot_bin.sql`)
+
+Tabel `lot_bin_settings` (satu baris `id = 'default'`: aktif, tanggal mulai, batas peringatan kedaluwarsa),
+`warehouse_bins`, `item_lot_settings`, `inventory_lots`, `bin_transfers`, `stock_allocations` diakses lewat SQL native
+di paket `erp.lotbin`. Ledger stok (`stock_movements`, `inventory_stocks`) tidak diubah: saldo rak/lot = Σ
+`stock_allocations` (masuk − keluar) per item × gudang × rak × lot, dengan `source_type` `Movement` (FK
+`stock_movement_id`, ON DELETE CASCADE), `Opening` (stok sebelum tanggal mulai), atau `BinTransfer` (pasangan keluar +
+masuk). Alokasi dari gerakan yang dibatalkan otomatis tidak dihitung (`stock_movements.is_cancelled`). Gerakan perlu
+dialokasikan bila tanggalnya ≥ tanggal mulai dan itemnya dilacak per lot atau gudangnya punya rak aktif; Σ alokasi ≤
+kuantitas gerakan, dan saldo per rak/lot tidak boleh negatif. Indeks baru `stock_movements (item_id, warehouse_id, date)`.
+Constraint trigger `trg_lot_bin_movement_cancel` (DEFERRABLE INITIALLY DEFERRED, `AFTER UPDATE OF is_cancelled` pada
+`stock_movements`) menolak pembatalan gerakan masuk bila saldo rak/lot yang dialokasikannya akan negatif — berlaku untuk
+semua jalur pembatalan; ERRCODE `P0LB1` dipetakan `ErpExceptionHandler` ke HTTP 400 dengan pesan trigger.
+
+## BOM & Perintah Produksi (tanpa entity JPA, `11_manufacturing.sql`)
+
+Tabel `boms`, `bom_lines`, `bom_processes`, `production_orders`, `production_order_lines`, `production_order_requisitions`
+diakses lewat SQL native di paket `erp.manufacturing`. Satu BOM default per produk (indeks unik parsial
+`boms_one_default_idx`). Kebutuhan SPK (`production_order_lines`) = baris BOM × rencana ÷ kuantitas dasar (+ susut untuk
+bahan), dihitung ulang selama Draft dan beku setelah dirilis. Kolom baru `production_runs.production_order_id` (juga di
+entity `ProductionRun` dan body `ProductionRunRequest.productionOrderId`): realisasi SPK = Σ `production_run_items` run
+yang tidak dibatalkan (bahan `Input`, hasil utama `Output` non-produk-samping untuk item SPK, produk samping).
+`ErpProductionOrderLink` (JDBC) dipanggil modul produksi: validasi saat posting/edit (SPK Released/InProgress, hasil utama
+= produk SPK, bukan run maklon) dan sinkron status Released ↔ InProgress setelah posting/edit/batal. Draft data produksi
+dari SPK memakai payload `production_run_drafts.payload.productionOrderId`.
+
+MRP (`ErpMrpService`, `GET /mrp`) tidak punya tabel: dihitung saat diminta dari `inventory_items` (stok, stok minimum),
+BOM default aktif, sisa `sales_order_items` (SO Submitted/PartiallyDelivered), sisa kebutuhan & hasil
+`production_order_lines`/`production_orders` terbuka, sisa `purchase_order_items` (PO Draft/Submitted belum ditutup), dan
+sisa `purchase_requisition_items` yang belum dipesan (`pr_po_links`). Urutan low-level dari graf BOM default (Kahn);
+item dalam siklus BOM dilaporkan dan tidak direncanakan. BOM aktif yang membentuk siklus ditolak saat disimpan.
+
+## Mutu / QC (tanpa entity JPA, `12_quality.sql`)
+
+Tabel `qc_settings` (satu baris `id = 'default'`), `qc_plans` (unik per item × tahap `Receipt`/`Production`),
+`qc_plan_params`, `qc_inspections`, `qc_inspection_results` diakses lewat SQL native di paket `erp.quality`. Antrian
+pemeriksaan dihitung dari `stock_movements` masuk (`reference_type` `GoodsReceipt` / `ProductionRun`, tidak batal, sejak
+tanggal mulai) untuk item yang punya rencana aktif di tahap itu dan belum punya pemeriksaan aktif (indeks unik parsial
+`qc_inspections_movement_active_idx`). Hasil per parameter menyalin spesifikasi saat diperiksa. QC tidak memindahkan stok.
+Modul RBAC baru `quality` disalin sekali dari hak modul `inventory`.
+
+Penahanan stok QC (opsional, `qc_settings.hold_enabled`; `qc_settings.start_at` = awal tanggal mulai di zona bisnis, UTC):
+fungsi `qc_held_qty(item, gudang)` = Σ gerakan masuk yang menunggu pemeriksaan + Σ `rejected_qty` pemeriksaan aktif tanpa
+disposisi (sumbernya tidak batal). Constraint trigger `trg_qc_hold` (DEFERRABLE INITIALLY DEFERRED, `AFTER INSERT` gerakan
+`Out`/`TransferOut`) menolak bila stok gudang akhir < kuantitas ditahan; ERRCODE `P0QC1` → HTTP 400 (kode `QC_HOLD`).
+
+MRP berbasis waktu: tabel `item_planning` (lead time beli & produksi dalam hari, pesanan minimum, kelipatan; skrip
+`11_manufacturing.sql`). `ErpMrpService` menghitung saldo proyeksi per item per hari dari permintaan & pasokan bertanggal
+(tanggal lampau = hari ini); kekurangan menjadi rencana pesanan (jatuh tempo, rilis = jatuh tempo − lead time,
+dibulatkan ke pesanan minimum & kelipatan) dan rencana produksi menurunkan kebutuhan bahan pada tanggal rilisnya.
+Pesan tindakan MRP: saat saldo proyeksi kurang, pasokan terjadwal berikutnya (SPK/PO/SPP, referensi dokumen ikut di
+event) dipakai lebih dulu dengan pesan `RescheduleIn` (dari/ke tanggal); sesudah netting, pasokan terjadwal dari yang paling
+akhir ditandai `Excess` bila saldo proyeksi sejak tanggal efektifnya tetap ≥ kuantitasnya.

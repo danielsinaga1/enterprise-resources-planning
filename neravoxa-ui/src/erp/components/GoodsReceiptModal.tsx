@@ -14,6 +14,7 @@ import { OptionPicker, type PickerOption as SelectOption } from './purchase-cash
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import { ErrorAlert, Callout } from './purchase-cash/ErrorAlert';
 import { useTollOrderOptions } from './toll/common';
+import { unitOptions } from '@/components/sales-a/invoice-units';
 
 const UNITS = ['Kg', 'Ton', 'Sak', 'Liter', 'Pcs', 'Box', 'Unit', 'Set', 'Meter'];
 
@@ -432,7 +433,7 @@ const GoodsReceiptModal: React.FC<Props> = ({ onClose, initialPurchaseOrder = nu
                   <label htmlFor={`gr-unit-${it.id}`} className={cellLabel}>{t('receiptForm.columns.unit')}</label>
                   <OptionPicker
                     id={`gr-unit-${it.id}`}
-                    options={UNITS.map((u) => ({ value: u, label: u }))}
+                    options={unitOptions(UNITS, it.unit)}
                     searchable={false}
                     value={it.unit}
                     onChange={(v) => updateItem(idx, { unit: v })}

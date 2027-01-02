@@ -1,5 +1,6 @@
 package id.neravoxa.erp.inventory;
 
+import id.neravoxa.erp.bonded.ErpKbGuard;
 import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.core.ErpException;
 import id.neravoxa.erp.core.ErpQuery;
@@ -59,6 +60,7 @@ public class ErpStockMovementService {
     private final ErpSystemAccountService systemAccounts;
     private final ErpDocumentNumberService numbers;
     private final ErpFiscalYearService fiscalYears;
+    private final ErpKbGuard kbGuard;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -359,6 +361,30 @@ public class ErpStockMovementService {
         if (lock != null) {
             throw ErpException.business(lock);
         }
+        kbGuard.assertNotLinked(ErpKbGuard.STOCK_MOVEMENT, id, "Gerakan stok " + m.getMovementNumber());
+        return reverse(m);
+    }
+
+    /**
+     * Batalkan gerakan milik dokumen pemiliknya (mis. dokumen scrap KB) — melewati kunci "batalkan lewat dokumennya" karena
+     * dipanggil oleh layanan dokumen itu sendiri. {@code referenceType} harus sama dengan referensi gerakan.
+     */
+    @ErpTx(timeout = 15)
+    public void cancelDocumentMovement(String id, String referenceType) {
+        StockMovement m = em.find(StockMovement.class, id);
+        if (m == null) {
+            throw ErpException.business(NOT_FOUND);
+        }
+        if (!referenceType.equals(m.getReferenceType())) {
+            throw new IllegalStateException("Gerakan " + id + " bukan milik dokumen " + referenceType);
+        }
+        if (!Boolean.TRUE.equals(m.getIsCancelled())) {
+            reverse(m);
+        }
+    }
+
+    private Map<String, Object> reverse(StockMovement m) {
+        String id = m.getId();
         InventoryItem item = em.find(InventoryItem.class, m.getItemId());
         boolean isIn = m.getMovementType() == StockMovementType.In || m.getMovementType() == StockMovementType.AdjustmentIn;
         boolean isOut = m.getMovementType() == StockMovementType.Out || m.getMovementType() == StockMovementType.AdjustmentOut;

@@ -43,6 +43,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -58,6 +59,10 @@ import static id.neravoxa.erp.purchase.PurchaseDb.has;
  * (baris standalone) / DR Hutang Belum Tagih @ provisional STT (balik accrual) / DR-CR Persediaan
  * @ selisih landed cost / CR Hutang Usaha @ grand total. Barang hanya masuk lewat STT: PI tidak
  * membuat stok baru.
+ *
+ * <p>Mode PKP (Pajak → Master: "bukukan PPN Masukan & PPh pembelian terpisah"): PPN tidak masuk harga pokok
+ * melainkan DR PPN Masukan, dan PPh yang dipotong menjadi CR Hutang PPh; harga pokok baris = hargaAkhir − PPN + PPh.
+ * Hutang Usaha tetap sebesar grand total.
  */
 @Slf4j
 @Service
@@ -73,6 +78,8 @@ public class ErpPurchaseInvoiceSubmitService {
     private final ErpAccountBalanceService balances;
     private final ErpWarehouseStockService stock;
     private final ErpApprovalGateService approvalGate;
+    private final id.neravoxa.erp.taxation.ErpTaxProfileService taxProfiles;
+    private final id.neravoxa.erp.project.ErpProjectLedgerService projectLedger;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -136,6 +143,13 @@ public class ErpPurchaseInvoiceSubmitService {
         Instant parsedDate = ErpDates.tryInstant(body.date());
         if (parsedDate == null) {
             throw ErpException.business("Format tanggal tidak valid.");
+        }
+        if (has(body.projectActivityId()) && !has(body.projectId())) {
+            throw ErpException.business("Pilih proyek untuk aktivitas proyek.");
+        }
+        if (has(body.projectId())) {
+            projectLedger.assertTaggable(body.projectId());
+            projectLedger.assertActivity(body.projectId(), has(body.projectActivityId()) ? body.projectActivityId() : null);
         }
         FiscalYear fiscalYear = fiscalYears.getOpenFiscalYear(parsedDate);
 
@@ -247,11 +261,26 @@ public class ErpPurchaseInvoiceSubmitService {
         em.persist(invoice);
 
         List<PurchaseInvoiceItem> items = new ArrayList<>();
+        // Baris jasa tanpa barang/STT dengan accountId eksplisit (mis. sertifikat progres subkontrak, retensi) dibebankan ke
+        // akun itu dan tidak ikut dialokasikan sebagai landed cost. Tanpa accountId perilaku lama tetap (akun persediaan).
+        Set<String> explicitItemIds = new HashSet<>();
+        Set<String> explicitAccountIds = new HashSet<>();
         for (Computed c : computed) {
             PurchaseInvoiceItemInput in = c.in();
             InventoryItem linkedItem = has(in.inventoryItemId()) ? invItemMap.get(in.inventoryItemId()) : null;
             String itemAccountId = linkedItem != null && has(linkedItem.getAccountId())
                     ? linkedItem.getAccountId() : inventoryAccount.id();
+            boolean explicitAccount = has(in.accountId()) && !has(in.inventoryItemId()) && !has(in.goodsReceiptItemId())
+                    && "service".equals(resolvePurchaseLineType(in.itemType(), in.inventoryItemId(), in.goodsReceiptItemId()));
+            if (explicitAccount) {
+                List<?> acc = em.createNativeQuery("SELECT id FROM accounts WHERE id = :id AND NOT is_group AND is_active")
+                        .setParameter("id", in.accountId()).getResultList();
+                if (acc.isEmpty()) {
+                    throw ErpException.business("Akun baris " + in.itemName() + " tidak ditemukan, berupa grup, atau tidak aktif.");
+                }
+                itemAccountId = in.accountId();
+                explicitAccountIds.add(itemAccountId);
+            }
             PurchaseInvoiceItem pi = new PurchaseInvoiceItem();
             pi.setPurchaseInvoiceId(invoice.getId());
             pi.setItemName(in.itemName());
@@ -276,15 +305,36 @@ public class ErpPurchaseInvoiceSubmitService {
             pi.setGoodsReceiptItemId(has(in.goodsReceiptItemId()) ? in.goodsReceiptItemId() : null);
             em.persist(pi);
             items.add(pi);
+            if (explicitAccount) {
+                explicitItemIds.add(pi.getId());
+            }
         }
         PurchaseDb.flush(em);
+
+        // Mode PKP: nilai persediaan/biaya baris tidak memuat PPN (dikreditkan) maupun potongan PPh (hutang pajak).
+        boolean separateTax = taxProfiles.separatePurchaseTax();
+        Map<String, BigDecimal> costMap = new HashMap<>();
+        BigDecimal ppnTotal = BigDecimal.ZERO;
+        BigDecimal pphTotal = BigDecimal.ZERO;
+        for (int idx = 0; idx < items.size(); idx++) {
+            PurchaseCalc.Computed calc = computed.get(idx).calc();
+            PurchaseInvoiceItem pi = items.get(idx);
+            if (separateTax) {
+                costMap.put(pi.getId(), pi.getAmount().subtract(calc.ppnAmount()).add(calc.pphAmount()));
+                ppnTotal = ppnTotal.add(calc.ppnAmount());
+                pphTotal = pphTotal.add(calc.pphAmount());
+            } else {
+                costMap.put(pi.getId(), pi.getAmount());
+            }
+        }
 
         // Alokasi landed cost: pool (baris non-inventori + biayaLain) dibagi proporsional ke baris
         // inventori (tertaut STT); sisa pembulatan ke baris terakhir.
         List<PurchaseInvoiceItem> linkedInvItems = items.stream().filter(i -> has(i.getInventoryItemId())).toList();
-        List<PurchaseInvoiceItem> nonLinkedInvItems = items.stream().filter(i -> !has(i.getInventoryItemId())).toList();
-        BigDecimal linkedSubtotal = Money.sum(linkedInvItems, PurchaseInvoiceItem::getAmount);
-        BigDecimal nonLinkedTotal = Money.sum(nonLinkedInvItems, PurchaseInvoiceItem::getAmount);
+        List<PurchaseInvoiceItem> nonLinkedInvItems = items.stream()
+                .filter(i -> !has(i.getInventoryItemId()) && !explicitItemIds.contains(i.getId())).toList();
+        BigDecimal linkedSubtotal = Money.sum(linkedInvItems, i -> costMap.get(i.getId()));
+        BigDecimal nonLinkedTotal = Money.sum(nonLinkedInvItems, i -> costMap.get(i.getId()));
         BigDecimal adjustmentRemainder = biayaLain;
         BigDecimal landedCostPool = nonLinkedTotal.add(adjustmentRemainder);
         boolean canDistribute = !linkedInvItems.isEmpty() && linkedSubtotal.signum() > 0 && landedCostPool.signum() != 0;
@@ -294,7 +344,7 @@ public class ErpPurchaseInvoiceSubmitService {
             BigDecimal allocatedSoFar = BigDecimal.ZERO;
             for (int idx = 0; idx < linkedInvItems.size(); idx++) {
                 PurchaseInvoiceItem invItem = linkedInvItems.get(idx);
-                BigDecimal original = invItem.getAmount();
+                BigDecimal original = costMap.get(invItem.getId());
                 BigDecimal share;
                 if (idx == linkedInvItems.size() - 1) {
                     share = landedCostPool.subtract(allocatedSoFar);
@@ -315,7 +365,7 @@ public class ErpPurchaseInvoiceSubmitService {
 
         for (PurchaseInvoiceItem invItem : items) {
             BigDecimal effective = effectiveAmountMap.get(invItem.getId());
-            BigDecimal amt = effective != null ? effective : invItem.getAmount();
+            BigDecimal amt = effective != null ? effective : costMap.get(invItem.getId());
 
             if (has(invItem.getGoodsReceiptItemId())) {
                 // STT membukukan stok pada sttQty (qty fisik sebelum refaksi); qty bayar bisa lebih kecil
@@ -340,6 +390,11 @@ public class ErpPurchaseInvoiceSubmitService {
                 continue;
             }
 
+            // Baris jasa berakun eksplisit: DR/CR akun itu (bukan persediaan, bukan landed cost).
+            if (explicitItemIds.contains(invItem.getId())) {
+                addDebit(debitByAccount, invItem.getAccountId(), amt, invItem.getItemName(), true);
+                continue;
+            }
             // Baris standalone: DR Persediaan.
             if (canDistribute && !has(invItem.getInventoryItemId())) {
                 continue;
@@ -361,7 +416,8 @@ public class ErpPurchaseInvoiceSubmitService {
         for (Map.Entry<String, Agg> e : new ArrayList<>(debitByAccount.entrySet())) {
             if (e.getValue().amount.signum() < 0) {
                 creditLines.add(new ErpGlPostingService.Line(e.getKey(), BigDecimal.ZERO, e.getValue().amount.abs(),
-                        "Persediaan adj. landed cost " + String.join(", ", e.getValue().names) + ": " + invoiceNumber,
+                        (explicitAccountIds.contains(e.getKey()) ? "Pengurang tagihan " : "Persediaan adj. landed cost ")
+                                + String.join(", ", e.getValue().names) + ": " + invoiceNumber,
                         null, null));
                 debitByAccount.remove(e.getKey());
             }
@@ -369,12 +425,25 @@ public class ErpPurchaseInvoiceSubmitService {
 
         List<ErpGlPostingService.Line> debitLines = new ArrayList<>();
         debitByAccount.forEach((accountId, data) -> debitLines.add(new ErpGlPostingService.Line(accountId, data.amount,
-                BigDecimal.ZERO, "Persediaan " + String.join(", ", data.names) + ": " + invoiceNumber, null, null)));
+                BigDecimal.ZERO, (explicitAccountIds.contains(accountId) ? "Biaya " : "Persediaan ") + String.join(", ", data.names)
+                        + ": " + invoiceNumber, null, null)));
 
         // Balik accrual STT: DR Hutang Belum Tagih @ total provisional.
         if (accruedReversal.signum() != 0 && accruedAccount != null) {
             debitLines.add(new ErpGlPostingService.Line(accruedAccount.id(), accruedReversal, BigDecimal.ZERO,
                     "Reverse accrual STT: " + invoiceNumber, body.partyId(), body.partyId()));
+        }
+
+        // Mode PKP: DR PPN Masukan, CR Hutang PPh (akun jenis PPh default pemasok, atau peran WHT_PAYABLE).
+        if (ppnTotal.signum() > 0) {
+            debitLines.add(new ErpGlPostingService.Line(systemAccounts.getAccountId(SystemAccountRole.TAX_INPUT), ppnTotal,
+                    BigDecimal.ZERO, "PPN Masukan: " + invoiceNumber, null, null));
+        }
+        if (pphTotal.signum() > 0) {
+            String whtAccount = taxProfiles.partyWithholdingAccountId(body.partyId());
+            creditLines.add(new ErpGlPostingService.Line(
+                    whtAccount != null ? whtAccount : systemAccounts.getAccountId(SystemAccountRole.WHT_PAYABLE),
+                    BigDecimal.ZERO, pphTotal, "PPh dipotong: " + invoiceNumber, null, null));
         }
 
         // Selalu: CR Hutang Usaha @ grand total.
@@ -393,6 +462,16 @@ public class ErpPurchaseInvoiceSubmitService {
                     .createdBy(userId)
                     .lines(allLines)
                     .post();
+            // Invoice proyek: baris beban dan baris jasa berakun eksplisit ditandai ke proyek (persediaan tidak: biayanya
+            // masuk proyek saat barang dipakai).
+            if (has(body.projectId())) {
+                PurchaseDb.flush(em);
+                String act = has(body.projectActivityId()) ? body.projectActivityId() : null;
+                projectLedger.tagJournal("JV-" + invoiceNumber, body.projectId(), act, null, null, List.of("EXPENSE"), userId);
+                if (!explicitAccountIds.isEmpty()) {
+                    projectLedger.tagJournal("JV-" + invoiceNumber, body.projectId(), act, null, explicitAccountIds, List.of("EXPENSE", "ASSET"), userId);
+                }
+            }
         } else {
             log.warn("PI {} bernilai nol: jurnal tidak diposting", invoiceNumber);
         }

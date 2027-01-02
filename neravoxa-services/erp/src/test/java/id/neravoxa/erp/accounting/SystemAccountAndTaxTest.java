@@ -146,13 +146,18 @@ class SystemAccountAndTaxTest extends AccountingTestSupport {
         jdbc.update("INSERT INTO sales_invoices (id, invoice_number, date, party_id, status, grand_total, outstanding, "
                         + "tax_pct, fiscal_year_id, created_by) VALUES (?, ?, ?::timestamp, ?, 'Draft', 999000, 0, 11, ?, ?)",
                 UUID.randomUUID().toString(), "SI-TX-" + uniq(), month + "-11", customer, fy, userId);
-        // Pembelian: pajak per item 11% dari 200.000 → 22.000.
+        // Pembelian: pajak per item 11% dari 200.000 → 22.000 (+ baris kedua 9.900 di bawah).
         String pi = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO purchase_invoices (id, invoice_number, date, party_id, status, grand_total, outstanding, "
                         + "fiscal_year_id, created_by) VALUES (?, ?, ?::timestamp, ?, 'Paid', 222000, 0, ?, ?)",
                 pi, "PI-TX-" + uniq(), month + "-31", supplier, fy, userId);
         jdbc.update("INSERT INTO purchase_invoice_items (id, purchase_invoice_id, item_name, quantity, unit, rate, amount, "
                         + "tax_pct, account_id) VALUES (?, ?, 'Barang', 1, 'pcs', 200000, 200000, 11, ?)",
+                UUID.randomUUID().toString(), pi, accountId("1.1.1"));
+        // Baris dari form pembelian: amount = harga akhir (DPP 2 × 50.000 − 10% = 90.000, + PPN 11% = 99.900).
+        // PPN Masukan dihitung dari DPP 90.000 → 9.900, bukan dari amount yang sudah memuat PPN.
+        jdbc.update("INSERT INTO purchase_invoice_items (id, purchase_invoice_id, item_name, quantity, unit, rate, discount, amount, "
+                        + "tax_pct, account_id) VALUES (?, ?, 'Jasa', 2, 'pcs', 50000, 10, 99900, 11, ?)",
                 UUID.randomUUID().toString(), pi, accountId("1.1.1"));
 
         asAdmin();
@@ -163,9 +168,9 @@ class SystemAccountAndTaxTest extends AccountingTestSupport {
         JsonNode m = report.get("months").get(0);
         assertEquals(month, m.get("month").asText());
         assertEquals(110000, m.get("ppnKeluaran").asDouble());
-        assertEquals(22000, m.get("ppnMasukan").asDouble());
+        assertEquals(31900, m.get("ppnMasukan").asDouble());
         assertEquals(0, m.get("pph").asDouble());
-        assertEquals(88000, m.get("net").asDouble());
-        assertEquals(88000, report.get("totals").get("net").asDouble());
+        assertEquals(78100, m.get("net").asDouble());
+        assertEquals(78100, report.get("totals").get("net").asDouble());
     }
 }

@@ -30,6 +30,7 @@ import java.util.Set;
  * {@code displayStatus}, {@code isOverdue}.
  */
 @Service
+@lombok.RequiredArgsConstructor
 public class ErpPurchaseOrderQueryService {
 
     static final Set<String> SORT_FIELDS = Set.of("date", "poNumber", "supplier", "expectedDeliveryDate", "totalEstimated");
@@ -38,6 +39,8 @@ public class ErpPurchaseOrderQueryService {
     private static final String DATE_ERROR = "Format tanggal harus YYYY-MM-DD.";
     private static final String OPEN_PO = "po.status = :openSubmitted and po.closedAt is null";
     private static final String ITEM_EXISTS = "exists (select x.id from PurchaseOrderItem x where x.purchaseOrderId = po.id";
+
+    private final id.neravoxa.erp.contract.ErpContractPoGuard contractGuard;
 
     @PersistenceContext(unitName = "erp")
     private EntityManager em;
@@ -232,6 +235,15 @@ public class ErpPurchaseOrderQueryService {
                 .with("user", PurchaseShape.select("id", "fullName"))
                 .of(po);
         n.set("items", PurchaseShape.scalars().with("inventoryItem").list(items));
+        // Kontrak payung asal baris (29_purchase_contracts.sql; kolom di luar entity).
+        Map<String, Map<String, Object>> links = contractGuard.itemLinks(items.stream().map(PurchaseOrderItem::getId).toList());
+        for (com.fasterxml.jackson.databind.JsonNode it : n.get("items")) {
+            Map<String, Object> l = links.get(it.path("id").asText());
+            ObjectNode o = (ObjectNode) it;
+            o.put("contractLineId", l == null ? null : (String) l.get("contractLineId"));
+            o.put("contractId", l == null ? null : (String) l.get("contractId"));
+            o.put("contractNumber", l == null ? null : (String) l.get("contractNumber"));
+        }
         n.set("goodsReceipts", PurchaseShape.select("id", "sttNumber", "date", "status", "invoiceId").list(receipts));
         List<PurchaseOrderRules.ReceiptLine> lines = receiptLines(items);
         n.put("receiptStatus", PurchaseOrderRules.receiptStatus(po.getStatus(), po.getClosedAt(), lines));

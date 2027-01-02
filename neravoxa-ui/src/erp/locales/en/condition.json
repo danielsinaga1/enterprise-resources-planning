@@ -1,0 +1,148 @@
+{
+  "common": {
+    "failed": "Something went wrong. Try again.",
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save",
+    "close": "Close",
+    "search": "Search"
+  },
+  "status": {
+    "Normal": "Normal",
+    "Warning": "Warning",
+    "Alarm": "Alarm"
+  },
+  "parameter": {
+    "Vibration": "Vibration",
+    "Temperature": "Temperature",
+    "Pressure": "Pressure",
+    "Current": "Electric current",
+    "Thickness": "Thickness",
+    "OilAnalysis": "Oil analysis",
+    "Other": "Other"
+  },
+  "priority": {
+    "MEDIUM": "Medium",
+    "HIGH": "High",
+    "URGENT": "Urgent"
+  },
+  "tab": {
+    "title": "Machine condition",
+    "create": "New monitoring point",
+    "hint": "Monitoring points per asset with warning and alarm limits. A reading past an alarm limit creates a corrective work order automatically (when enabled) and notifies the maintenance team.",
+    "summaryLabel": "Machine condition summary",
+    "cards": {
+      "alarm": "Alarm",
+      "warning": "Warning",
+      "normal": "Normal",
+      "noReading": "No readings",
+      "overdue": "Reading overdue"
+    },
+    "searchPlaceholder": "Search monitoring points or assets",
+    "allStatus": "All active points",
+    "filter": {
+      "Alarm": "Alarm",
+      "Warning": "Warning",
+      "Normal": "Normal",
+      "NoReading": "No readings",
+      "Overdue": "Reading overdue",
+      "Inactive": "Inactive"
+    },
+    "allAssets": "All assets",
+    "tableLabel": "Condition monitoring points",
+    "itemLabel": "points",
+    "empty": {
+      "title": "No monitoring points yet",
+      "description": "Add points such as bearing vibration, gearbox temperature, or pump pressure, with their limits."
+    }
+  },
+  "cols": {
+    "point": "Monitoring point",
+    "asset": "Asset",
+    "status": "Status",
+    "last": "Latest reading",
+    "noReading": "No readings",
+    "trend": "Trend",
+    "limits": "Limits",
+    "warningRange": "Warning: {{low}} / {{high}}",
+    "alarmRange": "Alarm: {{low}} / {{high}}",
+    "nextDue": "Next reading",
+    "every_one": "every {{count}} day",
+    "every_other": "every {{count}} days",
+    "workOrder": "Open work order"
+  },
+  "chart": {
+    "label": "Readings trend for {{name}}",
+    "help": "Use the left and right arrow keys to move between readings.",
+    "empty": "No readings to plot yet.",
+    "alarmHigh": "Alarm high",
+    "warningHigh": "Warning high",
+    "warningLow": "Warning low",
+    "alarmLow": "Alarm low",
+    "alarm": "Alarm",
+    "warning": "Warning"
+  },
+  "form": {
+    "createTitle": "New monitoring point",
+    "editTitle": "Edit monitoring point",
+    "description": "One parameter measured regularly on an asset, with warning and alarm limits.",
+    "asset": "Asset",
+    "assetPlaceholder": "Choose an asset",
+    "name": "Point name",
+    "namePlaceholder": "e.g. Motor-side bearing vibration",
+    "parameter": "Parameter",
+    "unit": "Unit",
+    "limits": "Limits",
+    "limitsHint": "Fill in at least one. Order: alarm low ≤ warning low < warning high ≤ alarm high. A value exactly at a limit counts as past it.",
+    "alarmLow": "Alarm low",
+    "warningLow": "Warning low",
+    "warningHigh": "Warning high",
+    "alarmHigh": "Alarm high",
+    "intervalDays": "Reading interval (days)",
+    "intervalHint": "Leave empty if not scheduled.",
+    "autoWorkOrder": "Automatic work order on alarm",
+    "woPriority": "Automatic work order priority",
+    "autoHint": "A corrective work order is created once while no work order from this point is open. Due: urgent today, high +1 day, medium +3 days.",
+    "notes": "Notes",
+    "active": "Active",
+    "saved": "Monitoring point saved."
+  },
+  "point": {
+    "title": "Monitoring point",
+    "inactive": "Inactive",
+    "last": "Latest reading",
+    "lastAt": "Read",
+    "nextDue": "Next reading",
+    "readNow": "Read now",
+    "noInterval": "Not scheduled",
+    "overdue": "overdue",
+    "autoWo": "Automatic work order",
+    "autoOff": "Off",
+    "openWo": "A work order from this point's alarm is still open:",
+    "trend_one": "Trend ({{count}} reading)",
+    "trend_other": "Trend ({{count}} readings)",
+    "edit": "Edit point",
+    "delete": "Delete point",
+    "deleteConfirm": "Delete this monitoring point?",
+    "deleted": "Monitoring point deleted."
+  },
+  "reading": {
+    "title": "Record a reading",
+    "value": "Value ({{unit}})",
+    "valueShort": "Value",
+    "date": "Date",
+    "time": "Time",
+    "notes": "Notes",
+    "status": "Status",
+    "actions": "Actions",
+    "save": "Save reading",
+    "saved": "Reading recorded: {{status}}.",
+    "alarmWo": "Alarm! Work order {{code}} was created automatically.",
+    "alarmExisting": "Alarm! Work order {{code}} from this point is still open.",
+    "history": "Reading history",
+    "none": "No readings yet.",
+    "delete": "Delete reading {{at}}",
+    "deleted": "Reading deleted."
+  }
+}

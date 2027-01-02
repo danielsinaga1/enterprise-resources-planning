@@ -1,13 +1,13 @@
 /**
- * Maintenance hub (/ga/maintenance): work orders, preventive schedules, service/tax requests.
- * ?wo=<id> opens a WO on any tab. Writes need ga_maintenance edit; the requests tab needs
- * ga_vehicle; creating an MR from a WO needs ga_material_request edit.
+ * Maintenance hub (/ga/maintenance): work orders, preventive schedules, work permits (PTW + LOTO), condition
+ * monitoring, service/tax requests. ?wo=<id> opens a WO on any tab. Writes need ga_maintenance edit; issuing permits
+ * needs maintenance.permit_issue; the requests tab needs ga_vehicle; creating an MR from a WO needs ga_material_request edit.
  */
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from '@/lib/router';
 import { useQueryClient } from '@tanstack/react-query';
 import { BarChart3, CalendarPlus, Plus } from 'lucide-react';
-import { can } from '@/lib/permissions';
+import { can, cap } from '@/lib/permissions';
 import { LIST_PARAM } from '@/hooks/useListState';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -23,8 +23,11 @@ import { RequestsTab } from './GaRequestsPage';
 import { REQUEST_FILTER_KEYS } from './requests/types';
 import { CreateRequestModal } from './requests/CreateRequestModal';
 import { useTranslation } from 'react-i18next';
+import { PERMIT_FILTER_KEYS, PERMIT_PARAMS, PermitsTab } from '@/components/ga/permits/PermitsTab';
+import { PERMIT_ISSUE_CAP } from '@/components/ga/permits/common';
+import { CONDITION_FILTER_KEYS, CONDITION_PARAMS, ConditionTab } from '@/components/ga/condition/ConditionTab';
 
-type Tab = 'wo' | 'schedules' | 'requests';
+type Tab = 'wo' | 'schedules' | 'permits' | 'condition' | 'requests';
 type Creating = { kind: 'wo'; prefill?: WoPrefill } | { kind: 'schedule' } | { kind: 'request'; mode: 'SERVICE' | 'TAX' } | null;
 
 const TAB_PARAM = 'tab';
@@ -34,11 +37,14 @@ const LIST_KEYS = [
   LIST_PARAM.page,
   LIST_PARAM.search,
   LIST_PARAM.sort,
-  ...new Set<string>([...WO_FILTER_KEYS, ...SCHEDULE_FILTER_KEYS, ...REQUEST_FILTER_KEYS]),
+  ...new Set<string>([...WO_FILTER_KEYS, ...SCHEDULE_FILTER_KEYS, ...REQUEST_FILTER_KEYS, ...PERMIT_FILTER_KEYS,
+    ...CONDITION_FILTER_KEYS, ...PERMIT_PARAMS, ...CONDITION_PARAMS]),
 ];
 
 export const GaMaintenancePage = () => {
   const { t } = useTranslation('eam');
+  const { t: tp } = useTranslation('permit');
+  const { t: tc } = useTranslation('condition');
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const canEdit = can('ga_maintenance', 'edit');
@@ -46,9 +52,12 @@ export const GaMaintenancePage = () => {
   const canEditRequests = can('ga_vehicle', 'edit');
   const canCreateMr = can('ga_material_request', 'edit');
   const canViewMr = can('ga_material_request', 'view');
+  const canIssuePermits = cap(PERMIT_ISSUE_CAP);
 
   const rawTab = searchParams.get(TAB_PARAM);
-  const tab: Tab = rawTab === 'schedules' ? 'schedules' : rawTab === 'requests' && canViewRequests ? 'requests' : 'wo';
+  const tab: Tab = rawTab === 'schedules' || rawTab === 'permits' || rawTab === 'condition'
+    ? rawTab
+    : rawTab === 'requests' && canViewRequests ? 'requests' : 'wo';
   const woId = searchParams.get(WO_PARAM);
   const [creating, setCreating] = useState<Creating>(null);
 
@@ -72,6 +81,23 @@ export const GaMaintenancePage = () => {
       }),
     [setSearchParams],
   );
+  // Dari izin kerja / kondisi mesin: buka WO di atas tab yang sama, tutup dialog anaknya.
+  const openWorkOrderById = useCallback(
+    (woId: string) =>
+      setSearchParams((prev) => {
+        const params = new URLSearchParams(prev);
+        for (const key of [...PERMIT_PARAMS, ...CONDITION_PARAMS]) params.delete(key);
+        params.set(WO_PARAM, woId);
+        return params;
+      }),
+    [setSearchParams],
+  );
+  const openParam = (key: string, value: string) =>
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      params.set(key, value);
+      return params;
+    });
   const closeWorkOrder = () =>
     setSearchParams(
       (prev) => {
@@ -110,6 +136,20 @@ export const GaMaintenancePage = () => {
         <Button onClick={() => setCreating({ kind: 'schedule' })}>
           <CalendarPlus aria-hidden />
           {t('maintenance.page.createSchedule')}
+        </Button>
+      );
+    if (tab === 'permits' && canEdit)
+      return (
+        <Button onClick={() => openParam('newPermit', 'new')}>
+          <Plus aria-hidden />
+          {tp('tab.create')}
+        </Button>
+      );
+    if (tab === 'condition' && canEdit)
+      return (
+        <Button onClick={() => openParam('newPoint', '1')}>
+          <Plus aria-hidden />
+          {tc('tab.create')}
         </Button>
       );
     if (tab === 'requests' && canEditRequests)
@@ -152,6 +192,8 @@ export const GaMaintenancePage = () => {
         <TabsList variant="underline" aria-label={t('maintenance.page.tabsLabel')}>
           <TabsTrigger value="wo">{t('maintenance.page.tabWo')}</TabsTrigger>
           <TabsTrigger value="schedules">{t('maintenance.page.tabSchedules')}</TabsTrigger>
+          <TabsTrigger value="permits">{tp('tab.title')}</TabsTrigger>
+          <TabsTrigger value="condition">{tc('tab.title')}</TabsTrigger>
           {canViewRequests && <TabsTrigger value="requests">{t('maintenance.page.tabRequests')}</TabsTrigger>}
         </TabsList>
 
@@ -168,6 +210,12 @@ export const GaMaintenancePage = () => {
               onCreateWorkOrder={createWorkOrderFromSchedule}
             />
           )}
+        </TabsContent>
+        <TabsContent value="permits" className="mt-5">
+          {tab === 'permits' && <PermitsTab canEdit={canEdit} canIssue={canIssuePermits} onOpenWorkOrder={openWorkOrderById} />}
+        </TabsContent>
+        <TabsContent value="condition" className="mt-5">
+          {tab === 'condition' && <ConditionTab canEdit={canEdit} onOpenWorkOrder={openWorkOrderById} />}
         </TabsContent>
         {canViewRequests && (
           <TabsContent value="requests" className="mt-5">
