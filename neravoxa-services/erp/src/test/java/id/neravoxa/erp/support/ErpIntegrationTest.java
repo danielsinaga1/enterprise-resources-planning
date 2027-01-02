@@ -2,6 +2,7 @@ package id.neravoxa.erp.support;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import id.neravoxa.erp.core.ErpDates;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -16,6 +17,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 
 /**
@@ -56,6 +58,13 @@ public abstract class ErpIntegrationTest {
     /** Super-admin ERP. */
     protected void asAdmin() {
         asUser("erp.admin@test.local", "SUPER_ADMIN");
+    }
+
+    /** Tahun fiskal terbuka hari ini (zona bisnis), sama dengan pilihan layanan untuk transaksi bertanggal sekarang. */
+    protected String openFiscalYearId() {
+        LocalDateTime today = ErpDates.businessToday().atStartOfDay();
+        return jdbc.queryForObject("SELECT id FROM fiscal_years WHERE is_closed = false AND start_date <= ? AND end_date >= ? "
+                + "ORDER BY start_date DESC LIMIT 1", String.class, today, today);
     }
 
     protected MockHttpServletRequestBuilder get(String url) {

@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { formatRupiah, LOCALE } from '@/lib/format';
 import { computePoTotals, PAYMENT_TERM_PRESETS, poDueDate } from '@/lib/purchaseOrderCalc';
+import { todayIso } from '@/lib/dates';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import { unitOptions } from '@/components/sales-a/invoice-units';
 
@@ -131,7 +132,7 @@ interface SavedPo { poNumber: string; approvalRequestId?: string | null }
 const PurchaseOrderModal: React.FC<Props> = ({ onClose, mode = 'create', source = null }) => {
   const { t } = useTranslation('purchasing');
   const queryClient = useQueryClient();
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
   const isEdit = mode === 'edit' && !!source;
   // Draft (edit or new) offers "Simpan Draf" + "Ajukan"; an ordered PO only "Simpan Perubahan".
   const isDraftFlow = !isEdit || source?.status === 'Draft';

@@ -7,6 +7,7 @@ import { Download } from 'lucide-react';
 import api from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { exportToExcel } from '@/lib/exportExcel';
+import { todayIso } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { NumberInput } from '@/components/ui/number-input';
 import { DataTable, Field, StatCard, StatusBadge } from '@/components/shared';
@@ -73,7 +74,7 @@ export default function ExpiryTab({ onTrace }: { onTrace: (lotId: string) => voi
       [t('expiry.cols.quantity')]: num(r.quantity),
       [t('stock.cols.unit')]: r.unit,
       [t('expiry.cols.locations')]: r.locations ?? '',
-    })), `Lot-Kedaluwarsa_${new Date().toISOString().slice(0, 10)}`);
+    })), `Lot-Kedaluwarsa_${todayIso()}`);
   };
 
   return (

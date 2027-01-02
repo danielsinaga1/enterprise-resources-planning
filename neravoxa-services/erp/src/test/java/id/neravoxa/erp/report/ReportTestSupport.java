@@ -59,11 +59,6 @@ abstract class ReportTestSupport extends ErpIntegrationTest {
         return jdbc.queryForObject("SELECT id FROM fiscal_years WHERE name = ?", String.class, String.valueOf(year));
     }
 
-    protected String currentFiscalYearId() {
-        return jdbc.queryForObject("SELECT id FROM fiscal_years WHERE start_date <= now() AND end_date >= now() "
-                + "AND is_closed = false LIMIT 1", String.class);
-    }
-
     /**
      * Posting jurnal lewat kernel. {@code lines} = triplet (nomorAkun, debit, kredit).
      * Tanggal {@code YYYY-MM-DD} = tengah malam UTC (seperti dokumen ENTARIS).
@@ -102,8 +97,8 @@ abstract class ReportTestSupport extends ErpIntegrationTest {
                         + (dueOffsetDays == null ? "NULL" : "(now() AT TIME ZONE 'UTC') + (? * interval '1 day')")
                         + ", ?, ?, now(), now())",
                 dueOffsetDays == null
-                        ? new Object[]{id, number, partyId, status, total, outstanding, currentFiscalYearId(), adminUserId()}
-                        : new Object[]{id, number, partyId, status, total, outstanding, dueOffsetDays, currentFiscalYearId(),
+                        ? new Object[]{id, number, partyId, status, total, outstanding, openFiscalYearId(), adminUserId()}
+                        : new Object[]{id, number, partyId, status, total, outstanding, dueOffsetDays, openFiscalYearId(),
                         adminUserId()});
         return id;
     }

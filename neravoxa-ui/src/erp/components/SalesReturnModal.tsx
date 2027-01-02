@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import api from '@/lib/api';
 import { formatRupiah, formatDate } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { PickerSelect } from '@/components/sales-a/PickerSelect';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -44,7 +45,7 @@ interface LineState {
   restock: boolean;
 }
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const todayStr = todayIso;
 
 export default function SalesReturnModal({ open, onClose, prefillInvoiceId }: Props) {
   const { t } = useTranslation('sales');

@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Factory } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '@/lib/api';
+import { todayIso } from '@/lib/dates';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,7 +38,7 @@ interface Props {
   onSaved?: (order: TollOrderRow) => void;
 }
 
-const today = () => new Date().toISOString().split('T')[0];
+const today = todayIso;
 const numOrEmpty = (v: unknown) => (v === null || v === undefined || v === '' ? '' : String(num(v as string)));
 
 export default function TollOrderModal({ open, onClose, order, onSaved }: Props) {

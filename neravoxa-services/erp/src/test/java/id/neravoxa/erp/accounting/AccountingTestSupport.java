@@ -42,11 +42,6 @@ abstract class AccountingTestSupport extends ErpIntegrationTest {
         return jdbc.queryForObject("SELECT id FROM users WHERE email = 'erp.admin@test.local'", String.class);
     }
 
-    protected String currentFiscalYearId() {
-        return jdbc.queryForObject("SELECT id FROM fiscal_years WHERE start_date <= now() AND end_date >= now() "
-                + "AND is_closed = false LIMIT 1", String.class);
-    }
-
     /** Akun detail baru di bawah grup {@code parentNumber} (nomor unik). */
     protected JsonNode newAccount(String parentNumber, String rootType) throws Exception {
         Map<String, Object> body = new LinkedHashMap<>();

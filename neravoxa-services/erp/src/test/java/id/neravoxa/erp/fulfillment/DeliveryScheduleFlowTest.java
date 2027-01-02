@@ -2,7 +2,6 @@ package id.neravoxa.erp.fulfillment;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import id.neravoxa.erp.core.ErpDates;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -63,7 +62,6 @@ class DeliveryScheduleFlowTest extends FulfillmentTestSupport {
     @Test
     void schedules_split_replan_allocate_plan_and_measure_on_time_delivery() throws Exception {
         LocalDate bt = ErpDates.businessToday();
-        Assumptions.assumeTrue(bt.getDayOfYear() > 11, "butuh tanggal lampau di tahun fiskal berjalan");
         adminUserId();
         String a = customer(uniq("Cust Jadwal A"));
         String b = customer(uniq("Cust Jadwal B"));

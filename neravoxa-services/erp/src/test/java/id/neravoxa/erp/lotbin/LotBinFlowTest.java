@@ -1,12 +1,11 @@
 package id.neravoxa.erp.lotbin;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.support.ErpIntegrationTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +30,7 @@ class LotBinFlowTest extends ErpIntegrationTest {
     }
 
     static String day(int offset) {
-        return LocalDate.now(ZoneOffset.UTC).plusDays(offset).toString();
+        return ErpDates.businessToday().plusDays(offset).toString();
     }
 
     static Map<String, Object> map(Object... kv) {
@@ -206,11 +205,6 @@ class LotBinFlowTest extends ErpIntegrationTest {
     @Test
     void opening_balance_untracked_item_unallocated_and_rbac() throws Exception {
         asAdmin();
-        LocalDate yesterday = LocalDate.now(ZoneOffset.UTC).minusDays(1);
-        jdbc.update("INSERT INTO fiscal_years (id, name, start_date, end_date, is_closed, created_at) VALUES (?, ?, ?, ?, false, now()) "
-                + "ON CONFLICT (name) DO NOTHING", UUID.randomUUID().toString(), String.valueOf(yesterday.getYear()),
-                java.sql.Timestamp.valueOf(LocalDate.of(yesterday.getYear(), 1, 1).atStartOfDay()),
-                java.sql.Timestamp.valueOf(LocalDate.of(yesterday.getYear(), 12, 31).atStartOfDay()));
         enable();
         String u = uid();
         String wh = warehouse("Gudang Saldo Awal");
@@ -218,7 +212,7 @@ class LotBinFlowTest extends ErpIntegrationTest {
         String item = item("Karung");
 
         // Stok sebelum tanggal mulai → saldo awal, bukan daftar alokasi.
-        String old = movement(item, wh, "In", 30, yesterday.toString());
+        String old = movement(item, wh, "In", 30, day(-1));
         assertNull(find(ok(get(LB + "/pending?warehouseId=" + wh)).get("data"), "id", old));
         assertEquals(400, call(put(LB + "/movements/" + old + "/allocations", map("lines", List.of(map("binId", b01, "quantity", 30))))).status());
         JsonNode opening = ok(get(LB + "/opening?itemId=" + item + "&warehouseId=" + wh));

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ClipboardCheck, Download, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '@/lib/api';
+import { todayIso } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/inventory/dashboard-kit';
 import { Trans, useTranslation } from 'react-i18next';
@@ -24,7 +25,7 @@ async function downloadCsv(type: ExportType) {
   const url = URL.createObjectURL(new Blob([res.data], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `ga-inventory-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `ga-inventory-${type}-${todayIso()}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();

@@ -63,8 +63,10 @@ public class NextStepAdvisor {
 
         if (access.can("settings", "view")) {
             add(out, () -> {
+                // Batas tahun buku disimpan sebagai tengah malam UTC; awal hari WIB (17:00 UTC kemarin) meleset tiap 1 Januari.
+                LocalDateTime today = ErpDates.businessToday().atStartOfDay();
                 int open = count("SELECT COUNT(*) FROM fiscal_years WHERE is_closed = FALSE AND start_date <= ? AND end_date >= ?",
-                        startOfToday, startOfToday);
+                        today, today);
                 return open > 0 ? null : new Suggestion("fiscalYearMissing", 1, null,
                         "Belum ada tahun buku terbuka untuk hari ini; transaksi baru akan ditolak. Buat tahun buku di Pengaturan.",
                         "/settings?tab=fiscal", List.of("/", "/settings"));

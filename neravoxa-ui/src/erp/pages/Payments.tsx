@@ -32,6 +32,7 @@ import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
 import { statusOptions } from '@/lib/status';
 import { can, cap } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
+import { todayIso } from '@/lib/dates';
 import { useListState } from '@/hooks/useListState';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import type { PartyRecord } from '@/hooks/useSelectedPartyOption';
@@ -311,7 +312,7 @@ export const Payments = () => {
     try {
       const params = { ...list.filterParams, ...(list.params.sort ? { sort: list.params.sort } : {}) };
       const { rows, truncated } = await fetchAllPages<CashLedgerRow>(ENDPOINT, params);
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = todayIso();
       await exportToExcel(toExportRows(rows), `${t('payments.exportFile')}-${stamp}`);
       if (truncated) toast.warning(t('payments.toast.exportTruncated', { count: rows.length }));
     } catch {

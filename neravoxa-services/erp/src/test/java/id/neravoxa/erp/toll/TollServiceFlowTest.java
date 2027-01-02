@@ -379,8 +379,7 @@ class TollServiceFlowTest extends ErpIntegrationTest {
         String u = uid();
         String cust = customer("Pelanggan Lama " + u);
         String gkp = item("GKP Lama");
-        String fy = jdbc.queryForObject("SELECT id FROM fiscal_years WHERE start_date <= now() AND end_date >= now() "
-                + "AND is_closed = false ORDER BY start_date DESC LIMIT 1", String.class);
+        String fy = openFiscalYearId();
         String user = jdbc.queryForObject("SELECT id FROM users LIMIT 1", String.class);
         String gr = UUID.randomUUID().toString();
         String line = UUID.randomUUID().toString();

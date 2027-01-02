@@ -10,6 +10,7 @@ import { ArrowLeftRight, Clock, History, Package, Users, XCircle } from 'lucide-
 import { toast } from 'sonner';
 import api from '@/lib/api';
 import { formatDate } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import { Button } from '@/components/ui/button';
 import { NumberInput } from '@/components/ui/number-input';
@@ -271,7 +272,7 @@ function TransferDialog({ target, onClose }: { target: BalanceRow; onClose: () =
   const { t } = useTranslation('toll');
   const queryClient = useQueryClient();
   const { data: warehouses } = useWarehouseOptions();
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(todayIso());
   const [toWarehouseId, setToWarehouseId] = useState('');
   const [quantity, setQuantity] = useState(String(num(target.quantity)));
   const [error, setError] = useState('');

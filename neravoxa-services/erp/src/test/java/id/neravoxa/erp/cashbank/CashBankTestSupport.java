@@ -53,12 +53,6 @@ abstract class CashBankTestSupport extends ErpIntegrationTest {
         return jdbc.queryForObject("SELECT " + column + " FROM parties WHERE id = ?", BigDecimal.class, partyId);
     }
 
-    protected String openFiscalYearId() {
-        return jdbc.queryForObject(
-                "SELECT id FROM fiscal_years WHERE is_closed = false AND start_date <= now() AND end_date >= now() - interval '1 day' "
-                        + "ORDER BY start_date DESC LIMIT 1", String.class);
-    }
-
     /** Invoice penjualan/pembelian langsung via SQL (status Submitted, outstanding = sisa). */
     protected String createInvoice(String table, String number, String partyId, String date, String dueDate,
                                    String grandTotal, String outstanding, String status) throws Exception {

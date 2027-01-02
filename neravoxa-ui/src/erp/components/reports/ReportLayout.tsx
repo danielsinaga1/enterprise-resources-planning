@@ -3,6 +3,7 @@ import { Link } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { formatDate } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { ArrowLeft, Printer, Download } from 'lucide-react';
 import PDFDownloadButton from '../PDFDownloadButton';
 import ReportTableSkeleton from './ReportTableSkeleton';
@@ -37,7 +38,7 @@ function formatPeriodLabel(filter?: DateFilter): string {
   if (filter.mode === 'single') {
     return i18n.t('reportLayout.asOf', { ns: 'reports', date: filter.date });
   }
-  return i18n.t('reportLayout.asOf', { ns: 'reports', date: new Date().toISOString().slice(0, 10) });
+  return i18n.t('reportLayout.asOf', { ns: 'reports', date: todayIso() });
 }
 
 interface ReportLayoutProps {

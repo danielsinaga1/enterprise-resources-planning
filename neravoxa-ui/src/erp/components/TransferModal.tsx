@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { ArrowRightLeft, CheckCircle2, Paperclip } from 'lucide-react';
 import { formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { NumberInput } from '@/components/ui/number-input';
@@ -21,7 +22,7 @@ interface TransferModalProps {
 
 const TransferModal: React.FC<TransferModalProps> = ({ isOpen, onClose }) => {
   const { t } = useTranslation('inventory');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
 
   const [date, setDate] = useState(today);
   const [sourceAccountId, setSourceAccountId] = useState('');
@@ -36,7 +37,7 @@ const TransferModal: React.FC<TransferModalProps> = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     if (isOpen) {
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(todayIso());
       setSourceAccountId('');
       setDestAccountId('');
       setAmount('');

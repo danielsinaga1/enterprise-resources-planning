@@ -54,12 +54,6 @@ abstract class SalesTestSupport extends ErpIntegrationTest {
         return jdbc.queryForObject("SELECT outstanding_amount FROM parties WHERE id = ?", BigDecimal.class, partyId);
     }
 
-    protected String openFiscalYearId() {
-        return jdbc.queryForObject(
-                "SELECT id FROM fiscal_years WHERE is_closed = false AND start_date <= now() AND end_date >= now() - interval '1 day' "
-                        + "ORDER BY start_date DESC LIMIT 1", String.class);
-    }
-
     protected static Map<String, Object> serviceLine(String name, Object qty, Object rate) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("itemName", name);

@@ -1,12 +1,11 @@
 package id.neravoxa.erp.barcode;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.support.ErpIntegrationTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +38,7 @@ class BarcodeFlowTest extends ErpIntegrationTest {
     }
 
     static String day(int offset) {
-        return LocalDate.now(ZoneOffset.UTC).plusDays(offset).toString();
+        return ErpDates.businessToday().plusDays(offset).toString();
     }
 
     static Map<String, Object> map(Object... kv) {

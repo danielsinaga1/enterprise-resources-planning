@@ -7,6 +7,7 @@ import { PickerSelect, type PickerOption } from '@/components/sales-a/PickerSele
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import { OptionSelect } from '@/components/sales-a/OptionSelect';
 import { cn } from '@/lib/utils';
+import { daysFromTodayIso, todayIso } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -65,8 +66,8 @@ const QuotationModal: React.FC<Props> = ({ isOpen, onClose, editTarget, onCreate
   const { t } = useTranslation('sales');
   const { t: tp } = useTranslation('pricing');
   const isEdit = Boolean(editTarget?.id);
-  const today = new Date().toISOString().split('T')[0];
-  const defaultValidUntil = new Date(new Date().getTime() + 30 * 86400000).toISOString().split('T')[0];
+  const today = todayIso();
+  const defaultValidUntil = daysFromTodayIso(30);
 
   const [date, setDate] = useState(today);
   const [validUntil, setValidUntil] = useState(defaultValidUntil);

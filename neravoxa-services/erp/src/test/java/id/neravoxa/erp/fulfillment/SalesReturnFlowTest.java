@@ -196,8 +196,7 @@ class SalesReturnFlowTest extends FulfillmentTestSupport {
      * submit invoice sekarang menolak baris persediaan tanpa DO.
      */
     private String[] legacyDirectSaleInvoice(String party, String item, String itemName, String userId) {
-        String fy = jdbc.queryForObject("SELECT id FROM fiscal_years WHERE is_closed = false AND start_date <= now() "
-                + "AND end_date >= now() ORDER BY start_date DESC LIMIT 1", String.class);
+        String fy = openFiscalYearId();
         String invId = UUID.randomUUID().toString();
         String invNo = uniq("SI-T");
         jdbc.update("INSERT INTO sales_invoices (id, invoice_number, date, party_id, status, grand_total, outstanding, "

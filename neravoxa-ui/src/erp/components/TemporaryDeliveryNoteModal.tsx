@@ -4,6 +4,7 @@ import { Plus, Trash2, Truck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
 import api from '../lib/api';
+import { todayIso } from '@/lib/dates';
 import { ComboboxField } from './overlays/ComboboxField';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import { Button } from '@/components/ui/button';
@@ -30,7 +31,7 @@ interface Props {
 const TemporaryDeliveryNoteModal: React.FC<Props> = ({ onClose, editNote }) => {
   const { t } = useTranslation('sales');
   const isEdit = !!editNote;
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
   const queryClient = useQueryClient();
 
   const [date, setDate] = useState(() => (editNote ? String(editNote.date).slice(0, 10) : today));

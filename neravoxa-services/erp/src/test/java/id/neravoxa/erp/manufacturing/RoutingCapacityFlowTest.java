@@ -1,13 +1,13 @@
 package id.neravoxa.erp.manufacturing;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.support.ErpIntegrationTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.time.temporal.TemporalAdjusters;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,7 +35,7 @@ class RoutingCapacityFlowTest extends ErpIntegrationTest {
     }
 
     static String day(int offset) {
-        return LocalDate.now(ZoneOffset.UTC).plusDays(offset).toString();
+        return ErpDates.businessToday().plusDays(offset).toString();
     }
 
     static Map<String, Object> map(Object... kv) {
@@ -68,7 +68,7 @@ class RoutingCapacityFlowTest extends ErpIntegrationTest {
     void routing_schedules_operations_tracks_progress_and_shows_capacity() throws Exception {
         asAdmin();
         String u = uid();
-        LocalDate monday = LocalDate.now(ZoneOffset.UTC).plusDays(7).with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate monday = ErpDates.businessToday().plusDays(7).with(TemporalAdjusters.next(DayOfWeek.MONDAY));
         String wh = ok(post("/api/erp/warehouses", map("code", "WR" + u, "name", "Gudang Routing " + u))).get("id").asText();
         String fg = item("Lemari Besi", "pcs");
         String plate = item("Pelat Baja", "kg");

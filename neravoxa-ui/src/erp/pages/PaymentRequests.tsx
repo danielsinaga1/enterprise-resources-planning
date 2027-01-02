@@ -15,6 +15,7 @@ import api from '@/lib/api';
 import { exportToExcel } from '@/lib/exportExcel';
 import { formatDate, formatNumber, formatRupiah, toNumber } from '@/lib/format';
 import { getStatusLabel, statusOptions } from '@/lib/status';
+import { todayIso } from '@/lib/dates';
 import { useListState } from '@/hooks/useListState';
 import { useTableDensity } from '@/hooks/useTableDensity';
 import { Button } from '@/components/ui/button';
@@ -437,7 +438,7 @@ export const PaymentRequests = () => {
     try {
       const exportParams = { ...filterParams, ...(list.params.sort ? { sort: list.params.sort } : {}) };
       const { rows, truncated } = await fetchAllPages<PaymentRequestRow>(PR_ENDPOINT, exportParams);
-      const day = new Date().toISOString().slice(0, 10);
+      const day = todayIso();
       if (tab === 'advances') await exportToExcel(toAdvanceExportRows(rows, overdueDays), `${t('paymentRequests.exportFile.advances')}-${day}`);
       else await exportToExcel(toExportRows(rows), `${t('paymentRequests.exportFile.requests')}-${day}`);
       if (truncated) toast.warning(t('paymentRequests.toast.exportTruncated', { count: rows.length }));

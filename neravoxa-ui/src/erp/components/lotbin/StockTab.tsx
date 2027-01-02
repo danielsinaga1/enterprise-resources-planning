@@ -10,6 +10,7 @@ import { ArrowRightLeft, Download, History, ListChecks, PackagePlus } from 'luci
 import api from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { exportToExcel } from '@/lib/exportExcel';
+import { todayIso } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -128,7 +129,7 @@ export default function StockTab({ canEdit, onTrace, onOpenPending }: {
       [t('stock.cols.daysLeft')]: r.daysLeft ?? '',
       [t('stock.cols.quantity')]: num(r.quantity),
       [t('stock.cols.unit')]: r.unit,
-    })), `Saldo-Lot-Rak_${new Date().toISOString().slice(0, 10)}`);
+    })), `Saldo-Lot-Rak_${todayIso()}`);
   };
 
   return (

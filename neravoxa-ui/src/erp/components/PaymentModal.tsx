@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { NumberInput } from '@/components/ui/number-input';
 import { Field, DateInput } from '@/components/shared';
 import { cn } from '@/lib/utils';
+import { todayIso } from '@/lib/dates';
 import { FormDialog } from './purchase-cash/FormDialog';
 import { OptionPicker } from './purchase-cash/OptionPicker';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
@@ -27,7 +28,7 @@ interface PaymentModalProps {
 
 const PaymentModal: React.FC<PaymentModalProps> = ({ isOpen, onClose, defaultType = 'Receive' }) => {
   const { t } = useTranslation('finance');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
 
   const [paymentType, setPaymentType] = useState<PaymentType>(defaultType);
   const [date, setDate] = useState(today);
@@ -50,7 +51,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ isOpen, onClose, defaultTyp
   useEffect(() => {
     if (isOpen) {
       setPaymentType(defaultType);
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(todayIso());
       setPartyId('');
       setAmount('');
       setAccountId('');

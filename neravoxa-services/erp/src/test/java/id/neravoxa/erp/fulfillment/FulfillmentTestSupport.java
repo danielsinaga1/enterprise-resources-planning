@@ -1,6 +1,7 @@
 package id.neravoxa.erp.fulfillment;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import id.neravoxa.erp.core.ErpDates;
 import id.neravoxa.erp.core.ErpTx;
 import id.neravoxa.erp.core.approval.ErpApprovalGateService;
 import id.neravoxa.erp.core.approval.ErpApprovalHandler;
@@ -14,8 +15,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -43,8 +42,9 @@ abstract class FulfillmentTestSupport extends ErpIntegrationTest {
         return prefix + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
+    /** Hari ini di zona bisnis, sama dengan aplikasi; menurut UTC, pukul 00:00–07:00 WIB masih hari kemarin. */
     static String today() {
-        return LocalDate.now(ZoneOffset.UTC).toString();
+        return ErpDates.businessToday().toString();
     }
 
     /** Map berurutan yang menerima nilai null. */

@@ -15,6 +15,7 @@ import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
 import { statusOptions } from '@/lib/status';
 import { can, cap } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
+import { todayIso } from '@/lib/dates';
 import { LIST_PARAM, useListState } from '@/hooks/useListState';
 import { useTableDensity } from '@/hooks/useTableDensity';
 import { Button } from '@/components/ui/button';
@@ -146,7 +147,7 @@ export const PurchaseInvoices = () => {
     try {
       const params = { ...list.filterParams, ...(list.params.sort ? { sort: list.params.sort } : {}) };
       const { rows, truncated } = await fetchAllPages<PurchaseInvoiceRow>(ENDPOINT, params);
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = todayIso();
       exportToExcel(toPurchaseInvoiceExportRows(rows), t('invoiceList.exportFileName', { date: stamp }));
       if (truncated) toast.warning(t('invoiceList.exportTruncated', { count: formatNumber(rows.length) } as Record<string, unknown>));
     } catch {

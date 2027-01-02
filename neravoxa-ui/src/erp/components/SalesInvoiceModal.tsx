@@ -4,6 +4,7 @@ import api from '@/lib/api';
 import { AlertCircle, FileText, Image as ImageIcon, Paperclip, Plus, Truck, X, AlertTriangle } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import { formatRupiah, LOCALE } from '@/lib/format';
+import { daysFromTodayIso, todayIso } from '@/lib/dates';
 import { PickerSelect, type PickerOption } from '@/components/sales-a/PickerSelect';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import type { PartyRecord } from '@/hooks/useSelectedPartyOption';
@@ -45,8 +46,8 @@ const SalesInvoiceModal: React.FC<{
   prefillFromSO?: { soId: string; partyId: string; refNo?: string | null } | null;
 }> = ({ isOpen, onClose, prefillFromDO, prefillFromSO }) => {
   const { t } = useTranslation('sales');
-  const [invoiceDate, setInvoiceDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [dueDate, setDueDate] = useState(() => new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]);
+  const [invoiceDate, setInvoiceDate] = useState(() => todayIso());
+  const [dueDate, setDueDate] = useState(() => daysFromTodayIso(30));
   const [partyId, setPartyId] = useState('');
   const [notes, setNotes] = useState('');
   const [terms, setTerms] = useState('Net 30');
@@ -169,8 +170,8 @@ const SalesInvoiceModal: React.FC<{
       queryClient.invalidateQueries({ queryKey: ['stock-movements'] });
       queryClient.invalidateQueries({ queryKey: ['coa'] });
       queryClient.invalidateQueries({ queryKey: ['attachments'] });
-      setInvoiceDate(new Date().toISOString().split('T')[0]);
-      setDueDate(new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]);
+      setInvoiceDate(todayIso());
+      setDueDate(daysFromTodayIso(30));
       setPartyId('');
       setNotes('');
       setTerms('Net 30');

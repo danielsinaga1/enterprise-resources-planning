@@ -31,6 +31,7 @@ import CreditStatusNote from './pricing/CreditStatusNote';
 import ReserveDialog from './reservation/ReserveDialog';
 import { useNavigate } from '@/lib/router';
 import { can } from '@/lib/permissions';
+import { todayIso } from '@/lib/dates';
 import { CREDIT_MANAGE_CAP, errorCode } from './pricing/common';
 import OrderScheduleSection from './schedule/OrderScheduleSection';
 import { DS_KEY, dueBy, qty as scheduleQty, scheduleKey, useOrderSchedule } from './schedule/common';
@@ -55,7 +56,7 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
   const [genDOOpen, setGenDOOpen] = useState(false);
   const [genItems, setGenItems] = useState<Record<string, number>>({});
   const [genWarehouseId, setGenWarehouseId] = useState('');
-  const [genDate, setGenDate] = useState(new Date().toISOString().split('T')[0]);
+  const [genDate, setGenDate] = useState(todayIso());
   const [genNomorMobil, setGenNomorMobil] = useState('');
   const [genDriver, setGenDriver] = useState('');
   const [genRecipient, setGenRecipient] = useState('');
@@ -66,7 +67,7 @@ const SalesOrderDetailDrawer: React.FC<Props> = ({ soId, onClose, onEdit }) => {
   const canBypassNegativeStock = cap('inventory.negative_stock');
   // Uang muka (DP)
   const [dpOpen, setDpOpen] = useState(false);
-  const [dpDate, setDpDate] = useState(new Date().toISOString().split('T')[0]);
+  const [dpDate, setDpDate] = useState(todayIso());
   const [dpAmount, setDpAmount] = useState(0);
   const [dpAccountId, setDpAccountId] = useState('');
   const [dpNotes, setDpNotes] = useState('');

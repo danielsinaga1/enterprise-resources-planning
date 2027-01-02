@@ -16,6 +16,8 @@ export const CHANGELOG_EN: Readonly<Record<string, ChangelogTranslation>> = {
       'New Inventory → Labels & barcodes menu: print QR labels for items, bins, lots, and serial numbers on a label printer or A4 stickers',
       'Manufacturer and pack barcodes per item, with a quantity per scan (such as a box of 12)',
       'Scan items straight into goods receipts and serial number entry; printed pick lists and count sheets now carry a QR code',
+      'Fix: at the turn of a fiscal year (such as 31 December 07:00 to 1 January 07:00 WIB), applying deposits, recurring transactions, opening balances, and customer inquiries from the web are no longer rejected with a fiscal year not found message, as long as that fiscal year has been created',
+      'Fix: between midnight and 07:00 WIB, the default date on forms (journals, payments, goods receipts, invoices, and others) and in export file names is now today instead of yesterday; the toll manufacturing report period now starts on the 1st instead of the last day of the previous month',
     ],
   },
   '4.31.0': {

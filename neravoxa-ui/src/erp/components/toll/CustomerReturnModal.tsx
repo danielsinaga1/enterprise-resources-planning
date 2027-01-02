@@ -11,6 +11,7 @@ import api from '@/lib/api';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import { useCompanyPDF } from '@/lib/pdf/useCompanyPDF';
 import { CustomerReturnPDF } from '@/lib/pdf/TollPDF';
+import { todayIso } from '@/lib/dates';
 import PDFDownloadButton from '@/components/PDFDownloadButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,7 +48,7 @@ interface Props {
   fromOrder?: TollOrderDetail | null;
 }
 
-const today = () => new Date().toISOString().split('T')[0];
+const today = todayIso;
 const newLine = (warehouseId = ''): Line => ({ key: crypto.randomUUID(), itemId: '', warehouseId, quantity: '' });
 
 export default function CustomerReturnModal({ open, onClose, fromOrder }: Props) {

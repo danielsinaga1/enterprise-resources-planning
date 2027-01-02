@@ -13,6 +13,7 @@ import api from '@/lib/api';
 import { exportToExcel } from '@/lib/exportExcel';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { auditActionLabel, auditActionTone, formatRelativeTime } from '@/lib/auditDiff';
+import { todayIso } from '@/lib/dates';
 import { useListState } from '@/hooks/useListState';
 import { useTableDensity } from '@/hooks/useTableDensity';
 import { Button } from '@/components/ui/button';
@@ -124,7 +125,7 @@ export const AuditTrail = () => {
           [t('auditTrail.export.oldValues')]: l.oldValues ? JSON.stringify(l.oldValues) : '—',
           [t('auditTrail.export.newValues')]: l.newValues ? JSON.stringify(l.newValues) : '—',
         })),
-        `${t('auditTrail.export.fileName')}-${new Date().toISOString().slice(0, 10)}`,
+        `${t('auditTrail.export.fileName')}-${todayIso()}`,
       );
       if (truncated) toast.warning(t('auditTrail.exportTruncated', { count: rows.length, formatted: formatNumber(rows.length) }));
     } catch {

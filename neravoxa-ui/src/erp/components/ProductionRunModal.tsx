@@ -7,6 +7,7 @@ import { LOCALE } from '@/lib/format';
 import type { Batch } from './overlays/BatchSelect';
 import { cap } from '../lib/permissions';
 import { fetchBatches, allocateFifo } from '../lib/fifoAllocate';
+import { todayIso } from '@/lib/dates';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -62,7 +63,7 @@ interface ProductionOrderOption {
   itemName: string;
   warehouseId: string;
 }
-const today = () => new Date().toISOString().split('T')[0];
+const today = todayIso;
 
 export function ProductionRunModal({ isOpen, onClose, items, editRun, prefillPayload, resubmitRequestId, draft }: Props) {
   const { t } = useTranslation('production');

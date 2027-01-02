@@ -1,9 +1,14 @@
 package id.neravoxa.erp.accounting;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import id.neravoxa.erp.core.ErpDates;
+import id.neravoxa.erp.core.accounting.ErpFiscalYearService;
+import id.neravoxa.erp.entity.FiscalYear;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -13,12 +18,54 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Alur /api/erp/fiscal-years: buat (tumpang tindih), tutup buku ke Laba Ditahan, buka kembali. */
 class FiscalYearFlowTest extends AccountingTestSupport {
 
+    @Autowired
+    private ErpFiscalYearService fiscalYears;
+
+    /**
+     * Batas tahun fiskal tersimpan pukul 00:00 UTC, tetapi berlaku per tanggal kalender WIB: seluruh hari terakhir masih
+     * tahun lama, dan dini hari berikutnya (jurnal berulang jalan pukul 02.00) sudah tahun baru.
+     */
+    @Test
+    void boundary_follows_business_calendar_day() throws Exception {
+        asAdmin();
+        int y = freeYear();
+        String oldYear = ok(post("/api/erp/fiscal-years",
+                Map.of("name", "FY-L-" + uniq(), "startDate", y + "-02-01", "endDate", y + "-06-30"))).get("id").asText();
+        String newYear = ok(post("/api/erp/fiscal-years",
+                Map.of("name", "FY-B-" + uniq(), "startDate", y + "-07-01", "endDate", y + "-11-30"))).get("id").asText();
+        Instant switchover = ErpDates.businessStartOfDay(y + "-07-01");
+
+        assertFiscalYear(oldYear, ErpDates.toInstant(y + "-06-30"));      // tanggal polos dari formulir
+        assertFiscalYear(oldYear, switchover.minusSeconds(9 * 3600));     // 30 Juni pukul 15.00
+        assertFiscalYear(oldYear, switchover.minusMillis(1));
+        assertFiscalYear(newYear, switchover);
+        assertFiscalYear(newYear, switchover.plusSeconds(2 * 3600));      // jurnal berulang, 1 Juli pukul 02.00
+        assertFiscalYear(newYear, ErpDates.toInstant(y + "-07-01"));
+
+        // Di luar kedua tahun fiskal (celahnya masih di tahun y, yang dijamin tidak dipakai tes lain).
+        assertFiscalYear(null, ErpDates.businessStartOfDay(y + "-02-01").minusMillis(1));
+        assertFiscalYear(oldYear, ErpDates.businessStartOfDay(y + "-02-01"));
+        assertFiscalYear(newYear, ErpDates.businessStartOfDay(y + "-12-01").minusMillis(1));
+        assertFiscalYear(null, ErpDates.businessStartOfDay(y + "-12-01"));
+        assertFiscalYear(null, null);
+
+        String cash = accountId("1.1.1");
+        String revenue = newAccount("4", "REVENUE").get("id").asText();
+        String journalId = ok(post("/api/erp/journals", journal(switchover.minusSeconds(3600).toString(), "Hari terakhir",
+                List.of(line(cash, 1000, 0), line(revenue, 0, 1000))))).get("id").asText();
+        assertEquals(oldYear, jdbc.queryForObject("SELECT fiscal_year_id FROM journal_entries WHERE id = ?", String.class, journalId));
+    }
+
+    private void assertFiscalYear(String expectedId, Instant date) {
+        assertEquals(expectedId, fiscalYears.findOpen(date).map(FiscalYear::getId).orElse(null), "findOpen " + date);
+        assertEquals(expectedId, fiscalYears.findContaining(date).map(FiscalYear::getId).orElse(null), "findContaining " + date);
+    }
+
     @Test
     void create_rejects_overlap_and_bad_range() throws Exception {
         asAdmin();
-        String seedName = jdbc.queryForObject("SELECT name FROM fiscal_years WHERE start_date <= now() AND end_date >= now() "
-                + "LIMIT 1", String.class);
-        int y = java.time.LocalDate.now().getYear();
+        String seedName = jdbc.queryForObject("SELECT name FROM fiscal_years WHERE id = ?", String.class, openFiscalYearId());
+        int y = ErpDates.businessToday().getYear();
         Result overlap = call(post("/api/erp/fiscal-years",
                 Map.of("name", "X-" + uniq(), "startDate", y + "-06-01", "endDate", y + "-07-01")));
         assertEquals(409, overlap.status());

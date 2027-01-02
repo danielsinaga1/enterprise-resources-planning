@@ -112,7 +112,7 @@ class DashboardFlowTest extends ReportTestSupport {
         String doId = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO delivery_orders (id, do_number, date, party_id, status, fiscal_year_id, created_by, "
                         + "created_at, updated_at) VALUES (?, ?, (now() AT TIME ZONE 'UTC') - interval '3 days', ?, 'Submitted', ?, ?, now(), now())",
-                doId, "DO-DB-" + uniq(), customer, currentFiscalYearId(), userId);
+                doId, "DO-DB-" + uniq(), customer, openFiscalYearId(), userId);
         jdbc.update("INSERT INTO delivery_order_items (id, delivery_order_id, item_name, quantity, unit) VALUES (?, ?, 'Beras', 5, 'kg')",
                 UUID.randomUUID().toString(), doId);
         jdbc.update("INSERT INTO delivery_order_items (id, delivery_order_id, item_name, quantity, unit) VALUES (?, ?, 'Beras', 2.5, 'kg')",
@@ -167,7 +167,7 @@ class DashboardFlowTest extends ReportTestSupport {
                         + "depreciation_account_id, accumulated_dep_account_id, fiscal_year_id, created_by, created_at, updated_at) "
                         + "VALUES (?, ?, 'Mesin Uji', ?, now(), 1000000000, 60, 250000000, 750000000, 'Active', ?, ?, ?, ?, ?, now(), now())",
                 asset, "FA-" + uniq(), category, accountId("1.6.1"), accountId("6.1"), accountId("1.6.1"),
-                currentFiscalYearId(), userId);
+                openFiscalYearId(), userId);
         jdbc.update("INSERT INTO depreciation_entries (id, fixed_asset_id, period_date, amount, is_posted, created_at) "
                         + "VALUES (?, ?, (now() AT TIME ZONE 'UTC') + interval '40 days', 16666666.67, false, now())",
                 UUID.randomUUID().toString(), asset);

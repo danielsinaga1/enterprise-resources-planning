@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import api from '@/lib/api';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { can } from '@/lib/permissions';
+import { todayIso } from '@/lib/dates';
 import { LIST_PARAM, useListState } from '@/hooks/useListState';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -138,7 +139,7 @@ export default function FixedAssetsPage() {
         toast.error(t('fixedAssetsPage.toast.nothingToExport'));
         return;
       }
-      downloadCsv(toFixedAssetCsv(rows), `fixed-assets-${new Date().toISOString().substring(0, 10)}.csv`);
+      downloadCsv(toFixedAssetCsv(rows), `fixed-assets-${todayIso()}.csv`);
       if (truncated) toast.warning(t('fixedAssetsPage.toast.exportTruncated', { count: rows.length }));
       else toast.success(t('fixedAssetsPage.toast.exported', { count: rows.length }));
     } catch {
@@ -232,7 +233,7 @@ export default function FixedAssetsPage() {
         loading={disposeMut.isPending}
         onConfirm={async () => {
           if (!disposeTarget) return;
-          await disposeMut.mutateAsync({ id: disposeTarget.id, disposalDate: new Date().toISOString().substring(0, 10) });
+          await disposeMut.mutateAsync({ id: disposeTarget.id, disposalDate: todayIso() });
         }}
       />
 

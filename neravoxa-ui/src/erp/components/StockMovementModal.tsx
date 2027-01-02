@@ -21,6 +21,7 @@ import { ComboboxField } from '@/components/overlays/ComboboxField';
 import { WarehouseSelectField } from '@/components/overlays/WarehouseSelectField';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 
 interface StockMovementModalProps {
   isOpen: boolean;
@@ -28,7 +29,7 @@ interface StockMovementModalProps {
   editMovement?: any | null;
 }
 
-const today = () => new Date().toISOString().split('T')[0];
+const today = todayIso;
 
 const defaultForm = {
   date: today(),
