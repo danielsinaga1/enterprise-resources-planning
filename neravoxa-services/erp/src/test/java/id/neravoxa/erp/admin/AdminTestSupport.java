@@ -109,11 +109,6 @@ abstract class AdminTestSupport extends ErpIntegrationTest {
         return id;
     }
 
-    protected String openFiscalYearId() {
-        return jdbc.queryForObject("SELECT id FROM fiscal_years WHERE is_closed = false AND start_date <= now() "
-                + "AND end_date >= now() - interval '1 day' ORDER BY start_date DESC LIMIT 1", String.class);
-    }
-
     protected String createPurchaseInvoice(String partyId, String number, String outstanding, String status, String createdBy) {
         String id = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO purchase_invoices (id, invoice_number, date, party_id, status, grand_total, outstanding, due_date, "

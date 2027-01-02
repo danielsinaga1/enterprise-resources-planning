@@ -4,8 +4,8 @@
  */
 import { CHANGELOG_EN } from './changelog.en';
 
-export const APP_VERSION = '4.31.0';
-export const APP_BUILD_DATE = '2026-12-09';
+export const APP_VERSION = '4.32.0';
+export const APP_BUILD_DATE = '2026-12-31';
 export const APP_NAME = 'ERP';
 
 export interface ChangelogEntry {
@@ -25,6 +25,20 @@ export function localizedChangelog(language: string): ChangelogEntry[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '4.32.0',
+    date: '2026-12-31',
+    title: 'Barcode Gudang',
+    changes: [
+      'Menu baru Persediaan → Pindai Gudang untuk HP dan pemindai USB/Bluetooth: cek stok, simpan ke rak, pindah rak, ambil pick list, dan isi Hitung Siklus',
+      'Pindai dengan kamera HP atau pemindai; setiap pindaian memberi bunyi dan getar tanda berhasil atau ditolak',
+      'Menu baru Persediaan → Label & Barcode: cetak label QR barang, rak, lot, dan nomor seri untuk printer label atau stiker A4',
+      'Barcode pabrik dan kemasan per barang, dengan isi per pindai (misalnya dus isi 12)',
+      'Pindai barang langsung di form STT dan di pengisian nomor seri; cetakan pick list dan lembar hitung kini memuat kode QR',
+      'Perbaikan: pada pergantian tahun buku (misalnya 31 Desember pukul 07.00 sampai 1 Januari pukul 07.00 WIB), pemakaian uang muka, Transaksi Berulang, saldo awal, dan Pertanyaan Customer dari web tidak lagi ditolak dengan pesan tahun fiskal tidak ditemukan, selama tahun bukunya sudah dibuat',
+      'Perbaikan: antara tengah malam dan pukul 07.00 WIB, tanggal bawaan di formulir (jurnal, pembayaran, penerimaan barang, faktur, dan lainnya) serta nama berkas ekspor kini tanggal hari ini, bukan kemarin; awal periode Laporan Jasa Maklon kini tanggal 1, bukan hari terakhir bulan sebelumnya',
+    ],
+  },
   {
     version: '4.31.0',
     date: '2026-12-09',

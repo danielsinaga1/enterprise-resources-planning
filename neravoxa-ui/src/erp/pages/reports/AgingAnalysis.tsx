@@ -7,6 +7,7 @@ import { exportToExcel } from '@/lib/exportExcel';
 import { AgingPDF } from '@/lib/pdf/ReportPDF';
 import type { AgingRow } from '@/lib/pdf/ReportPDF';
 import { useCompanyPDF } from '@/lib/pdf/useCompanyPDF';
+import { todayIso } from '@/lib/dates';
 import {
   ExportMenu,
   ReportNotice,
@@ -70,7 +71,7 @@ const AgingAnalysis: React.FC<AgingProps> = ({ type }) => {
     { current: 0, 1: 0, 31: 0, 61: 0, 91: 0, total: 0 },
   );
 
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = todayIso();
 
   const handleExport = () => {
     const h = {

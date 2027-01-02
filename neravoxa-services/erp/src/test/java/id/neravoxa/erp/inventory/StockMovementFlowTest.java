@@ -215,8 +215,7 @@ class StockMovementFlowTest extends InventoryTestSupport {
         JsonNode item = createItem("Beras HPP Uji", "Kg");
         String itemId = item.get("id").asText();
         String userId = jdbc.queryForObject("SELECT id FROM users WHERE email = 'erp.admin@test.local'", String.class);
-        String fyId = jdbc.queryForObject("SELECT id FROM fiscal_years WHERE is_closed = false AND start_date <= now() "
-                + "AND end_date >= now() ORDER BY start_date LIMIT 1", String.class);
+        String fyId = openFiscalYearId();
         // Antrian koreksi HPP: 5 Kg terjual saat stok kosong dengan HPP 800.
         String partyId = jdbc.queryForObject("INSERT INTO parties (name, party_type) VALUES ('Pelanggan HPP Uji', "
                 + "'Customer') RETURNING id", String.class);

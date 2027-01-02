@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../lib/api';
 import { Wallet, CheckCircle2, Paperclip } from 'lucide-react';
 import { formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import AttachmentUpload from './AttachmentUpload';
 import { RupiahField } from './purchase-cash/RupiahField';
 import AttachmentPreview from './AttachmentPreview';
@@ -26,7 +27,7 @@ interface CustomerDepositModalProps {
 
 const CustomerDepositModal: React.FC<CustomerDepositModalProps> = ({ isOpen, onClose }) => {
   const { t } = useTranslation('sales');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
 
   const [date, setDate] = useState(today);
   const [partyId, setPartyId] = useState('');
@@ -42,7 +43,7 @@ const CustomerDepositModal: React.FC<CustomerDepositModalProps> = ({ isOpen, onC
 
   useEffect(() => {
     if (isOpen) {
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(todayIso());
       setPartyId('');
       setAmount('');
       setAccountId('');

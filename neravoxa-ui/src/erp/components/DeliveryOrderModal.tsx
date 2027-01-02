@@ -28,6 +28,7 @@ import { WarehouseSelect } from '@/components/sales-a/WarehouseSelect';
 import { cap } from '@/lib/permissions';
 
 import { addNoteRows, fillIfEmpty, removeNoteRows, rowsFromNote, type SjsLinkable } from '@/lib/sjsPrefill';
+import { todayIso } from '@/lib/dates';
 import { unitOptions } from '@/components/sales-a/invoice-units';
 
 const UNITS = ['Kg', 'Ton', 'Sak', 'Liter', 'Pcs', 'Box', 'Unit', 'Set', 'Meter'];
@@ -84,7 +85,7 @@ interface Props {
 
 const DeliveryOrderModal: React.FC<Props> = ({ onClose, editDO }) => {
   const { t } = useTranslation('sales');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
   const isEdit = !!editDO;
 
   const [date, setDate] = useState(() => editDO ? editDO.date.slice(0, 10) : today);

@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { Plus, Trash2 } from 'lucide-react';
 import { formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { PickerSelect } from '@/components/sales-a/PickerSelect';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
 import { OptionSelect } from '@/components/sales-a/OptionSelect';
@@ -70,7 +71,7 @@ const SalesOrderModal: React.FC<Props> = ({ isOpen, onClose, editTarget }) => {
   const { t } = useTranslation('sales');
   const { t: tp } = useTranslation('pricing');
   const isEdit = Boolean(editTarget?.id);
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
 
   const [date, setDate] = useState(today);
   const [expectedDelivery, setExpectedDelivery] = useState('');

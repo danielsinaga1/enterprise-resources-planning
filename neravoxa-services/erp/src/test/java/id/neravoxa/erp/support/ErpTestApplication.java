@@ -1,6 +1,7 @@
 package id.neravoxa.erp.support;
 
 import com.zaxxer.hikari.HikariDataSource;
+import id.neravoxa.erp.core.ErpDates;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.SpringBootConfiguration;
@@ -89,6 +90,13 @@ public class ErpTestApplication {
             jdbc.execute(read("db/erp/29_purchase_contracts.sql"));
             jdbc.execute(read("db/erp/30_project_accounting.sql"));
             jdbc.execute(read("db/erp/31_document_control.sql"));
+            jdbc.execute(read("db/erp/32_item_barcode.sql"));
+            // Seed hanya membuat tahun berjalan menurut UTC. Tes juga butuh tahun bisnis (sudah berganti sejak 1 Januari
+            // 00:00 WIB) dan tahun sebelumnya: di awal Januari, dokumen bertanggal mundur jatuh di sana.
+            jdbc.update("INSERT INTO fiscal_years (id, name, start_date, end_date, is_closed, created_at) "
+                    + "SELECT gen_random_uuid()::text, y::text, make_date(y, 1, 1)::timestamp, make_date(y, 12, 31)::timestamp, "
+                    + "false, now() FROM (SELECT CAST(? AS int) - n AS y FROM generate_series(0, 1) AS n) t ON CONFLICT (name) DO NOTHING",
+                    ErpDates.businessToday().getYear());
         }
         HikariDataSource ds = new HikariDataSource();
         ds.setJdbcUrl(postgres.getJdbcUrl("postgres", "postgres"));

@@ -19,6 +19,7 @@ class AuditLogFlowTest extends AdminTestSupport {
         String u = uid();
         JsonNode rule = ok(post("/api/erp/approvals/rules", map("documentType", "Audit" + u, "minAmount", 10, "requiredRole", "Admin")));
         String ruleId = rule.get("id").asText();
+        Thread.sleep(5); // waktu catatan disimpan per milidetik; tanpa jeda, urutan keduanya bisa terbalik
         ok(put("/api/erp/approvals/rules/" + ruleId, map("minAmount", 20, "isActive", false)));
 
         JsonNode list = ok(get("/api/erp/audit-logs?entityType=APPROVALS&search=" + ruleId));

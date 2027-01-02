@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { ShieldCheck } from 'lucide-react';
 import { formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { RupiahField } from './purchase-cash/RupiahField';
 import { ComboboxField } from './overlays/ComboboxField';
 import { usePartyPicker } from '@/hooks/usePartyPicker';
@@ -30,7 +31,7 @@ interface ProjectGuaranteeModalProps {
 
 const ProjectGuaranteeModal: React.FC<ProjectGuaranteeModalProps> = ({ isOpen, onClose }) => {
   const { t } = useTranslation('finance');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
 
   const [date, setDate] = useState(today);
   const [partyId, setPartyId] = useState('');

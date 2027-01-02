@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/format';
+import { monthStartIso, todayIso } from '@/lib/dates';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DateInput, Field } from '@/components/shared';
 import { TOLL_BASE, num, qty, type Num } from './common';
@@ -23,8 +24,8 @@ interface StorageReport {
   totals: { qtyDays: Num; fee: Num };
 }
 
-const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0]; };
-const today = () => new Date().toISOString().split('T')[0];
+const monthStart = monthStartIso;
+const today = todayIso;
 const pct = (v: Num) => (v === null || v === undefined ? '—' : `${qty(v)}%`);
 const th = 'px-2 py-1.5 text-xs font-medium text-muted-foreground';
 const td = 'num px-2 py-1.5 text-right';

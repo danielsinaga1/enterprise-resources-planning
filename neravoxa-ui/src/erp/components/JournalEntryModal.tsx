@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { Plus, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { RupiahField } from './purchase-cash/RupiahField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,7 +45,7 @@ const JournalEntryModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
     () => (costCenters ?? []).map((c) => ({ value: c.id, label: `${c.code} · ${c.name}` })),
     [costCenters],
   );
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(todayIso());
   const [narration, setNarration] = useState('');
   const [items, setItems] = useState<JournalItem[]>([
     { id: crypto.randomUUID(), accountId: '', partyId: null, debit: 0, credit: 0, description: '' },
@@ -76,7 +77,7 @@ const JournalEntryModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
       queryClient.invalidateQueries({ queryKey: ['journals'] });
       queryClient.invalidateQueries({ queryKey: ['coa'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(todayIso());
       setNarration('');
       setItems([
         { id: crypto.randomUUID(), accountId: '', partyId: null, debit: 0, credit: 0, description: '' },

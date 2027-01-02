@@ -132,7 +132,7 @@ class SystemAccountAndTaxTest extends AccountingTestSupport {
     @Test
     void tax_report_groups_ppn_by_month() throws Exception {
         String userId = adminUserId();
-        String fy = currentFiscalYearId();
+        String fy = openFiscalYearId();
         String customer = newParty("Customer");
         String supplier = newParty("Supplier");
         int year = 1901 + Math.abs(uniq().hashCode() % 90);

@@ -47,6 +47,8 @@
     "purchaseRequisitions": "Permintaan Pembelian",
     "tollService": "Jasa Maklon & Titipan",
     "bondedZone": "Kawasan Berikat",
+    "warehouseScan": "Pindai Gudang",
+    "barcodeLabels": "Label & Barcode",
     "lotBin": "Lot & Rak",
     "serialNumbers": "Nomor Seri",
     "kanban": "Kanban",

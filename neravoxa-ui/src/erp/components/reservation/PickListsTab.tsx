@@ -18,6 +18,8 @@ import { DataTable, DateInput, DocumentLink, Field, FilterBar, StatusBadge, list
 import { ComboboxField } from '../overlays/ComboboxField';
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader, ScrollRegion } from '../sales/dialog-parts-b';
 import { dialogShellClass } from '../sales/dialog-classes-b';
+import { labelPayload } from '../barcode/common';
+import { qrSvg } from '../barcode/labels';
 import { PICK_STATUSES, PICK_TONE, PL_BASE, errorMessage, num, qty, todayIso, useWarehouseOptions, type PickListDetail, type PickListRow } from './common';
 
 const FILTERS = ['status'] as const;
@@ -145,14 +147,16 @@ function escapeHtml(s: string): string {
 }
 
 /** Cetak pick list lewat iframe tersembunyi (tanpa bilah navigasi aplikasi). */
-function printPickList(pl: PickListDetail, t: (k: string, o?: Record<string, unknown>) => string) {
+async function printPickList(pl: PickListDetail, t: (k: string, o?: Record<string, unknown>) => string) {
+  const qr = await qrSvg(labelPayload.pick(pl.id));
   const rows = pl.lines.map((l) => `<tr><td>${l.lineNo}</td><td>${escapeHtml(l.itemCode)}</td><td>${escapeHtml(l.itemName)}</td>`
     + `<td class="r">${escapeHtml(qty(l.quantity))} ${escapeHtml(l.unit)}</td><td>${escapeHtml(l.locationHint ?? '')}</td><td class="box"></td></tr>`).join('');
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(pl.pickNumber)}</title><style>
     body{font:12px system-ui,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}p{margin:2px 0}
     table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #999;padding:6px;text-align:left;vertical-align:top}
     th{background:#eee}.r{text-align:right}.box{width:90px}.sign{display:flex;gap:48px;margin-top:40px}.sign div{border-top:1px solid #999;padding-top:4px;width:180px}
-    </style></head><body><h1>${escapeHtml(t('pick.print.title'))} ${escapeHtml(pl.pickNumber)}</h1>
+    .qr{float:right;width:88px;height:88px}.qr svg{width:100%;height:100%}table{clear:both}
+    </style></head><body><div class="qr">${qr}</div><h1>${escapeHtml(t('pick.print.title'))} ${escapeHtml(pl.pickNumber)}</h1>
     <p>${escapeHtml(t('pick.cols.salesOrder'))}: ${escapeHtml(pl.soNumber)} · ${escapeHtml(pl.customerName)}</p>
     <p>${escapeHtml(t('pick.cols.warehouse'))}: ${escapeHtml(pl.warehouseName)} · ${escapeHtml(formatDate(pl.date))}</p>
     ${pl.notes ? `<p>${escapeHtml(pl.notes)}</p>` : ''}
@@ -284,7 +288,7 @@ function PickListDialog({ id, canEdit, onClose }: { id: string; canEdit: boolean
           <FormError message={error} />
         </OverlayBody>
         <OverlayFooter className="flex-wrap">
-          {pl && <Button variant="ghost" className="mr-auto" onClick={() => printPickList(pl, t)}><Printer aria-hidden />{t('pick.print.button')}</Button>}
+          {pl && <Button variant="ghost" className="mr-auto" onClick={() => void printPickList(pl, t)}><Printer aria-hidden />{t('pick.print.button')}</Button>}
           {canEdit && pl && (pl.status === 'Open' || pl.status === 'Picked') && cancelReason === null && !deliver && (
             <Button variant="ghost" className="text-danger-text" onClick={() => setCancelReason('')} disabled={busy}>{t('pick.cancel')}</Button>
           )}

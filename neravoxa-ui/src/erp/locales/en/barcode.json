@@ -1,0 +1,97 @@
+{
+  "common": {
+    "loading": "Loading…", "failed": "That didn't go through. Try again.", "back": "Back", "cancel": "Cancel", "save": "Save", "saving": "Saving…",
+    "search": "Search", "edit": "Edit", "delete": "Delete", "actions": "Actions", "readOnly": "You can view this but not change it."
+  },
+  "types": { "item": "Item", "bin": "Bin", "lot": "Lot", "serial": "Serial number", "pick": "Pick list", "count": "Count sheet" },
+  "fields": {
+    "warehouse": "Warehouse", "allWarehouses": "All warehouses", "bin": "Bin", "binPlaceholder": "Choose a bin", "noBin": "No bin", "lot": "Lot number",
+    "expiryDate": "Expiry date", "expires": "Exp {{date}}", "quantity": "Quantity ({{unit}})"
+  },
+  "page": {
+    "title": "Warehouse scan", "tabsLabel": "Warehouse tasks",
+    "tabs": { "check": "Check", "putaway": "Put away", "move": "Move", "pick": "Pick", "count": "Count" },
+    "description": {
+      "check": "Scan any code to see its stock and location.",
+      "putaway": "Put received goods into bins and lots.",
+      "move": "Move bin contents within a warehouse.",
+      "pick": "Pick ordered goods from a pick list.",
+      "count": "Fill in a cycle count sheet by scanning."
+    }
+  },
+  "scan": {
+    "placeholder": "Scan or type, then Enter", "failed": "Couldn't check that code. Check your connection and scan again.",
+    "unknown": "Code {{code}} isn't recognized.", "wrongType": "{{type}} {{code}} doesn't fit this step.",
+    "ambiguous": "Code {{code}} matches more than one record. Choose one.", "choose": "Choose a match",
+    "otherWarehouse": "Bin {{code}} is in {{warehouse}}, not this warehouse.", "inactiveBin": "Bin {{code}} is inactive.",
+    "otherItem": "That belongs to {{name}}, not this item.", "serialTwice": "Serial {{serial}} was already scanned.",
+    "multiplier": "Quantity per scan", "multiplierHint": "Change this when one scan stands for several units. Serials always count as 1."
+  },
+  "camera": {
+    "open": "Open camera", "close": "Close camera", "preview": "Camera view", "starting": "Starting camera…",
+    "insecure": "The camera only works over HTTPS. Use a scanner or type the code.",
+    "denied": "Camera access was denied. Allow it for this site in your browser settings, then open it again.",
+    "notFound": "No camera found on this device.", "failed": "The camera didn't start. Close other apps using it, then try again."
+  },
+  "check": {
+    "scan": "Scan a code", "hint": "Item, bin, lot, or serial number. Pick lists and count sheets open directly.", "result": "Scan result",
+    "pack": "{{label}}: {{qty}} {{unit}} per scan", "serialHistory": "View unit history", "perWarehouse": "Stock by warehouse", "perBin": "By bin and lot",
+    "contents": "Bin contents", "noStock": "No stock.", "emptyBin": "This bin is empty."
+  },
+  "putaway": {
+    "scanItem": "Scan the item to put away", "hint": "Or choose from the received goods below.", "list": "Received goods to put away",
+    "nothingFor": "No receipt of {{name}} needs putting away.", "several": "{{name}} is on {{count}} receipts. Choose one.", "showAll": "Show all",
+    "empty": "All received goods are put away", "emptyHint": "Goods from receipts, transfers, returns, and production appear here.",
+    "disabled": "Lots & bins is not enabled", "disabledHint": "Turn it on in Lots & bins → Settings & master data.",
+    "scanBinLot": "Scan the bin and lot", "scanBin": "Scan the destination bin", "scanLot": "Scan or type the lot",
+    "remaining": "{{remaining}} of {{total}} {{unit}} left", "newLot": "New lot {{lot}}", "lotWillBeCreated": "New lot, created when you save.",
+    "over": "More than the {{qty}} {{unit}} left.", "save": "Put away", "saved": "{{qty}} {{unit}} put away."
+  },
+  "move": {
+    "stepFrom": "Scan the source bin", "stepItem": "Scan the item to move", "stepTo": "Scan the destination bin", "hint": "Order: source bin, item, destination bin.",
+    "fromSet": "From bin {{code}} · {{warehouse}}", "toSet": "To bin {{code}}", "sameBin": "The destination is the same as the source.", "scanFromFirst": "Scan the source bin first.",
+    "loadingContents": "Bin contents are still loading. Scan again in a moment.", "notInBin": "{{name}} is not in bin {{code}}.", "chooseLot": "{{name}} has several lots in this bin. Scan the lot label or choose from the list.",
+    "over": "The bin only holds {{qty}} {{unit}}.", "reset": "Start over", "save": "Move", "saved": "{{number}} saved."
+  },
+  "pick": {
+    "scanList": "Scan a pick list", "hint": "The QR code is at the top right of the printed pick list. You can also choose from the list.", "list": "Open pick lists", "lineCount": "{{count}} items",
+    "empty": "No open pick lists", "emptyHint": "Create pick lists in Reservations & pick lists.",
+    "scanItem": "Scan the item you picked", "lines": "Items on the pick list", "pickedFor": "Picked {{name}}", "doneCount": "{{done}} of {{total}} items complete",
+    "progress": "{{name}}: {{done}} of {{total}} {{unit}}", "over": "{{name}} is complete, or this scan exceeds the list.", "notOnList": "{{name}} is not on this pick list.",
+    "overList": "Some quantities exceed the pick list.", "finish": "Finish picking", "saved": "{{number}} picked.",
+    "partialTitle": "Finish with items missing?", "partialDescription": "{{count}} items are incomplete. The rest stays open on the sales order and can go on another pick list.",
+    "notOpen": "This pick list is no longer open.", "openDetail": "Open details"
+  },
+  "count": {
+    "conflict": "The count or notes for {{name}} changed. The server now shows {{value}} {{unit}}. Use the latest count to discard this row’s draft, then review it.", "useServer": "Use latest count",
+    "scanSheet": "Scan a count sheet", "hint": "The QR code is at the top right of the printed count sheet. You can also choose from the list.", "list": "Open count sheets",
+    "empty": "No open count sheets", "emptyHint": "Create count sheets in Cycle counts.",
+    "scanItem": "Scan the item you are counting", "lines": "Items on the count sheet", "countedFor": "Counted {{name}}", "doneCount": "{{done}} of {{total}} items counted",
+    "progress": "{{name}}: {{qty}} {{unit}}", "notOnSheet": "{{name}} is not on this sheet.", "unsaved": "not saved",
+    "save": "Save counts ({{count}})", "saved": "Counts saved.", "openSheet": "Finish in Cycle counts", "notOpen": "This count sheet is finished or cancelled."
+  },
+  "receipt": {
+    "scan": "Scan received goods", "hint": "Each scan adds to the quantity; new items become a line automatically.",
+    "hintPO": "The first scan replaces the remaining PO quantity with your count; later scans add to it.",
+    "progress": "{{name}}: {{qty}} {{unit}}", "unitMismatch": "{{name}} uses {{line}} on this line, but the barcode counts in {{unit}}. Enter the quantity by hand."
+  },
+  "labelPage": {
+    "title": "Labels & barcodes", "tabsLabel": "Labels and barcodes", "tabs": { "labels": "Print labels", "codes": "Item barcodes" },
+    "description": { "labels": "Print QR labels for items, bins, lots, and serial numbers.", "codes": "Register manufacturer and pack barcodes so they can be scanned directly." }
+  },
+  "labels": {
+    "type": "Label type", "detail": "Details", "copies": "Copies", "copiesFor": "Copies of {{name}}", "onePerRow": "One per row", "tableLabel": "Label data", "itemLabel": "records",
+    "search": { "item": "Search item code or name", "bin": "Search bin code or zone", "lot": "Search lot number or item", "serial": "Search serial number or item" },
+    "empty": { "item": "No items yet", "bin": "No bins yet", "lot": "No lots yet", "serial": "No serial numbers yet" },
+    "printTitle": "Print", "size": "Label size", "sizeRoll": "{{width}} × {{height}} mm", "sizeSheet": "A4, {{count}} stickers ({{width}} × {{height}} mm)", "preview": "Label preview",
+    "total": "{{count}} labels", "tooMany": "Print up to {{max}} labels at a time.", "print": "Print labels", "clear": "Clear selection", "printFailed": "Couldn't create the labels. Try again.",
+    "printHint": "In the print dialog, choose the same paper size, margins None, and scale 100%."
+  },
+  "codes": {
+    "barcode": "Barcode", "label": "Description", "labelPlaceholder": "e.g. Box of 12", "packQty": "Quantity per scan", "packQtyUnit": "Quantity per scan ({{unit}})", "packQtyHint": "Box of 12 → enter 12.",
+    "barcodeHint": "Click this box, then scan the barcode on the pack.", "itemPlaceholder": "Search for an item", "searchPlaceholder": "Search barcode or item", "add": "Add barcode", "editTitle": "Edit barcode",
+    "dialogDescription": "An item can have several barcodes, such as one for a unit and one for a box.", "saved": "Barcode saved.", "deleted": "Barcode deleted.",
+    "deleteTitle": "Delete barcode {{barcode}}?", "deleteDescription": "This code will no longer be recognized when scanned. Stock does not change.",
+    "tableLabel": "Item barcodes", "itemLabel": "barcodes", "empty": "No barcodes yet", "emptyHint": "Item codes and labels printed by the ERP can be scanned without registering them."
+  }
+}

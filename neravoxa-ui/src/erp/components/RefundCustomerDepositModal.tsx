@@ -5,6 +5,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../lib/api';
 import { formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NumberInput } from '@/components/ui/number-input';
@@ -30,7 +31,7 @@ interface Props {
 
 const RefundCustomerDepositModal: React.FC<Props> = ({ isOpen, onClose, deposit }) => {
   const { t } = useTranslation('sales');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
   const [date, setDate] = useState(today);
   const [offsetAmount, setOffsetAmount] = useState<number>(0);
   const [cashAmount, setCashAmount] = useState<number>(0);

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { todayIso } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { NumberInput } from '@/components/ui/number-input';
@@ -42,7 +43,7 @@ interface EamBillPayDialogProps {
 
 const METHODS: readonly Method[] = ['JOURNAL', 'PURCHASE_INVOICE'];
 
-const toIsoDay = (d: string | null) => (d ? String(d).split('T')[0] : new Date().toISOString().split('T')[0]);
+const toIsoDay = (d: string | null) => (d ? String(d).split('T')[0] : todayIso());
 
 export function EamBillPayDialog({ bill, onClose, onSuccess }: EamBillPayDialogProps) {
   const { t } = useTranslation('eam');

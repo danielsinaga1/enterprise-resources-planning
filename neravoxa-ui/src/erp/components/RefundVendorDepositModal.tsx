@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
 import { formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { NumberInput } from '@/components/ui/number-input';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -28,7 +29,7 @@ interface Props {
 
 const RefundVendorDepositModal: React.FC<Props> = ({ isOpen, onClose, deposit }) => {
   const { t } = useTranslation('purchasing');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
   const [date, setDate] = useState(today);
   const [offsetAmount, setOffsetAmount] = useState<number>(0);
   const [cashAmount, setCashAmount] = useState<number>(0);

@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../lib/api';
 import { CheckCircle2, Paperclip } from 'lucide-react';
 import { formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -23,7 +24,7 @@ interface VendorDepositModalProps {
 
 const VendorDepositModal: React.FC<VendorDepositModalProps> = ({ isOpen, onClose }) => {
   const { t } = useTranslation('purchasing');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
 
   const [date, setDate] = useState(today);
   const [partyId, setPartyId] = useState('');
@@ -39,7 +40,7 @@ const VendorDepositModal: React.FC<VendorDepositModalProps> = ({ isOpen, onClose
 
   useEffect(() => {
     if (isOpen) {
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(todayIso());
       setPartyId('');
       setAmount('');
       setAccountId('');

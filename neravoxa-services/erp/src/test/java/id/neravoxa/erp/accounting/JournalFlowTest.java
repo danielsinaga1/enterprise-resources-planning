@@ -1,10 +1,10 @@
 package id.neravoxa.erp.accounting;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import id.neravoxa.erp.core.ErpDates;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -28,7 +28,7 @@ class JournalFlowTest extends AccountingTestSupport {
         arLine.put("partyId", party);
         arLine.put("description", "Piutang manual");
         Result created = call(post("/api/erp/journals",
-                journal(LocalDate.now().toString(), narration, List.of(arLine, line(revenue, 0, 250000)))));
+                journal(ErpDates.businessToday().toString(), narration, List.of(arLine, line(revenue, 0, 250000)))));
         assertEquals(201, created.status(), String.valueOf(created.body()));
         JsonNode je = created.data();
         String id = je.get("id").asText();
@@ -53,8 +53,8 @@ class JournalFlowTest extends AccountingTestSupport {
         assertEquals(1, list.get("total").asInt());
         assertEquals(50, list.get("limit").asInt());
         assertEquals(2, list.get("data").get(0).get("items").get(0).get("account").size());
-        JsonNode byAccount = ok(get("/api/erp/journals?accountId=" + revenue + "&startDate=" + LocalDate.now()
-                + "&endDate=" + LocalDate.now() + "&sort=-entryNumber"));
+        JsonNode byAccount = ok(get("/api/erp/journals?accountId=" + revenue + "&startDate=" + ErpDates.businessToday()
+                + "&endDate=" + ErpDates.businessToday() + "&sort=-entryNumber"));
         assertEquals(1, byAccount.get("total").asInt());
 
         // Batal → saldo & mitra kembali, ledger soft-cancel, status Cancelled.
@@ -74,7 +74,7 @@ class JournalFlowTest extends AccountingTestSupport {
     void cancel_of_customer_deposit_offset_restores_invoice_and_refund() throws Exception {
         String userId = adminUserId();
         String party = newParty("Customer");
-        String fy = currentFiscalYearId();
+        String fy = openFiscalYearId();
         String invoiceId = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO sales_invoices (id, invoice_number, date, party_id, status, grand_total, outstanding, "
                         + "fiscal_year_id, created_by) VALUES (?, ?, now(), ?, 'Paid', 1000, 0, ?, ?)",
@@ -88,7 +88,7 @@ class JournalFlowTest extends AccountingTestSupport {
 
         // Jurnal refund UM manual: DR 2.1.2 300 / CR kas 300, narasi "Refund UM Pelanggan: <no>".
         asAdmin();
-        JsonNode je = ok(post("/api/erp/journals", journal(LocalDate.now().toString(),
+        JsonNode je = ok(post("/api/erp/journals", journal(ErpDates.businessToday().toString(),
                 "Refund UM Pelanggan: " + paymentNumber + " - uji",
                 List.of(line(accountId("2.1.2"), 300, 0), line(accountId("1.1.1"), 0, 300)))));
         String jeId = je.get("id").asText();
@@ -111,7 +111,7 @@ class JournalFlowTest extends AccountingTestSupport {
         asAdmin();
         String cash = accountId("1.1.1");
         String revenue = accountId("4.1");
-        String today = LocalDate.now().toString();
+        String today = ErpDates.businessToday().toString();
 
         Result unbalanced = call(post("/api/erp/journals", journal(today, "x", List.of(line(cash, 100, 0), line(revenue, 0, 50)))));
         assertEquals(400, unbalanced.status());
@@ -139,7 +139,7 @@ class JournalFlowTest extends AccountingTestSupport {
         String autoId = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO journal_entries (id, entry_number, date, status, narration, fiscal_year_id, created_by) "
                         + "VALUES (?, ?, now(), 'Submitted', 'otomatis', ?, ?)",
-                autoId, "JV-PAY-T" + uniq(), currentFiscalYearId(), adminUserId());
+                autoId, "JV-PAY-T" + uniq(), openFiscalYearId(), adminUserId());
         assertEquals("Jurnal ini dibuat otomatis dari transaksi sumber (Pembayaran/Invoice/HPP). Batalkan dari modul "
                 + "asalnya, bukan dari Buku Besar.", call(patch("/api/erp/journals/" + autoId + "/cancel", Map.of())).error());
 

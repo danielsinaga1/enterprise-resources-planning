@@ -38,6 +38,9 @@ import DeliverySchedule from '../DeliverySchedule';
 import PurchaseContracts from '../PurchaseContracts';
 import Projects from '../Projects';
 import ProjectDetail from '../ProjectDetail';
+import WarehouseScan from '../WarehouseScan';
+import BarcodeLabels from '../BarcodeLabels';
+import idBarcode from '@/locales/id/barcode.json';
 import Documents from '../Documents';
 import { GaMaintenancePage } from '../ga/GaMaintenancePage';
 import OrderScheduleSection from '@/components/schedule/OrderScheduleSection';
@@ -551,6 +554,15 @@ const DOC_DETAIL = {
 };
 
 const FIXTURES: Array<[RegExp, (url: URL) => JsonBodyType]> = [
+  [/^\/barcodes\/labels$/, () => page([{ id: ITEM.id, title: ITEM.code, subtitle: ITEM.name, detail: ITEM.unit, expiryDate: null, payload: 'NVX1:I:item-1' }])],
+  [/^\/barcodes\/items$/, () => page([{ id: 'bc-1', itemId: ITEM.id, itemCode: ITEM.code, itemName: ITEM.name, unit: ITEM.unit, barcode: 'PACK', label: 'Dus', packQty: 5 }])],
+  [/^\/barcodes\/resolve$/, () => ({ code: 'A-01', isLabel: false, matches: [
+    { type: 'bin', id: 'bin-1', code: 'A-01', name: null, warehouseId: WH.id, warehouseName: WH.name, isActive: true },
+  ] })],
+  [/^\/barcodes\/stock$/, () => ({ warehouses: [], locations: [
+    { itemId: ITEM.id, itemName: ITEM.name, itemCode: ITEM.code, warehouseId: WH.id, warehouseName: WH.name, unit: ITEM.unit,
+      binId: 'bin-1', binCode: 'A-01', quantity: '10', lotId: null, lotNumber: null, expiryDate: null },
+  ] })],
   [/^\/documents\/reviewer-options$/, () => [{ id: 'u3', name: 'QA', username: 'qa' }, { id: 'u2', name: 'Kepala Gudang', username: 'kagud' }]],
   [/^\/documents\/link-options$/, () => [{ id: ITEM.id, code: ITEM.code, name: ITEM.name }]],
   [/^\/documents\/doc-1$/, () => DOC_DETAIL],
@@ -1006,6 +1018,8 @@ const PAGES: Array<{ name: string; path: string; element: ReactElement; title: s
     tabs: ['documents', 'scrap', 'reports', 'check', 'master'] },
   { name: 'Permintaan Pembelian', path: '/purchase-requisitions', element: <PurchaseRequisitions />, title: idRequisition.page.title,
     tabs: ['requisitions', 'approvals', 'rfqs', 'matrix'] },
+  { name: 'Pindai Gudang', path: '/warehouse-scan', element: <WarehouseScan />, title: idBarcode.page.title, tabs: ['check', 'putaway', 'move', 'pick', 'count'] },
+  { name: 'Label & Barcode', path: '/barcode-labels', element: <BarcodeLabels />, title: idBarcode.labelPage.title, tabs: ['labels', 'codes'] },
   { name: 'Lot & Rak', path: '/lot-bin', element: <LotBin />, title: idLotbin.page.title, tabs: ['stock', 'pending', 'expiry', 'transfers', 'master'] },
   { name: 'Perintah Produksi & BOM', path: '/production-orders', element: <ProductionOrders />, title: idManufacturing.page.title, tabs: ['orders', 'mrp', 'boms'] },
   { name: 'Mutu (QC)', path: '/quality', element: <Quality />, title: idQuality.page.title, tabs: ['pending', 'inspections', 'holds', 'reports', 'master'] },
@@ -1045,6 +1059,124 @@ describe('halaman modul baru tampil tanpa error', { timeout: 20_000 }, () => {
       });
     }
   }
+
+  it('Pindai Gudang memulihkan draf Ambil hanya untuk akun pemilik dan menghapusnya setelah berhasil', async () => {
+    const user = userEvent.setup();
+    const route = '/warehouse-scan?tab=pick&pick=pl-9';
+    const name = idBarcode.pick.pickedFor.replace('{{name}}', ITEM.name);
+    const field = () => screen.findByRole('spinbutton', { name });
+    const owner = localStorage.getItem('erp_user')!;
+    let saved: unknown;
+    server.use(http.put('*/api/erp/pick-lists/pl-9/picked', async ({ request }) => {
+      saved = await request.json();
+      return HttpResponse.json({ ...PICK, status: 'Picked' });
+    }));
+    let view = renderAt(route, <WarehouseScan />);
+    await user.type(await field(), '50');
+    view.unmount();
+    localStorage.setItem('erp_user', JSON.stringify({ id: 'u2', isSuperAdmin: true }));
+    view = renderAt(route, <WarehouseScan />);
+    expect(await field()).toHaveValue(null);
+    view.unmount();
+    localStorage.setItem('erp_user', owner);
+    view = renderAt(route, <WarehouseScan />);
+    expect(await field()).toHaveValue(50);
+    await user.click(screen.getByRole('button', { name: idBarcode.pick.finish }));
+    await screen.findByText(idBarcode.pick.scanList);
+    expect(saved).toEqual({ lines: [{ id: 'pll-1', pickedQty: 50 }] });
+    view.unmount();
+    renderAt(route, <WarehouseScan />);
+    expect(await field()).toHaveValue(null);
+    expect(errors).toEqual([]);
+  });
+
+  it('Pindai Gudang mempertahankan baris lain saat hasil hitung berubah di server', async () => {
+    const user = userEvent.setup();
+    const route = '/warehouse-scan?tab=count&count=cc-1';
+    const requests: unknown[] = [];
+    const sheet = () => ({
+      id: 'cc-1', countNumber: 'CC-1', warehouseName: WH.name, date: '2026-11-18', status: 'Open',
+      lines: [
+        { id: 'a', itemId: 'a', itemName: 'Karung', itemCode: 'K', unit: 'pcs', countedQty: requests.length ? 0 : null, notes: null },
+        { id: 'b', itemId: 'b', itemName: 'Gula', itemCode: 'G', unit: 'kg', countedQty: requests.length > 1 ? 7 : 3, notes: 'Gudang A' },
+      ],
+    });
+    server.use(
+      http.get('*/api/erp/cycle-counts/cc-1', () => HttpResponse.json(sheet())),
+      http.put('*/api/erp/cycle-counts/cc-1/counts', async ({ request }) => {
+        requests.push(await request.json());
+        return requests.length === 1 ? HttpResponse.json({ error: 'Konflik' }, { status: 409 }) : HttpResponse.json(sheet());
+      }),
+    );
+    const field = (name: string) => screen.findByRole('spinbutton', { name: idBarcode.count.countedFor.replace('{{name}}', name) });
+    const save = (n: number) => screen.getByRole('button', { name: idBarcode.count.save.replace('{{count}}', String(n)) });
+    const view = renderAt(route, <WarehouseScan />);
+    await user.type(await field('Karung'), '4');
+    await user.clear(await field('Gula'));
+    await user.type(await field('Gula'), '7');
+    await user.click(save(2));
+    await screen.findByText(idBarcode.count.useServer);
+    expect(save(2)).toBeDisabled();
+    expect(requests[0]).toEqual({ lines: [
+      { id: 'a', countedQty: 4, notes: null, previous: { countedQty: null, notes: null } },
+      { id: 'b', countedQty: 7, notes: 'Gudang A', previous: { countedQty: 3, notes: 'Gudang A' } },
+    ] });
+    view.unmount();
+    renderAt(route, <WarehouseScan />);
+    expect(await field('Karung')).toHaveValue(4);
+    await user.click(await screen.findByText(idBarcode.count.useServer));
+    expect(await field('Karung')).toHaveValue(0);
+    expect(await field('Gula')).toHaveValue(7);
+    await user.click(save(1));
+    await waitFor(() => expect(save(0)).toBeDisabled());
+    expect(requests[1]).toEqual({ lines: [
+      { id: 'b', countedQty: 7, notes: 'Gudang A', previous: { countedQty: 3, notes: 'Gudang A' } },
+    ] });
+    expect(errors).toEqual([]);
+  });
+
+  it('Hitung Siklus memperbarui nilai pembanding setelah simpan sementara', async () => {
+    const user = userEvent.setup();
+    const writes: unknown[] = [];
+    const sheet = () => ({
+      id: 'cc-1', countNumber: 'CC-1', warehouseName: WH.name, date: '2026-11-18', status: 'Open',
+      lines: [{ id: 'a', itemId: 'a', itemName: 'Karung', itemCode: 'K', abcClass: 'C', unit: 'pcs',
+        countedQty: writes.length ? 4 : null, notes: writes.length ? 'Rak A' : null }],
+    });
+    server.use(
+      http.get('*/api/erp/cycle-counts/cc-1', () => HttpResponse.json(sheet())),
+      http.put('*/api/erp/cycle-counts/cc-1/counts', async ({ request }) => {
+        writes.push(await request.json());
+        return HttpResponse.json(sheet());
+      }),
+    );
+    renderAt('/cycle-counts?tab=sheets&sheet=cc-1', <CycleCounts />);
+    await settled(idCycleCount.page.title);
+    const dialog = within(await screen.findByRole('dialog'));
+    const save = () => dialog.getByRole('button', { name: idCycleCount.sheet.save });
+    await user.type(await dialog.findByLabelText('Hasil hitung Karung'), '4');
+    await user.type(dialog.getByLabelText('Catatan Karung'), 'Rak A');
+    await user.click(save());
+    await waitFor(() => { expect(writes).toHaveLength(1); expect(save()).toBeEnabled(); });
+    await user.click(save());
+    await waitFor(() => { expect(writes).toHaveLength(2); expect(save()).toBeEnabled(); });
+    expect(writes[0]).toMatchObject({ lines: [{ countedQty: 4, notes: 'Rak A', previous: { countedQty: null, notes: null } }] });
+    expect(writes[1]).toMatchObject({ lines: [{ previous: { countedQty: 4, notes: 'Rak A' } }] });
+    expect(errors).toEqual([]);
+  });
+
+  it('Pindai Gudang memakai stok rak yang sama saat beralih antara Cek dan Pindah Rak', async () => {
+    const user = userEvent.setup();
+    renderAt('/warehouse-scan', <WarehouseScan />);
+    await settled(idBarcode.page.title);
+    for (const tab of ['check', 'move', 'check'] as const) {
+      await user.click(screen.getByRole('tab', { name: idBarcode.page.tabs[tab] }));
+      await user.type(screen.getByPlaceholderText(idBarcode.scan.placeholder), 'A-01{Enter}');
+      expect(await screen.findByText(ITEM.name)).toBeInTheDocument();
+    }
+    expect(unmatched).toEqual([]);
+    expect(errors).toEqual([]);
+  });
 
   it('Lot & Rak menampilkan saldo, stok belum dialokasikan, dan pelacakan lot', async () => {
     renderAt('/lot-bin?lot=lot-1', <LotBin />);

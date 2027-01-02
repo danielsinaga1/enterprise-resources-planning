@@ -110,6 +110,12 @@ public class ErpLotBinController {
         return allocations.saveAllocations(id, LbRequests.AllocationInput.parse(body), access.userId());
     }
 
+    @PostMapping("/movements/{id}/allocations")
+    @Operation(summary = "Tambah alokasi tanpa mengganti yang sudah ada (pemindaian bertahap)")
+    public Map<String, Object> addAllocations(@PathVariable String id, @RequestBody(required = false) JsonNode body) {
+        return allocations.addAllocations(id, LbRequests.AllocationInput.parse(body), access.userId());
+    }
+
     @PostMapping("/movements/{id}/auto")
     @Operation(summary = "Pengambilan otomatis FEFO untuk sisa gerakan keluar")
     public Map<String, Object> autoPick(@PathVariable String id) {

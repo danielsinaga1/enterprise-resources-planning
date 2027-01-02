@@ -1,12 +1,10 @@
 package id.neravoxa.erp.accounting;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import id.neravoxa.erp.core.ErpDates;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,8 +47,8 @@ class CostCenterBudgetFlowTest extends AccountingTestSupport {
     void cost_centers_tag_journal_lines_and_budgets_compare_to_actuals() throws Exception {
         adminUserId();
         String u = uniq().toUpperCase();
-        String today = LocalDate.now(ZoneOffset.UTC).toString();
-        String month = YearMonth.now(ZoneOffset.UTC).toString();
+        String today = ErpDates.businessToday().toString();
+        String month = today.substring(0, 7);
         String branch = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO ga_branches (id, code, name, is_active, created_at) VALUES (?, ?, ?, TRUE, now())", branch, "BR-" + u, "Cabang Uji " + u);
 
@@ -106,7 +104,7 @@ class CostCenterBudgetFlowTest extends AccountingTestSupport {
         assertTrue(pl.get("costCenters").toString().contains("PRD-" + u));
 
         // ── Anggaran ──
-        String fy = currentFiscalYearId();
+        String fy = openFiscalYearId();
         JsonNode budget = ok(post(CA + "/budgets", m("fiscalYearId", fy, "name", "Anggaran Uji " + u)));
         String budgetId = budget.get("id").asText();
         assertEquals(12, budget.get("periods").size());

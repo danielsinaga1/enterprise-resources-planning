@@ -67,6 +67,8 @@ public class ErpMenuProvider {
                     i("Perintah Produksi & BOM", "/production-orders", "production"),
                     i("Pusat Kerja & Kapasitas", "/work-centers", "production"),
                     i("Stok per Gudang", "/warehouse-stock", "inventory"),
+                    i("Pindai Gudang", "/warehouse-scan", "inventory"),
+                    i("Label & Barcode", "/barcode-labels", "inventory"),
                     i("Lot & Rak", "/lot-bin", "inventory"),
                     i("Nomor Seri", "/serial-numbers", "inventory"),
                     i("Kanban", "/kanban", "inventory"),

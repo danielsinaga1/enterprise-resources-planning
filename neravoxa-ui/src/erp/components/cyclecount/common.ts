@@ -86,6 +86,16 @@ export interface CountLine {
   isAccurate: boolean | null;
 }
 
+export interface PreviousCount {
+  countedQty: number | null;
+  notes: string | null;
+}
+
+export const previousCount = (line: CountLine): PreviousCount => ({
+  countedQty: line.countedQty == null ? null : num(line.countedQty),
+  notes: line.notes ?? null,
+});
+
 export interface CountDetail extends CountRow {
   lines: CountLine[];
 }

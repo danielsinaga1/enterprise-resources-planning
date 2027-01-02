@@ -172,7 +172,7 @@ class RecurringAndCogsTest extends AccountingTestSupport {
     @Test
     void cogs_backfill_list_and_summary() throws Exception {
         String userId = adminUserId();
-        String fy = currentFiscalYearId();
+        String fy = openFiscalYearId();
         String customer = newParty("Customer");
         String itemId = UUID.randomUUID().toString();
         String code = "BRG-" + uniq();

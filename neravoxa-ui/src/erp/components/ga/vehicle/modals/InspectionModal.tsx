@@ -8,6 +8,7 @@ import api from '@/lib/api';
 import { ComboboxField } from '@/components/overlays/ComboboxField';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { todayIso } from '@/lib/dates';
 import {
   CHECK_STATES,
   CHECK_STATE_META,
@@ -48,7 +49,7 @@ export function InspectionModal({ assetId, onClose, onSaved }: Props) {
   const categories = useInspectionCategories();
   const { data: users = [] } = useUserOptions('ga-users-inspector-picker');
 
-  const [tanggal, setTanggal] = useState(() => new Date().toISOString().slice(0, 10));
+  const [tanggal, setTanggal] = useState(() => todayIso());
   const [odometer, setOdometer] = useState('');
   const [notes, setNotes] = useState('');
   const [inspectorUserId, setInspectorUserId] = useState('');

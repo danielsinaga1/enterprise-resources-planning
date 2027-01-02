@@ -11,6 +11,7 @@ import { AlertTriangle, ClipboardList, Package, Wallet } from 'lucide-react';
 import api from '@/lib/api';
 import { exportToExcel } from '@/lib/exportExcel';
 import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { DateInput, PartyFilter } from '@/components/shared';
@@ -130,7 +131,7 @@ export default function PoOutstanding() {
         [t('poOutstanding.cols.remainingValueRp')]: r.remainingValue,
         [t('poOutstanding.excel.late')]: r.isOverdue ? t('poOutstanding.excel.lateYes', { count: r.daysOverdue }) : t('poOutstanding.excel.lateNo'),
       })),
-      `PO-Outstanding-${new Date().toISOString().slice(0, 10)}`,
+      `PO-Outstanding-${todayIso()}`,
     );
   };
 

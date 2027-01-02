@@ -66,4 +66,9 @@ jobs:
       - name: Typecheck modul ERP
         run: npx tsc -p tsconfig.erp.json
       - run: npm test
+      # Jalankan di kedua sisi UTC agar kesalahan tanggal pada dini hari dan malam terdeteksi.
+      - name: Uji tanggal kalender lokal
+        run: |
+          TZ=Asia/Makassar npm test -- src/erp/lib/dates.test.ts
+          TZ=America/Los_Angeles npm test -- src/erp/lib/dates.test.ts
       - run: npm run build

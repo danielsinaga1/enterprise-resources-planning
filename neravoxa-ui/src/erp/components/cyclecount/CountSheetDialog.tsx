@@ -17,7 +17,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Field, StatusBadge } from '@/components/shared';
 import { FormError, OverlayBody, OverlayFooter, OverlayHeader, ScrollRegion } from '../sales/dialog-parts-b';
 import { dialogShellClass } from '../sales/dialog-classes-b';
-import { CC_BASE, CLASS_TONE, COUNT_TONE, errorMessage, num, qty, type CountDetail } from './common';
+import { labelPayload } from '../barcode/common';
+import { qrSvg } from '../barcode/labels';
+import { CC_BASE, CLASS_TONE, COUNT_TONE, errorMessage, num, qty, previousCount, type CountDetail, type PreviousCount } from './common';
 
 const th = 'px-2 py-1.5 text-xs font-medium text-muted-foreground';
 
@@ -26,14 +28,16 @@ function escapeHtml(s: string): string {
 }
 
 /** Lembar hitung kosong untuk dibawa ke gudang (tanpa stok sistem). */
-function printSheet(c: CountDetail, t: (k: string, o?: Record<string, unknown>) => string) {
+async function printSheet(c: CountDetail, t: (k: string, o?: Record<string, unknown>) => string) {
+  const qr = await qrSvg(labelPayload.count(c.id));
   const rows = c.lines.map((l) => `<tr><td>${l.lineNo}</td><td>${escapeHtml(l.itemCode)}</td><td>${escapeHtml(l.itemName)}</td><td>${l.abcClass}</td>`
     + `<td>${escapeHtml(l.unit)}</td><td class="box"></td><td class="box"></td></tr>`).join('');
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(c.countNumber)}</title><style>
     body{font:12px system-ui,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}p{margin:2px 0}
     table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #999;padding:6px;text-align:left}th{background:#eee}
     .box{width:110px}.sign{display:flex;gap:48px;margin-top:40px}.sign div{border-top:1px solid #999;padding-top:4px;width:180px}
-    </style></head><body><h1>${escapeHtml(t('sheet.print.title'))} ${escapeHtml(c.countNumber)}</h1>
+    .qr{float:right;width:88px;height:88px}.qr svg{width:100%;height:100%}table{clear:both}
+    </style></head><body><div class="qr">${qr}</div><h1>${escapeHtml(t('sheet.print.title'))} ${escapeHtml(c.countNumber)}</h1>
     <p>${escapeHtml(c.warehouseName)} · ${escapeHtml(formatDate(c.date))}</p><p>${escapeHtml(t('sheet.print.blind'))}</p>
     <table><thead><tr><th>#</th><th>${escapeHtml(t('sheet.print.code'))}</th><th>${escapeHtml(t('sheet.cols.item'))}</th><th>ABC</th>
     <th>${escapeHtml(t('sheet.print.unit'))}</th><th>${escapeHtml(t('sheet.cols.counted'))}</th><th>${escapeHtml(t('sheet.cols.notes'))}</th></tr></thead>
@@ -53,16 +57,17 @@ export default function CountSheetDialog({ id, canEdit, onClose }: { id: string;
   const { t } = useTranslation('cyclecount');
   const queryClient = useQueryClient();
   const { data: c } = useQuery({ queryKey: ['cycle-counts', 'sheet', id], queryFn: async () => (await api.get<CountDetail>(`${CC_BASE}/${id}`)).data });
-  const [counts, setCounts] = useState<Record<string, { qty: string; notes: string }>>({});
+  const [counts, setCounts] = useState<Record<string, { qty: string; notes: string; previous: PreviousCount }>>({});
   const [countedBy, setCountedBy] = useState<string | null>(null);
   const [loaded, setLoaded] = useState('');
   const [cancelReason, setCancelReason] = useState<string | null>(null);
   const [error, setError] = useState('');
-  if (c && loaded !== `${c.id}:${c.status}`) {
+  const loadSheet = (c: CountDetail) => {
     setLoaded(`${c.id}:${c.status}`);
-    setCounts(Object.fromEntries(c.lines.map((l) => [l.id, { qty: l.countedQty == null ? '' : String(num(l.countedQty)), notes: l.notes ?? '' }])));
+    setCounts(Object.fromEntries(c.lines.map((l) => [l.id, { qty: l.countedQty == null ? '' : String(num(l.countedQty)), notes: l.notes ?? '', previous: previousCount(l) }])));
     setCountedBy(c.countedBy ?? '');
-  }
+  };
+  if (c && loaded !== `${c.id}:${c.status}`) loadSheet(c);
   const open = c?.status === 'Open';
   // Stok sistem & selisih hanya setelah lembar disubmit (hitung buta) — juga disembunyikan selama lembar dimuat.
   const showResult = !!c && c.status !== 'Open';
@@ -70,17 +75,27 @@ export default function CountSheetDialog({ id, canEdit, onClose }: { id: string;
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['cycle-counts'] });
   const payload = () => ({
     countedBy: countedBy || null,
-    lines: Object.entries(counts).map(([lineId, v]) => ({ id: lineId, countedQty: v.qty === '' ? null : Number(v.qty), notes: v.notes || null })),
+    lines: Object.entries(counts).map(([lineId, v]) => ({ id: lineId, countedQty: v.qty === '' ? null : Number(v.qty), notes: v.notes || null, previous: v.previous })),
   });
+  const saveCounts = async () => {
+    const { data } = await api.put<CountDetail>(`${CC_BASE}/${id}/counts`, payload());
+    queryClient.setQueryData(['cycle-counts', 'sheet', id], data);
+    // Perbarui nilai pembanding juga bila langkah submit sesudah simpan gagal.
+    loadSheet(data);
+  };
+  const saveError = (err: unknown) => {
+    if ((err as { response?: { status?: number } }).response?.status === 409) refresh();
+    setError(errorMessage(err, t('common.failed')));
+  };
   const save = useMutation({
-    mutationFn: () => api.put(`${CC_BASE}/${id}/counts`, payload()),
+    mutationFn: saveCounts,
     onSuccess: () => { toast.success(t('sheet.saved')); setError(''); refresh(); },
-    onError: (err) => setError(errorMessage(err, t('common.failed'))),
+    onError: saveError,
   });
   const submit = useMutation({
-    mutationFn: async () => { await api.put(`${CC_BASE}/${id}/counts`, payload()); return (await api.post<CountDetail>(`${CC_BASE}/${id}/submit`)).data; },
+    mutationFn: async () => { await saveCounts(); return (await api.post<CountDetail>(`${CC_BASE}/${id}/submit`)).data; },
     onSuccess: (res) => { toast.success(t('sheet.submitted', { number: res.opnameNumber })); setError(''); refresh(); queryClient.invalidateQueries({ queryKey: ['stock-opname'] }); },
-    onError: (err) => setError(errorMessage(err, t('common.failed'))),
+    onError: saveError,
   });
   const cancel = useMutation({
     mutationFn: () => api.post(`${CC_BASE}/${id}/cancel`, { reason: cancelReason }),
@@ -103,7 +118,7 @@ export default function CountSheetDialog({ id, canEdit, onClose }: { id: string;
           {open && <p className="rounded-md bg-info-subtle px-3 py-2 text-sm text-info-text">{t('sheet.blindNote')}</p>}
           {c?.cancelReason && <p className="rounded-md bg-muted px-3 py-2 text-sm">{t('sheet.cancelReasonShown', { reason: c.cancelReason })}</p>}
           {editable && (
-            <Field label={t('sheet.countedBy')} className="max-w-sm"><Input value={countedBy ?? ''} onChange={(e) => setCountedBy(e.target.value)} /></Field>
+            <Field label={t('sheet.countedBy')} className="max-w-sm"><Input disabled={busy} value={countedBy ?? ''} onChange={(e) => setCountedBy(e.target.value)} /></Field>
           )}
           <ScrollRegion label={t('sheet.tableLabel')} className="border border-border">
             <table className="w-full min-w-[720px] text-sm">
@@ -128,8 +143,8 @@ export default function CountSheetDialog({ id, canEdit, onClose }: { id: string;
                     </td>
                     <td className="px-2 py-1.5 text-right">
                       {editable ? (
-                        <NumberInput aria-label={t('sheet.countedFor', { name: l.itemName })} min={0} step="any" className="num text-right"
-                          value={counts[l.id]?.qty ?? ''} onChange={(e) => setCounts((x) => ({ ...x, [l.id]: { ...(x[l.id] ?? { notes: '' }), qty: e.target.value } }))} />
+                        <NumberInput disabled={busy} aria-label={t('sheet.countedFor', { name: l.itemName })} min={0} step="any" className="num text-right"
+                          value={counts[l.id]?.qty ?? ''} onChange={(e) => setCounts((x) => ({ ...x, [l.id]: { ...x[l.id], qty: e.target.value } }))} />
                       ) : <span className="num">{l.countedQty == null ? '—' : qty(l.countedQty)}</span>}
                     </td>
                     {showResult && <td className="num px-2 py-1.5 text-right">{l.systemStock == null ? '—' : qty(l.systemStock)}</td>}
@@ -141,8 +156,8 @@ export default function CountSheetDialog({ id, canEdit, onClose }: { id: string;
                     )}
                     <td className="px-2 py-1.5">
                       {editable ? (
-                        <Input aria-label={t('sheet.notesFor', { name: l.itemName })} value={counts[l.id]?.notes ?? ''}
-                          onChange={(e) => setCounts((x) => ({ ...x, [l.id]: { ...(x[l.id] ?? { qty: '' }), notes: e.target.value } }))} />
+                        <Input disabled={busy} aria-label={t('sheet.notesFor', { name: l.itemName })} value={counts[l.id]?.notes ?? ''}
+                          onChange={(e) => setCounts((x) => ({ ...x, [l.id]: { ...x[l.id], notes: e.target.value } }))} />
                       ) : <span className="text-xs">{l.notes ?? ''}</span>}
                     </td>
                   </tr>
@@ -157,7 +172,7 @@ export default function CountSheetDialog({ id, canEdit, onClose }: { id: string;
           <FormError message={error} />
         </OverlayBody>
         <OverlayFooter className="flex-wrap">
-          {c && open && <Button variant="ghost" className="mr-auto" onClick={() => printSheet(c, t)}><Printer aria-hidden />{t('sheet.print.button')}</Button>}
+          {c && open && <Button variant="ghost" className="mr-auto" onClick={() => void printSheet(c, t)}><Printer aria-hidden />{t('sheet.print.button')}</Button>}
           {editable && cancelReason === null && <Button variant="ghost" className="text-danger-text" onClick={() => setCancelReason('')} disabled={busy}>{t('sheet.cancel')}</Button>}
           {cancelReason !== null && (
             <>

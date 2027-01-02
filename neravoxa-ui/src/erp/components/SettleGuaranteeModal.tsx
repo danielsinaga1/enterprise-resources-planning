@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '../lib/api';
 import { formatRupiah } from '@/lib/format';
+import { todayIso } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { NumberInput } from '@/components/ui/number-input';
 import { Input } from '@/components/ui/input';
@@ -33,7 +34,7 @@ interface Props {
 // bisa parsial dan berulang sampai sisa habis.
 const SettleGuaranteeModal: React.FC<Props> = ({ isOpen, onClose, guarantee }) => {
   const { t } = useTranslation('finance');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
   const [date, setDate] = useState(today);
   const [returnAmount, setReturnAmount] = useState<number>(0);
   const [forfeitAmount, setForfeitAmount] = useState<number>(0);

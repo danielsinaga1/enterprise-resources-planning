@@ -11,6 +11,7 @@ import api from '@/lib/api';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { useCompanyPDF } from '@/lib/pdf/useCompanyPDF';
 import { TollProcessReportPDF } from '@/lib/pdf/TollPDF';
+import { todayIso } from '@/lib/dates';
 import PDFDownloadButton from '@/components/PDFDownloadButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -278,7 +279,7 @@ export default function TollOrderDetailSheet({
 function TollInvoiceDialog({ order, onClose }: { order: TollOrderDetail; onClose: () => void }) {
   const { t } = useTranslation('toll');
   const queryClient = useQueryClient();
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(todayIso());
   const [dueDate, setDueDate] = useState('');
   const [notes, setNotes] = useState('');
   const [includeStorage, setIncludeStorage] = useState(true);

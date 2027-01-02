@@ -13,6 +13,7 @@ import { formatDate, formatNumber, formatPercent, formatRupiah, toNumber } from 
 import { getStatusLabel, statusOptions } from '@/lib/status';
 import { can } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
+import { todayIso } from '@/lib/dates';
 import { useListState } from '@/hooks/useListState';
 import { useTableDensity } from '@/hooks/useTableDensity';
 import { Button } from '@/components/ui/button';
@@ -200,7 +201,7 @@ export const Quotations = () => {
     try {
       const params = { ...list.filterParams, ...(list.params.sort ? { sort: list.params.sort } : {}) };
       const { rows, truncated } = await fetchAllPages<QuotationRow>(ENDPOINT, params);
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = todayIso();
       exportToExcel(toExportRows(rows), `${t('quotationsPage.export.fileName')}-${stamp}`);
       if (truncated) toast.warning(t('quotationsPage.export.truncated', { count: rows.length, formatted: formatNumber(rows.length) }));
     } catch {

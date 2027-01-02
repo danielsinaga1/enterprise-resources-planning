@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
 import { LOCALE } from '@/lib/format';
 import api from '@/lib/api';
+import { todayIso } from '@/lib/dates';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -36,7 +37,7 @@ interface Props {
   onSuccess?: () => void;
 }
 
-const today = () => new Date().toISOString().split('T')[0];
+const today = todayIso;
 
 const DeliveryOrderFromInvoiceModal: React.FC<Props> = ({
   invoiceId, invoiceNumber, customerName, items, onClose, onSuccess,

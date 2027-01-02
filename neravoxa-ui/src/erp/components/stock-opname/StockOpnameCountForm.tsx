@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import api from '@/lib/api';
 import { formatNumber, formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { todayIso } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NumberInput } from '@/components/ui/number-input';
@@ -36,7 +37,7 @@ interface Props {
 
 export function StockOpnameCountForm({ breadcrumb, onBack, onSuccess }: Props) {
   const { t } = useTranslation('inventory');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(todayIso());
   const [warehouseId, setWarehouseId] = useState('');
   const [notes, setNotes] = useState('');
   const [search, setSearch] = useState('');

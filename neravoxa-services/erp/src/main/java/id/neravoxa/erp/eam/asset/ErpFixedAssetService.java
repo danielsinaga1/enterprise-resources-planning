@@ -249,7 +249,7 @@ public class ErpFixedAssetService {
         for (AssetRow row : rows) {
             Instant acq = ErpDates.toInstant(row.acquisitionDate());
             FiscalYear fy = fys.stream()
-                    .filter(y -> !y.getStartDate().isAfter(acq) && !acq.isAfter(y.getEndDate()))
+                    .filter(y -> ErpFiscalYearService.contains(y, acq))
                     .findFirst().orElse(fys.get(0));
             count++;
             FixedAsset f = new FixedAsset();

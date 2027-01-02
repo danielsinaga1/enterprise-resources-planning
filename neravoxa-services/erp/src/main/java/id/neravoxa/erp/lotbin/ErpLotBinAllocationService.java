@@ -294,6 +294,22 @@ public class ErpLotBinAllocationService {
     /** PUT /lot-bin/movements/:id/allocations — ganti seluruh alokasi sebuah gerakan. */
     @ErpTx
     public Map<String, Object> saveAllocations(String movementId, AllocationInput b, String userId) {
+        return writeAllocations(movementId, b, userId, true);
+    }
+
+    /**
+     * POST /lot-bin/movements/:id/allocations — tambah baris ke alokasi yang ada. Dipakai pemindaian: dua petugas boleh
+     * menyimpan sebagian dari gerakan yang sama tanpa saling menimpa.
+     */
+    @ErpTx
+    public Map<String, Object> addAllocations(String movementId, AllocationInput b, String userId) {
+        if (b.lines().isEmpty()) {
+            throw ErpException.business("Isi minimal satu baris alokasi.");
+        }
+        return writeAllocations(movementId, b, userId, false);
+    }
+
+    private Map<String, Object> writeAllocations(String movementId, AllocationInput b, String userId, boolean replace) {
         Settings s = requireEnabled();
         Map<String, Object> m = movementRow(movementId, true);
         if (Boolean.TRUE.equals(m.get("isCancelled"))) {
@@ -312,6 +328,10 @@ public class ErpLotBinAllocationService {
         ItemTracking item = master.itemTracking(itemId);
         List<Line> lines = resolveLines(b.lines(), item, warehouseId, direction, userId);
         BigDecimal total = lines.stream().map(Line::quantity).reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (!replace) {
+            // Dibaca setelah gerakan & item terkunci, jadi alokasi petugas lain yang baru tersimpan ikut dihitung.
+            total = total.add(allocationsOf(movementId).stream().map(a -> num(a.get("quantity"))).reduce(BigDecimal.ZERO, BigDecimal::add));
+        }
         BigDecimal quantity = num(m.get("quantity"));
         if (total.compareTo(quantity.add(EPS)) > 0) {
             throw ErpException.business("Total alokasi " + qty(total).toPlainString() + " melebihi kuantitas gerakan " + qty(quantity).toPlainString() + ".");
@@ -319,7 +339,9 @@ public class ErpLotBinAllocationService {
         Set<String> keys = new LinkedHashSet<>();
         allocationsOf(movementId).forEach(a -> keys.add(LbSql.key((String) a.get("binId"), (String) a.get("lotId"))));
         lines.forEach(l -> keys.add(LbSql.key(l.binId(), l.lotId())));
-        jdbc.update("DELETE FROM stock_allocations WHERE stock_movement_id = :id", map("id", movementId));
+        if (replace) {
+            jdbc.update("DELETE FROM stock_allocations WHERE stock_movement_id = :id", map("id", movementId));
+        }
         insertAllocations("Movement", movementId, null, itemId, warehouseId, direction, (String) m.get("date"), lines, null, userId);
         assertNonNegative(itemId, warehouseId, keys);
         log.info("Stock allocations saved movement={} direction={} lines={} total={}", m.get("movementNumber"), direction, lines.size(), total);
